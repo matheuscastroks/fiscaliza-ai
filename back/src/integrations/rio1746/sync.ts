@@ -89,7 +89,7 @@ export interface SyncOptions extends ImportPartitionOptions {
   revisitTracked?: boolean;
 }
 
-/** Limite de chamados relidos por execução, do mais recente para o mais antigo. */
+/** Limite por execução; nunca consultados e consultas mais antigas vêm primeiro. */
 export const MAX_TRACKED_REVISIT = 2000;
 
 export async function listTrackedOpenCalls(
@@ -107,7 +107,7 @@ export async function listTrackedOpenCalls(
         EXISTS (SELECT 1 FROM saved_calls s WHERE s.call_id = c.id)
         OR EXISTS (SELECT 1 FROM call_notification_followers f WHERE f.call_id = c.id)
       )
-    ORDER BY c.opened_at DESC
+    ORDER BY c.last_tracked_check_at ASC NULLS FIRST, c.opened_at DESC, c.external_id DESC
     LIMIT ${limit}
   `);
   return result.rows.map((row) => ({

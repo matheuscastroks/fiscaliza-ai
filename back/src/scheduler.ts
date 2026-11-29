@@ -6,6 +6,7 @@ import { database, type Database } from './db.js';
 import { notifyPendingFollowers } from './notifications.js';
 import { runRio1746RangeSync } from './integrations/rio1746/sync.js';
 import { syncSiurbLayer } from './integrations/siurb/sync.js';
+import { getSiurbLayer } from './integrations/siurb/catalog.js';
 import { sessions } from './schema.js';
 import { uploadDirFrom } from './config.js';
 import { removeOrphanAttachments } from './orphans.js';
@@ -128,7 +129,7 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
       ranOn: (day) => sourceRanOn(db, 'rio1746', day),
       run: async () => {
         try {
-          await runRio1746RangeSync(
+          return await runRio1746RangeSync(
             db,
             pool,
             dayOffset(now(), -syncDays),
@@ -143,17 +144,16 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
         }
       },
     },
-    {
-      name: 'siurb',
+    // Cada camada conserva sua conclusão e retoma separadamente. Os bairros
+    // vêm antes dos equipamentos, que dependem deles para resolver o vínculo.
+    ...([18, 1, 2, 16] as const).map((id): Job => ({
+      name: getSiurbLayer(id).sourceId,
       hour: 5,
       minute: 0,
       weekday: 0,
-      ranOn: (day) => sourceRanOn(db, 'siurb-%', day),
-      run: async () => {
-        for (const id of [18, 1, 2, 16] as const)
-          await syncSiurbLayer(pool, db, id);
-      },
-    },
+      ranOn: (day) => sourceRanOn(db, getSiurbLayer(id).sourceId, day),
+      run: () => syncSiurbLayer(pool, db, id),
+    })),
     {
       name: 'fotos-orfas',
       hour: 3,
@@ -176,22 +176,29 @@ export async function runDueJobs(
   log: (message: string) => void = console.log,
   pingUrl = process.env.HEALTHCHECK_PING_URL,
 ) {
+  let attempted = false;
+  let failed = false;
   for (const job of dueJobs(now, jobs, lastRunDay)) {
+    attempted = true;
     // Marca antes: uma falha não deve repetir a tarefa a cada minuto.
     lastRunDay.set(job.name, zonedParts(now).day);
     const started = Date.now();
     try {
-      await job.run();
+      const result = await job.run();
+      if (result && typeof result === 'object' && 'coverage' in result && result.coverage !== 'complete')
+        throw new Error(`Sincronização incompleta: cobertura ${String(result.coverage)}.`);
       log(`[scheduler] ${job.name} concluída em ${Math.round((Date.now() - started) / 1000)}s`);
-      await ping(pingUrl);
     } catch (error) {
+      failed = true;
       log(
         `[scheduler] ${job.name} falhou: ${error instanceof Error ? error.message : 'erro desconhecido'}`,
       );
       reportError(error, { job: job.name });
-      await ping(pingUrl, '/fail');
     }
   }
+  // Um único resultado da rodada: uma limpeza bem-sucedida não pode apagar
+  // do monitor a falha de uma sincronização que rodou antes dela.
+  if (attempted) await ping(pingUrl, failed ? '/fail' : '');
 }
 
 /**

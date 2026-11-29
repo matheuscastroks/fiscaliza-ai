@@ -98,6 +98,7 @@ export const officialCalls = pgTable('official_calls', {
   latitude: doublePrecision('latitude'),
   longitude: doublePrecision('longitude'),
   sourcePartitionDate: date('source_partition_date'),
+  lastTrackedCheckAt: timestamp('last_tracked_check_at', { withTimezone: true }),
   importedAt: timestamp('imported_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -166,6 +167,7 @@ export const callNotificationFollowers = pgTable(
       .references(() => userPushTokens.pushToken, { onDelete: 'cascade' }),
     userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
     lastNotifiedStatus: text('last_notified_status'),
+    lastNotificationAttemptAt: timestamp('last_notification_attempt_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

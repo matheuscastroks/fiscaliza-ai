@@ -19,6 +19,10 @@ export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 const EXPO_BATCH_SIZE = 100;
 export const MAX_FOLLOWS_PER_TOKEN = 200;
 
+// Mesmo conjunto removido por String.trim(), inclusive espaços Unicode. O
+// filtro SQL precisa comparar exatamente o texto usado por callStateLabel.
+const STATE_WHITESPACE = '\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';
+
 export function isExpoPushToken(token: string): boolean {
   return typeof token === 'string' && (token.startsWith('ExponentPushToken[') || token.startsWith('ExpoPushToken['));
 }
@@ -228,6 +232,9 @@ export async function notifyPendingFollowers(
   limit = 5000,
 ): Promise<number> {
   try {
+    const status = sql`coalesce(nullif(btrim(c.official_status, ${STATE_WHITESPACE}), ''), 'Sem status')`;
+    const situation = sql`nullif(btrim(c.official_situation, ${STATE_WHITESPACE}), '')`;
+    const state = sql`${status} || coalesce(' (' || ${situation} || ')', '')`;
     const result = await db.execute<{
       follower_id: string;
       call_id: string;
@@ -237,12 +244,24 @@ export async function notifyPendingFollowers(
       situation: string | null;
       last_notified: string | null;
     }>(sql`
-      SELECT f.id AS follower_id, f.call_id, f.push_token, f.last_notified_status AS last_notified,
-             c.service_type, c.official_status AS status, c.official_situation AS situation
-      FROM call_notification_followers f
-      JOIN official_calls c ON c.id = f.call_id
-      ORDER BY f.id
-      LIMIT ${limit}
+      WITH pending AS MATERIALIZED (
+        SELECT f.id AS follower_id, f.call_id, f.push_token, f.last_notified_status AS last_notified,
+               f.last_notification_attempt_at, c.service_type,
+               c.official_status AS status, c.official_situation AS situation
+        FROM call_notification_followers f
+        JOIN official_calls c ON c.id = f.call_id
+        WHERE f.last_notified_status IS DISTINCT FROM (${state})
+        ORDER BY f.last_notification_attempt_at ASC NULLS FIRST, f.id
+        LIMIT ${limit}
+        FOR UPDATE OF f SKIP LOCKED
+      ), attempted AS (
+        UPDATE call_notification_followers f
+        SET last_notification_attempt_at = clock_timestamp()
+        FROM pending p WHERE f.id = p.follower_id
+        RETURNING f.id
+      )
+      SELECT p.* FROM pending p JOIN attempted a ON a.id = p.follower_id
+      ORDER BY p.last_notification_attempt_at ASC NULLS FIRST, p.follower_id
     `);
     const pending: PendingPush[] = [];
     for (const row of result.rows) {
@@ -450,6 +469,13 @@ export function registerNotificationRoutes(
 
       if (!(await ownsToken(token, user.id)))
         throw httpError(403, 'Este aparelho não está registrado na sua conta.');
+
+      const [existing] = await db
+        .select({ id: callNotificationFollowers.id })
+        .from(callNotificationFollowers)
+        .where(and(eq(callNotificationFollowers.callId, callId), eq(callNotificationFollowers.pushToken, token)))
+        .limit(1);
+      if (existing) return ok({ message: 'Notificações ativadas para este chamado.' });
 
       const [{ total }] = await db
         .select({ total: count() })

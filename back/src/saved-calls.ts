@@ -49,6 +49,12 @@ export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
         .limit(1);
       if (!call)
         throw httpError(404, 'Chamado oficial não encontrado.');
+      const [existing] = await db
+        .select({ callId: savedCalls.callId })
+        .from(savedCalls)
+        .where(and(eq(savedCalls.userId, userId), eq(savedCalls.callId, call.id)))
+        .limit(1);
+      if (existing) return ok(null);
       const [{ total }] = await db
         .select({ total: count() })
         .from(savedCalls)

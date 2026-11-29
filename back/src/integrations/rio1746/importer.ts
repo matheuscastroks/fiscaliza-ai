@@ -430,6 +430,12 @@ export async function importTrackedCalls(
       total.coverage = 'partial';
       break;
     }
+    // Mesmo que a fonte não devolva o id ou o conteúdo não mude, a consulta
+    // foi concluída. Só esse lote libera a vez aos demais na próxima rodada.
+    // Falha ou orçamento insuficiente deixam os ids pendentes.
+    await db.update(officialCalls)
+      .set({ lastTrackedCheckAt: new Date() })
+      .where(inArray(officialCalls.externalId, ids));
   }
   total.durationMs = Date.now() - startTime;
   return total;

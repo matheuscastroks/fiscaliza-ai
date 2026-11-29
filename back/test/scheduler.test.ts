@@ -81,7 +81,7 @@ test('agendador: avisa o monitor no sucesso e na falha, e não repete a tarefa q
   await runDueJobs(jobs, last, now, (m) => logs.push(m), 'https://hc.example/ping/abc');
   await runDueJobs(jobs, last, now, (m) => logs.push(m), 'https://hc.example/ping/abc');
   assert.equal(runs, 2);
-  assert.deepEqual(pings, ['https://hc.example/ping/abc', 'https://hc.example/ping/abc/fail']);
+  assert.deepEqual(pings, ['https://hc.example/ping/abc/fail']);
   assert.ok(logs.some((line) => line.includes('ruim falhou: quebrou')));
 });
 
@@ -165,4 +165,40 @@ test('agendador: 1746 roda depois da publicação do Data.Rio', () => {
   );
   // A tabela é regravada por volta das 6h30; às 4h os dias pedidos ainda não existem.
   assert.ok(rio && rio.hour >= 7);
+});
+
+test('agendador: cobertura parcial ou desconhecida não fica verde por uma tarefa posterior bem-sucedida', async (t) => {
+  const pings: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: unknown) => {
+    pings.push(String(url));
+    return new Response('ok');
+  });
+  for (const coverage of ['partial', 'unknown']) {
+    pings.length = 0;
+    const logs: string[] = [];
+    const jobs = [
+      job('sincronizacao', 0, 0, { run: async () => ({ coverage }) }),
+      job('limpeza', 0, 0),
+    ];
+    const last = new Map<string, string>();
+    await runDueJobs(jobs, last, at('2026-11-29T13:00:00Z'), (message) => logs.push(message), 'https://monitor.invalid/sync');
+    assert.equal(pings.at(-1), 'https://monitor.invalid/sync/fail');
+    assert.ok(logs.some((line) => line.includes('sincronizacao falhou')));
+    assert.ok(logs.some((line) => line.includes('limpeza concluída')));
+    await runDueJobs(jobs, last, at('2026-11-29T13:01:00Z'), () => {}, 'https://monitor.invalid/sync');
+    assert.equal(pings.length, 1, 'não repete tentativas nem pings a cada minuto');
+  }
+});
+
+test('agendador: rodada completa envia sucesso e uma rodada sem tarefas não envia ping', async (t) => {
+  const pings: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: unknown) => {
+    pings.push(String(url));
+    return new Response('ok');
+  });
+  const jobs = [job('sincronizacao', 0, 0, { run: async () => ({ coverage: 'complete' }) })];
+  const last = new Map<string, string>();
+  await runDueJobs(jobs, last, at('2026-11-29T13:00:00Z'), () => {}, 'https://monitor.invalid/sync');
+  await runDueJobs(jobs, last, at('2026-11-29T13:01:00Z'), () => {}, 'https://monitor.invalid/sync');
+  assert.deepEqual(pings, ['https://monitor.invalid/sync']);
 });
