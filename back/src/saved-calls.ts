@@ -5,8 +5,9 @@ import type { Database } from './db.js';
 import { formatOfficialCall } from './official-calls.js';
 import { officialCalls, savedCalls } from './schema.js';
 import type { SavedCallsList } from '../../shared/contracts.js';
+import { MAX_SAVED_CALLS, MAX_SAVED_CALLS_PER_MERGE } from '../../shared/saved-call-limits.js';
 
-export const MAX_SAVED_CALLS = 500;
+export { MAX_SAVED_CALLS };
 const callId = { type: 'string', minLength: 1, maxLength: 100 };
 
 // Chamados salvos da conta. O servidor é a fonte da lista; o aplicativo guarda
@@ -79,7 +80,7 @@ export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
           required: ['callIds'],
           additionalProperties: false,
           properties: {
-            callIds: { type: 'array', maxItems: 200, items: callId },
+            callIds: { type: 'array', maxItems: MAX_SAVED_CALLS_PER_MERGE, items: callId },
           },
         },
       },

@@ -6,7 +6,8 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { onlineManager } from '@tanstack/react-query';
 import type { OfficialCall } from '@/shared/contracts';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -14,17 +15,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppScreen } from '@/components/ui/AppScreen';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
 import { SlidingTabs } from '@/components/ui/SlidingTabs';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { OfficialCallRow } from '@/components/official/OfficialCallRow';
 import { IllustratedEmptyState } from '@/features/onboarding/IllustratedEmptyState';
 import { useAuthStore } from '@/stores/authStore';
-import { useFollowStore, type FollowStatusFilter } from '@/stores/followStore';
+import { hasPendingSavedChanges, useFollowStore, type FollowStatusFilter } from '@/stores/followStore';
 import { useSavedRefresh } from '@/features/city/useSavedRefresh';
 import { useTheme, spacing, layout } from '@/theme';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { isOfficialCallClosed } from '@/shared/official-call-state';
 import { useShallow } from 'zustand/react/shallow';
+
+const getOnlineStatus = () => onlineManager.isOnline();
 
 export default function FollowScreen() {
   const { contentInset } = useTabBarInset();
@@ -40,6 +44,20 @@ export default function FollowScreen() {
     setStatusFilter,
   } = useFollowStore(useShallow((s) => ({ savedCalls: s.savedCalls, hydrated: s.hydrated, persistenceError: s.persistenceError, statusFilter: s.statusFilter, setStatusFilter: s.setStatusFilter })));
   const { refresh, refreshing, error } = useSavedRefresh();
+  const online = useSyncExternalStore(onlineManager.subscribe, getOnlineStatus, getOnlineStatus);
+  const { hasAccountChanges, accountSyncStatus, syncWithAccount } = useFollowStore(useShallow((s) => ({
+    hasAccountChanges: !!user && user.id === s.userId && s.hydrated && hasPendingSavedChanges(s.pending),
+    accountSyncStatus: s.accountSyncStatus,
+    syncWithAccount: s.syncWithAccount,
+  })));
+  const canRetry = online && (accountSyncStatus === 'error' || accountSyncStatus === 'limit');
+  const syncMessage = !online
+    ? 'Aguardando conexão para guardar as alterações na sua conta.'
+    : accountSyncStatus === 'limit'
+      ? 'Sua conta atingiu o limite de salvos. Libere espaço para guardar na conta os chamados que ficaram neste celular.'
+      : accountSyncStatus === 'error'
+        ? 'Não foi possível atualizar os salvos na sua conta.'
+        : 'Atualizando os salvos na sua conta…';
 
   const openCount = useMemo(
     () => savedCalls.filter((c) => !isOfficialCallClosed(c)).length,
@@ -116,6 +134,19 @@ export default function FollowScreen() {
         }
         ListHeaderComponent={
           <View style={styles.headerBlock}>
+            {hasAccountChanges && (
+              <View style={[styles.syncNotice, { backgroundColor: colors.surfaceRaised }]}>
+                <AppText variant="caption" accessibilityLiveRegion="polite">{syncMessage}</AppText>
+                {canRetry && (
+                  <AppButton
+                    title="Tentar novamente"
+                    variant="quiet"
+                    style={styles.syncButton}
+                    onPress={() => { void syncWithAccount(); }}
+                  />
+                )}
+              </View>
+            )}
             {hydrated && savedCalls.length > 0 && (
               <View style={styles.summaryTopRow}>
                 <AppText variant="meta" color="muted" style={styles.flex}>
@@ -224,6 +255,14 @@ export default function FollowScreen() {
 const styles = StyleSheet.create({
   headerBlock: {
     gap: spacing.sm,
+  },
+  syncNotice: {
+    gap: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: layout.radius.control,
+  },
+  syncButton: {
+    alignSelf: 'flex-start',
   },
   summaryTopRow: {
     flexDirection: 'row',

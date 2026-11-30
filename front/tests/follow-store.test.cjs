@@ -316,3 +316,54 @@ test('saved calls changed offline stay pending and reach the account later', asy
   assert.equal(account.server.size, 0);
   assert.equal(store.getState().savedCalls.length, 0);
 });
+
+test('a partially accepted batch keeps only unconfirmed calls pending across restart', async () => {
+  const storage = memoryStorage();
+  const account = fakeAccount();
+  const first = setupExports(storage);
+  await first.useFollowStore.getState().setScope('user-1');
+  await first.useFollowStore.getState().toggleSavedCall(sample);
+  await first.useFollowStore.getState().toggleSavedCall({ ...sample, id: 'b' });
+  for (let i = 0; i < 499; i++) account.server.set(`remote-${i}`, { ...sample, id: `remote-${i}` });
+  const merge = account.merge;
+  account.merge = async (ids) => {
+    const unseen = ids.filter((id) => !account.server.has(id));
+    if (unseen.length && account.server.size === 500) throw Error('account full');
+    await merge(unseen.slice(0, 500 - account.server.size));
+  };
+  first.setSavedCallsAccountApi(account);
+  assert.equal(await first.useFollowStore.getState().syncWithAccount(), false);
+  assert.equal(first.useFollowStore.getState().accountSyncStatus, 'limit');
+  assert.deepEqual([...first.useFollowStore.getState().pending.add], ['b']);
+  assert.ok(first.useFollowStore.getState().isCallSaved('b'));
+
+  const second = setupExports(storage);
+  second.setSavedCallsAccountApi(account);
+  await second.useFollowStore.getState().setScope('user-1');
+  assert.equal(second.useFollowStore.getState().accountSyncStatus, 'limit');
+  assert.ok(second.useFollowStore.getState().isCallSaved('b'));
+  account.server.delete('remote-0');
+  assert.equal(await second.useFollowStore.getState().syncWithAccount(), true);
+  assert.equal(account.server.has('b'), true);
+  assert.equal(second.useFollowStore.getState().pending.add.length, 0);
+});
+
+test('a failed sync preserves a pending removal of the last saved call until retry', async () => {
+  const account = fakeAccount();
+  account.server.set(sample.id, sample);
+  const mod = setupExports(memoryStorage());
+  mod.setSavedCallsAccountApi(account);
+  const store = mod.useFollowStore;
+  await store.getState().setScope('user-1');
+  account.offline = true;
+  await store.getState().toggleSavedCall(sample);
+  assert.equal(await store.getState().syncWithAccount(), false);
+  assert.equal(store.getState().accountSyncStatus, 'error');
+  assert.equal(store.getState().savedCalls.length, 0);
+  assert.deepEqual([...store.getState().pending.remove], [sample.id]);
+  account.offline = false;
+  assert.equal(await store.getState().syncWithAccount(), true);
+  assert.equal(store.getState().accountSyncStatus, 'idle');
+  assert.equal(store.getState().pending.remove.length, 0);
+  assert.equal(account.server.size, 0);
+});

@@ -8,7 +8,9 @@ const root = path.resolve(__dirname, '..');
 const originalResolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
   if (request.startsWith('@/')) {
-    const base = path.join(root, request.slice(2));
+    const base = request.startsWith('@/shared/')
+      ? path.join(root, '..', request.slice(2))
+      : path.join(root, request.slice(2));
     for (const ext of ['.ts', '.tsx', '/index.ts']) {
       if (fs.existsSync(base + ext)) return base + ext;
     }

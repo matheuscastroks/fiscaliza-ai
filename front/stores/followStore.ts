@@ -3,6 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import { createScopeGeneration, createWriteQueue } from './scopedPersistence';
+import {
+  MAX_SAVED_CALLS,
+  MAX_SAVED_CALLS_PER_MERGE,
+} from '@/shared/saved-call-limits';
 import type { OfficialCall, SavedCallItem } from '@/shared/contracts';
 
 import { DEFAULT_MUNICIPALITY_ID } from '@/features/city/municipalityId';
@@ -37,6 +41,8 @@ export interface PendingChanges {
   remove: string[];
 }
 const noPending = (): PendingChanges => ({ clear: false, add: [], remove: [] });
+export const hasPendingSavedChanges = ({ clear, add, remove }: PendingChanges) =>
+  clear || add.length > 0 || remove.length > 0;
 function readPending(value: unknown): PendingChanges {
   const v = (value ?? {}) as Partial<PendingChanges>;
   const ids = (list: unknown) =>
@@ -68,8 +74,9 @@ interface FollowStore {
   savedCalls: OfficialCall[];
   metadata: Record<string, SavedMeta>;
   pending: PendingChanges;
+  accountSyncStatus: 'idle' | 'syncing' | 'error' | 'limit';
   initialize: () => Promise<void>;
-  /** Envia o que está pendente e traz a lista da conta. Falso se não deu (sem conta, sem internet). */
+  /** Envia as mudanças e confere a lista da conta. Falso se a sincronização ficou incompleta. */
   syncWithAccount: () => Promise<boolean>;
   setScope: (userId: string | null, municipalityId?: string) => Promise<void>;
   setStatusFilter: (value: FollowStatusFilter) => void;
@@ -286,39 +293,59 @@ export const useFollowStore = create<FollowStore>((set, get) => {
     savedCalls: [],
     metadata: {},
     pending: noPending(),
+    accountSyncStatus: 'idle',
     syncWithAccount: () => {
       // Uma conversa com o servidor por vez; pedidos novos esperam a anterior.
+      const generation = scope.current();
+      const scopeUserId = get().userId;
+      const scopeMunicipalityId = get().municipalityId;
+      const inScope = () => scope.isCurrent(generation);
       const previous = syncing ?? Promise.resolve(false);
       const current: Promise<boolean> = previous.then(async () => {
         const api = accountApi;
-        const scopeUserId = get().userId;
-        if (!api || !scopeUserId) return false;
-        const generation = scope.current();
-        const scopeMunicipalityId = get().municipalityId;
-        const inScope = () =>
-          scope.isCurrent(generation) &&
-          get().userId === scopeUserId &&
-          get().municipalityId === scopeMunicipalityId;
+        if (!api || !scopeUserId || !inScope()) return false;
         await get().initialize();
         if (!inScope()) return false;
         const sent = get().pending;
-        let items: { call: OfficialCall; savedAt: string }[];
+        set({ accountSyncStatus: 'syncing' });
+        const failed = () => {
+          if (inScope()) set({ accountSyncStatus: 'error' });
+          return false;
+        };
+        let items: SavedCallItem[];
         try {
           if (sent.clear) await api.clear();
-          for (const id of sent.remove) await api.remove(id);
-          if (sent.add.length) await api.merge(sent.add);
+          for (const id of sent.remove) {
+            if (!inScope()) return false;
+            await api.remove(id);
+          }
+          for (let i = 0; i < sent.add.length; i += MAX_SAVED_CALLS_PER_MERGE) {
+            if (!inScope()) return false;
+            try {
+              await api.merge(sent.add.slice(i, i + MAX_SAVED_CALLS_PER_MERGE));
+            } catch {
+              // A conta pode estar cheia ou parte do lote já ter sido gravada.
+              // A lista confirma o que foi recebido, mesmo após uma resposta perdida.
+              break;
+            }
+          }
+          if (!inScope()) return false;
           items = await api.list();
         } catch {
-          return false; // sem internet ou erro do servidor: tenta de novo depois
+          return failed();
         }
         return enqueueWrite(async () => {
           if (!inScope()) return false;
+          const confirmedIds = new Set(items.map((item) => item.call.id));
           // Mudanças feitas durante a conversa com o servidor continuam pendentes.
           const now = get().pending;
+          const clearPending =
+            now.clear && (!sent.clear || items.some(({ call }) => !now.add.includes(call.id)));
           const pending: PendingChanges = {
-            clear: now.clear && !sent.clear,
-            add: now.add.filter((id) => !sent.add.includes(id)),
-            remove: now.remove.filter((id) => !sent.remove.includes(id)),
+            clear: clearPending,
+            // Um novo clear também apaga os salvos confirmados nesta rodada.
+            add: clearPending ? now.add : now.add.filter((id) => !sent.add.includes(id) || !confirmedIds.has(id)),
+            remove: now.remove.filter((id) => !sent.remove.includes(id) || confirmedIds.has(id)),
           };
           const local = new Map(get().savedCalls.map((c) => [c.id, c]));
           const merged = new Map<string, OfficialCall>();
@@ -326,7 +353,7 @@ export const useFollowStore = create<FollowStore>((set, get) => {
           const stamp = new Date().toISOString();
           for (const item of items) {
             if (!validCall(item.call, scopeMunicipalityId)) continue;
-            if (pending.remove.includes(item.call.id) || pending.clear) continue;
+            if (pending.remove.includes(item.call.id) || (pending.clear && !now.add.includes(item.call.id))) continue;
             merged.set(item.call.id, snapshot(item.call));
             metadata[item.call.id] = {
               savedAt: item.savedAt,
@@ -352,11 +379,19 @@ export const useFollowStore = create<FollowStore>((set, get) => {
               }),
             );
           } catch {
-            return false;
+            return failed();
           }
           if (!inScope()) return false;
-          set({ savedCalls, metadata, pending, persistenceError: null });
-          return true;
+          const complete = !hasPendingSavedChanges(pending);
+          const atLimit = items.length >= MAX_SAVED_CALLS && pending.add.some((id) => !confirmedIds.has(id));
+          set({
+            savedCalls,
+            metadata,
+            pending,
+            persistenceError: null,
+            accountSyncStatus: complete ? 'idle' : atLimit ? 'limit' : 'error',
+          });
+          return complete;
         });
       });
       syncing = current;
@@ -443,6 +478,7 @@ export const useFollowStore = create<FollowStore>((set, get) => {
         savedCalls: [],
         metadata: {},
         pending: noPending(),
+        accountSyncStatus: 'idle',
       });
       const generation = scope.current();
       return get()
