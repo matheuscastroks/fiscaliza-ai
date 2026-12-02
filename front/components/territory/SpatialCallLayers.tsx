@@ -4,7 +4,7 @@ import type { Feature } from 'geojson';
 import { MAP_CELL_POINTS_MAX, type OfficialMapCell } from '@/shared/official-map';
 import { expandSmallCells, spatialFeatures, spatialClusterProperties, spatialSelection, type SpatialClusterSelection } from '@/features/territory/spatialFeatures';
 import { spatialCellIcon } from '@/features/territory/markerIcons';
-import { MAP_LAYER_GLOW, mapPalette } from '@/theme/map';
+import { MAP_LAYER_GLOW, MAP_PIN_SHADOW_INSET, mapPalette } from '@/theme/map';
 
 const NO_ICONS: ReadonlyMap<string, string> = new Map();
 
@@ -67,7 +67,8 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS
     {/* Chamado único: ícone da categoria geral do tipo. */}
     <Mapbox.SymbolLayer id="official-spatial-icons"
       filter={['all', ['==', ['get', 'count'], 1], visiblePoint, ['has', 'icon']]} style={{ ...MAP_LAYER_GLOW.symbol,
-      iconImage: ['get', 'icon'], iconAllowOverlap: true, iconIgnorePlacement: true,
+      iconImage: ['get', 'icon'], iconAnchor: 'bottom', iconOffset: [0, MAP_PIN_SHADOW_INSET],
+      iconAllowOverlap: true, iconIgnorePlacement: true,
     }} />
   </Mapbox.ShapeSource>;
 }

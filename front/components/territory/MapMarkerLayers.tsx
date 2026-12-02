@@ -1,5 +1,5 @@
 import React from 'react';
-import { MAP_LAYER_GLOW, mapPalette } from '@/theme/map';
+import { MAP_LAYER_GLOW, MAP_PIN_SHADOW_INSET, mapPalette } from '@/theme/map';
 import { MAP_CELL_POINTS_MAX } from '@/shared/official-map';
 import type { buildMarkersFeatureCollection } from '@/features/territory/mapboxGeometry';
 
@@ -70,7 +70,10 @@ export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selected
           <Mapbox.SymbolLayer
             id="unclustered-icon"
             filter={['all', ['!', ['has', 'point_count']], visiblePoint, ['has', 'icon']]}
-            style={{ ...MAP_LAYER_GLOW.symbol, iconImage: ['get', 'icon'], iconAllowOverlap: true, iconIgnorePlacement: true }}
+            style={{ ...MAP_LAYER_GLOW.symbol,
+              iconImage: ['get', 'icon'], iconAnchor: 'bottom', iconOffset: [0, MAP_PIN_SHADOW_INSET],
+              iconAllowOverlap: true, iconIgnorePlacement: true,
+            }}
           />
         </Mapbox.ShapeSource>
 
@@ -81,6 +84,7 @@ export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selected
               ...MAP_LAYER_GLOW.symbol,
               iconImage: ['concat', 'selected-', ['coalesce', ['get', 'icon'], 'call-theme-general']],
               iconAnchor: 'bottom',
+              iconOffset: [0, MAP_PIN_SHADOW_INSET],
               iconAllowOverlap: true,
               iconIgnorePlacement: true,
             }}
