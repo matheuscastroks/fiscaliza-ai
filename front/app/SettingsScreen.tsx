@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
-import { Alert, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
 import { router } from 'expo-router';
 import { goBack } from '@/utils/navigation';
@@ -21,6 +21,7 @@ import { useFollowStore } from '@/stores/followStore';
 import { InsetGroup, ListRow } from '@/components/ui/ListRow';
 
 import { AppToast } from '@/components/ui/AppToast';
+import { AppConfirmationSheet } from '@/components/ui/AppConfirmationSheet';
 
 import { spacing } from '@/theme';
 
@@ -31,27 +32,35 @@ export default function SettingsScreen() {
 
   const savedCount = useFollowStore((s) => s.savedCalls.length);
   const clearSavedCalls = useFollowStore((s) => s.clearSavedCalls);
-  const confirmClearSaved = () => {
-    Alert.alert(
-      'Apagar chamados salvos?',
-      signedIn
-        ? 'Eles saem da sua conta em todos os aparelhos. Os chamados continuam no 1746.'
-        : 'Eles saem deste aparelho. Os chamados continuam no 1746.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Apagar',
-          style: 'destructive',
-          onPress: () => {
-            void clearSavedCalls().then((ok) =>
-              setToastMessage(ok ? 'Chamados salvos apagados.' : 'Não conseguimos apagar. Tente de novo.'),
-            );
-          },
-        },
-      ],
-    );
-  };
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const pendingClear = useRef(false);
+  const confirmClearSaved = () => {
+    setClearFailed(false);
+    setConfirmClear(true);
+  };
+  const clear = async () => {
+    if (pendingClear.current) return;
+    pendingClear.current = true;
+    setClearing(true);
+    setClearFailed(false);
+    try {
+      const ok = await clearSavedCalls();
+      if (!ok) {
+        setClearFailed(true);
+        return;
+      }
+      setConfirmClear(false);
+      setToastMessage('Chamados salvos apagados.');
+    } catch {
+      setClearFailed(true);
+    } finally {
+      pendingClear.current = false;
+      setClearing(false);
+    }
+  };
 
   return (
     <AppScreen>
@@ -68,7 +77,6 @@ export default function SettingsScreen() {
             <ListRow
               icon="notifications-outline"
               title="Avisos"
-              subtitle="Escolher o que receber no celular"
               onPress={() => router.push('/AlertsScreen')}
             />
           </InsetGroup>
@@ -97,6 +105,23 @@ export default function SettingsScreen() {
         </View>
       </KeyboardAwareScrollView>
 
+      <AppConfirmationSheet
+        visible={confirmClear}
+        title="Apagar chamados salvos?"
+        description={signedIn
+          ? 'Eles saem da sua conta em todos os celulares. Os chamados continuam no 1746.'
+          : 'Eles saem deste celular. Os chamados continuam no 1746.'}
+        confirmLabel="Apagar salvos"
+        cancelLabel="Cancelar"
+        destructive
+        busy={clearing}
+        onConfirm={() => { void clear(); }}
+        onClose={() => { if (!pendingClear.current) setConfirmClear(false); }}
+      >
+        {clearFailed && <AppText variant="caption" color="risk" accessibilityRole="alert">
+          Não conseguimos apagar seus salvos. Tente de novo.
+        </AppText>}
+      </AppConfirmationSheet>
       <AppToast
         message={toastMessage}
         onDismiss={() => setToastMessage(null)}

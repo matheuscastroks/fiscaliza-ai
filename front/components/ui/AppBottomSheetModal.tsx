@@ -48,6 +48,9 @@ export interface AppBottomSheetModalProps {
   snapPoints?: (string | number)[];
   enablePanDownToClose?: boolean;
   enableDynamicSizing?: boolean;
+  maxDynamicContentSize?: number;
+  enableContentPanningGesture?: boolean;
+  dismissOnBackdropPress?: boolean;
   enableBlurKeyboardOnGesture?: boolean;
   keyboardBehavior?: 'interactive' | 'extend' | 'fillParent';
   keyboardBlurBehavior?: 'none' | 'restore';
@@ -79,6 +82,9 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
       snapPoints: rawSnapPoints = ['55%', '85%'],
       enablePanDownToClose = true,
       enableDynamicSizing = false,
+      maxDynamicContentSize,
+      enableContentPanningGesture,
+      dismissOnBackdropPress = true,
       enableBlurKeyboardOnGesture = false,
       keyboardBehavior = 'interactive',
       keyboardBlurBehavior = 'none',
@@ -105,15 +111,6 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
       [JSON.stringify(rawSnapPoints)],
     );
 
-    const handleSheetChanges = useCallback(
-      (index: number) => {
-        if (index === -1) {
-          onClose();
-        }
-      },
-      [onClose],
-    );
-
     const renderBackdrop = useCallback(
       (props: BottomSheetBackdropProps) => (
         <BottomSheetBackdrop
@@ -121,10 +118,10 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
           appearsOnIndex={0}
           disappearsOnIndex={-1}
           opacity={backdropOpacity}
-          pressBehavior="close"
+          pressBehavior={dismissOnBackdropPress ? 'close' : 'none'}
         />
       ),
-      [backdropOpacity],
+      [backdropOpacity, dismissOnBackdropPress],
     );
 
     if (!visible) return null;
@@ -144,9 +141,10 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
             snapPoints={enableDynamicSizing ? undefined : snapPoints}
             enablePanDownToClose={enablePanDownToClose}
             enableDynamicSizing={enableDynamicSizing}
+            maxDynamicContentSize={maxDynamicContentSize}
+            enableContentPanningGesture={enableContentPanningGesture}
             enableBlurKeyboardOnGesture={enableBlurKeyboardOnGesture}
             animationConfigs={animationConfigs}
-            onChange={handleSheetChanges}
             onClose={onClose}
             backdropComponent={renderBackdrop}
             footerComponent={footerComponent}
