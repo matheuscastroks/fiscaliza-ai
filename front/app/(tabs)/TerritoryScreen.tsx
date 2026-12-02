@@ -364,7 +364,7 @@ export function TerritoryContent() {
             cameraPadding={cameraPadding}
             maxBounds={mapBounds}
             accessibilityLabel={`Mapa de chamados. ${summaryLabel}`}
-            accessibilityHint="Para navegar pelos resultados com leitor de tela, use o botão Ver lista, junto aos botões do mapa"
+            accessibilityHint="Para navegar pelos resultados com leitor de tela, use o botão Ver lista, acima da barra de abas"
             performanceDiagnostics={mapPerformanceEnabled}
             diagnosticTrace={visitTrace}
             onMarkerClick={(id) => {
@@ -410,21 +410,25 @@ export function TerritoryContent() {
           {filterPills}
         </View>
       )}
-      {showMapControls && (
-        <View style={[styles.rightMapDock, showClusterSheet
-          ? { top: topInset + spacing.sm, flexDirection: 'row' }
-          : { bottom: showCards ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
+      {showMapControls && !showCards && !showClusterSheet && (
+        <View pointerEvents="box-none" style={[styles.listPillRow, { bottom: floatBottom + spacing.sm }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Ver lista. ${summaryLabel}`}
             accessibilityHint={summarySubLabel || undefined}
             accessibilityLiveRegion="polite"
             onPress={openList}
-            style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
+            style={({ pressed }) => [styles.listPill, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
           >
             <Ionicons name="list" size={layout.iconSize.md} color={colors.ink} />
+            <AppText variant="label" numberOfLines={1} style={styles.listPillText}>{summaryLabel}</AppText>
           </Pressable>
-
+        </View>
+      )}
+      {showMapControls && (
+        <View style={[styles.rightMapDock, showClusterSheet
+          ? { top: topInset + spacing.sm, flexDirection: 'row' }
+          : { bottom: showCards ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Minha posição"
@@ -538,6 +542,14 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: 8, backgroundColor: colors.floatingInk, paddingHorizontal: 14, paddingVertical: 8,
       borderRadius: layout.radius.control, zIndex: 40,
     },
+    listPillRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 40 },
+    listPill: {
+      ...elevation?.floating,
+      flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+      minHeight: layout.touchTarget.minHeight, maxWidth: '55%',
+      paddingHorizontal: spacing.md, borderRadius: layout.radius.control,
+    },
+    listPillText: { flexShrink: 1 },
     rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
     topMapControls: { position: 'absolute', left: 0, right: 0, zIndex: 70, gap: spacing.xs },
     dockCircleButton: {
