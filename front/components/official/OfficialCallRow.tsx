@@ -7,7 +7,8 @@ import type { ElevationTokens } from '@/theme/elevation';
 import { layout, spacing } from '@/theme';
 import { fontSizes } from '@/theme/typography';
 import { AppText } from '@/components/ui/AppText';
-import { CallSummary, describeCall } from '@/components/official/CallSummary';
+import { CallSummary, describeCall, timelineToneColor } from '@/components/official/CallSummary';
+import { CategoryIconBadge } from '@/components/official/CategoryIconBadge';
 import { useFollowStore } from '@/stores/followStore';
 import type { OfficialCall } from '@/shared/contracts';
 
@@ -126,17 +127,20 @@ export const OfficialCallRow = memo(function OfficialCallRow({
           <Pressable
             onPress={onPress}
             accessibilityRole="button"
-            accessibilityLabel={[callLabel, situation, d.slaText].filter(Boolean).join('. ')}
+            accessibilityLabel={[callLabel, d.timeline.headline, situation].filter(Boolean).join('. ')}
             accessibilityHint="Abre os detalhes do chamado."
             style={({ pressed }) => [styles.compactBody, pressed && { opacity: 0.75 }]}
           >
-            <AppText variant="label" numberOfLines={3}>{title}</AppText>
-            <AppText variant="caption" color="muted" numberOfLines={2}>
-              {[neighborhood, situation].filter(Boolean).join(' · ')}
-            </AppText>
-            {d.slaText && (
-              <AppText variant="caption" color={d.isOverdue ? 'risk' : 'muted'}>{d.slaText}</AppText>
-            )}
+            <CategoryIconBadge theme={d.theme} />
+            <View style={styles.compactText}>
+              <AppText variant="label" numberOfLines={2}>{title}</AppText>
+              <AppText variant="caption" color="muted" numberOfLines={1}>
+                <AppText variant="caption" style={{ color: timelineToneColor(d.timeline.tone, colors) }}>
+                  {d.timeline.headline}
+                </AppText>
+                {` · ${situation}`}
+              </AppText>
+            </View>
           </Pressable>
           {saveButton}
           {locateControl}
@@ -145,7 +149,7 @@ export const OfficialCallRow = memo(function OfficialCallRow({
         <Pressable
           onPress={onPress}
           accessibilityRole="button"
-          accessibilityLabel={`${title}. ${locationText}. ${situation}. ${openedLabel}. Protocolo ${call.externalId}. Ver detalhes do chamado.`}
+          accessibilityLabel={`${title}. ${d.timeline.headline}. ${situation}. ${locationText}. ${openedLabel}. Protocolo ${call.externalId}. Ver detalhes do chamado.`}
           style={({ pressed }) => [styles.pressable, pressed && { opacity: 0.88 }]}
         >
           <CallSummary call={call} headerAccessory={saveButton} metaTrailing={locateControl} />
@@ -188,11 +192,13 @@ function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       flex: 1,
       minWidth: 0,
       minHeight: layout.touchTarget.minHeight,
-      justifyContent: 'center',
-      gap: spacing.xxs,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
       paddingRight: spacing.xs,
       paddingVertical: spacing.sm,
     },
+    compactText: { flex: 1, minWidth: 0, gap: spacing.xxs },
     compactAction: {
       width: layout.touchTarget.minWidth,
       height: layout.touchTarget.minHeight,

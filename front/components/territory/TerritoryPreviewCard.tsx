@@ -138,7 +138,7 @@ export function TerritoryCardContent({
       <Pressable
         onPress={() => onOpen(entry)}
         accessibilityRole="button"
-        accessibilityLabel={`Ver detalhes de ${title}. ${address}. ${d.status.label}.${deadline ? ' ' + deadline + '.' : ''}`}
+        accessibilityLabel={`Ver detalhes de ${title}. ${d.timeline.headline}. ${d.status.label}. ${address}.${deadline ? ' ' + deadline + '.' : ''}`}
         style={({ pressed }) => pressed && { opacity: 0.85 }}
       >
         <CallPreview call={official} headerAccessory={saveButton} headerInset={close ? 36 : 0} />
