@@ -1,5 +1,6 @@
 import type { MapViewport, OfficialMapCell } from '@/shared/official-map';
 import type { OfficialCall } from '@/shared/contracts';
+import type { TypedMapCell } from '@/features/territory/markerIcons';
 
 export type SpatialClusterSelection = OfficialMapCell & {
   members?: readonly MapViewport[];
@@ -13,11 +14,33 @@ export function belongsToSpatialCluster(call: Pick<OfficialCall, 'latitude' | 'l
       latitude >= south && latitude <= north && longitude >= west && longitude <= east,
   );
 }
-export function spatialFeatures(cells: OfficialMapCell[]) {
-  return { type: 'FeatureCollection' as const, features: cells.map(cell => ({
-    type: 'Feature' as const, id: cell.key, properties: { ...cell },
-    geometry: { type: 'Point' as const, coordinates: [cell.longitude, cell.latitude] },
-  })) };
+/**
+ * Células com poucos chamados (o servidor manda `points`) viram um ponto por
+ * chamado, com o tipo para o ícone. As demais seguem como grupo.
+ */
+export function expandSmallCells(cells: OfficialMapCell[]): TypedMapCell[] {
+  return cells.flatMap((cell): TypedMapCell[] => {
+    if (!cell.points?.length || cell.points.length !== cell.count) return [cell];
+    return cell.points.map((point) => ({
+      key: `${cell.key}:${point.id}`, id: point.id, count: 1,
+      latitude: point.latitude, longitude: point.longitude,
+      north: point.latitude, south: point.latitude, east: point.longitude, west: point.longitude,
+      serviceType: point.serviceType, serviceSubtype: point.serviceSubtype,
+    }));
+  });
+}
+
+/** `iconFor` devolve a imagem da categoria de uma célula unitária; sem ela, o ponto é simples. */
+export function spatialFeatures(cells: OfficialMapCell[], iconFor?: (cell: OfficialMapCell) => string | undefined) {
+  return { type: 'FeatureCollection' as const, features: cells.map(cell => {
+    const icon = iconFor?.(cell);
+    // `points` é lista; o Mapbox não precisa dela nas propriedades.
+    const { points: _points, ...properties } = cell;
+    return {
+      type: 'Feature' as const, id: cell.key, properties: icon ? { ...properties, icon } : properties,
+      geometry: { type: 'Point' as const, coordinates: [cell.longitude, cell.latitude] },
+    };
+  }) };
 }
 
 /** Native clusters aggregate call counts, rather than the number of server cells. */

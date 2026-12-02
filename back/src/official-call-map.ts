@@ -3,10 +3,12 @@ import type { Database } from './db.js';
 import { officialCalls } from './schema.js';
 import { httpError } from './http-errors.js';
 
-import type { MapViewport, OfficialMapSnapshot } from '../../shared/official-map.js';
+import { MAP_CELL_POINTS_MAX, type MapViewport, type OfficialMapSnapshot } from '../../shared/official-map.js';
 
 /** One database snapshot: counts and bounded spatial cells cover the same filters.
  * No full call payloads or list cursors are involved. The grid has at most 33x33 cells.
+ * Cells with up to MAP_CELL_POINTS_MAX calls list id, point and type of each one, so
+ * the app draws them as separate points with their category icon.
  */
 export async function queryOfficialMap(db: Database, where: SQL, viewport: MapViewport): Promise<OfficialMapSnapshot> {
   const { north, south, east, west } = viewport;
@@ -19,7 +21,8 @@ export async function queryOfficialMap(db: Database, where: SQL, viewport: MapVi
   const result = await db.execute<OfficialMapSnapshot>(sql`
     WITH matching AS MATERIALIZED (
       SELECT ${officialCalls.id} AS id, ${officialCalls.latitude} AS latitude,
-        ${officialCalls.longitude} AS longitude
+        ${officialCalls.longitude} AS longitude, ${officialCalls.serviceType} AS service_type,
+        ${officialCalls.serviceSubtype} AS service_subtype
       FROM ${officialCalls} WHERE ${where}
     ), located AS (
       SELECT * FROM matching WHERE latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
@@ -30,7 +33,10 @@ export async function queryOfficialMap(db: Database, where: SQL, viewport: MapVi
     ), cells AS (
       SELECT x::text || ':' || y::text AS key, CASE WHEN count(*) = 1 THEN min(id) ELSE NULL END AS id,
         count(*)::int AS count, avg(latitude) AS latitude, avg(longitude) AS longitude,
-        max(latitude) AS north, min(latitude) AS south, max(longitude) AS east, min(longitude) AS west
+        max(latitude) AS north, min(latitude) AS south, max(longitude) AS east, min(longitude) AS west,
+        CASE WHEN count(*) <= ${MAP_CELL_POINTS_MAX} THEN json_agg(json_build_object(
+          'id', id, 'latitude', latitude, 'longitude', longitude,
+          'serviceType', service_type, 'serviceSubtype', service_subtype) ORDER BY id) END AS points
       FROM visible GROUP BY x, y ORDER BY x, y
     )
     SELECT (SELECT count(*)::int FROM matching) AS total,

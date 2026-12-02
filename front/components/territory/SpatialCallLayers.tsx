@@ -1,19 +1,25 @@
 import React, { useMemo, useRef } from 'react';
 import type { ShapeSource } from '@rnmapbox/maps';
 import type { Feature } from 'geojson';
-import type { OfficialMapCell } from '@/shared/official-map';
-import { spatialFeatures, spatialClusterProperties, spatialSelection, type SpatialClusterSelection } from '@/features/territory/spatialFeatures';
-import { mapPalette } from '@/theme/map';
+import { MAP_CELL_POINTS_MAX, type OfficialMapCell } from '@/shared/official-map';
+import { expandSmallCells, spatialFeatures, spatialClusterProperties, spatialSelection, type SpatialClusterSelection } from '@/features/territory/spatialFeatures';
+import { spatialCellIcon } from '@/features/territory/markerIcons';
+import { MAP_LAYER_GLOW, mapPalette } from '@/theme/map';
 
-export function SpatialCallLayers({ Mapbox, cells, isDark, onSelect, onSelectionError }: {
+const NO_ICONS: ReadonlyMap<string, string> = new Map();
+
+export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS, onSelect, onSelectionError }: {
   Mapbox: Record<string, React.ComponentType<any>>; cells: OfficialMapCell[];
   isDark: boolean; onSelect: (cell: SpatialClusterSelection) => void;
+  /** Ícone por id dos chamados já carregados, para células de um só registro. */
+  knownIcons?: ReadonlyMap<string, string>;
   onSelectionError?: () => void;
 }) {
   const source = useRef<ShapeSource>(null);
   const selectionRequest = useRef(0);
-  const shape = useMemo(() => spatialFeatures(cells), [cells]);
-  const cellsByKey = useMemo(() => new Map(cells.map((cell) => [cell.key, cell])), [cells]);
+  const features = useMemo(() => expandSmallCells(cells), [cells]);
+  const shape = useMemo(() => spatialFeatures(features, (cell) => spatialCellIcon(cell, knownIcons)), [features, knownIcons]);
+  const cellsByKey = useMemo(() => new Map(features.map((cell) => [cell.key, cell])), [features]);
   const palette = mapPalette(isDark);
   async function selectFeature(feature: Feature | undefined) {
     const request = ++selectionRequest.current;
@@ -25,7 +31,7 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, onSelect, onSelection
       return;
     }
     try {
-      const collection = await source.current?.getClusterLeaves(feature, cells.length, 0) as
+      const collection = await source.current?.getClusterLeaves(feature, features.length, 0) as
         { features: Feature[] } | undefined;
       if (request !== selectionRequest.current || !source.current) return;
       const members = collection?.features.flatMap((leaf) => {
@@ -43,15 +49,23 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, onSelect, onSelection
   }
   return <Mapbox.ShapeSource ref={source} id="official-spatial-source" shape={shape}
     cluster clusterRadius={64} clusterMaxZoomLevel={20} maxZoomLevel={21}
+    clusterMinPoints={MAP_CELL_POINTS_MAX + 1}
     clusterProperties={spatialClusterProperties}
     onPress={(event: { features?: Feature[] }) => { void selectFeature(event.features?.[0]); }}>
-    <Mapbox.CircleLayer id="official-spatial-circles" style={{
+    {/* Grupos e pontos sem categoria conhecida continuam como círculos. */}
+    <Mapbox.CircleLayer id="official-spatial-circles"
+      filter={['any', ['>', ['get', 'count'], 1], ['!', ['has', 'icon']]]} style={{ ...MAP_LAYER_GLOW.circle,
       circleColor: palette.cluster, circleStrokeColor: palette.clusterStroke, circleStrokeWidth: 2,
       circleRadius: ['case', ['>', ['get', 'count'], 1], 23, 8],
     }} />
-    <Mapbox.SymbolLayer id="official-spatial-counts" filter={['>', ['get', 'count'], 1]} style={{
+    <Mapbox.SymbolLayer id="official-spatial-counts" filter={['>', ['get', 'count'], 1]} style={{ ...MAP_LAYER_GLOW.symbol,
       textField: ['to-string', ['get', 'count']], textSize: 13, textColor: palette.clusterText,
       textAllowOverlap: true, textIgnorePlacement: true,
+    }} />
+    {/* Chamado único: ícone da categoria geral do tipo. */}
+    <Mapbox.SymbolLayer id="official-spatial-icons"
+      filter={['all', ['==', ['get', 'count'], 1], ['has', 'icon']]} style={{ ...MAP_LAYER_GLOW.symbol,
+      iconImage: ['get', 'icon'], iconAllowOverlap: true, iconIgnorePlacement: true,
     }} />
   </Mapbox.ShapeSource>;
 }

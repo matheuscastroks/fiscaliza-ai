@@ -20,6 +20,10 @@ test('PostgreSQL: spatial aggregates cover every matching point independently of
   assert.equal(result.visibleTotal, 600);
   assert.equal(result.cells.reduce((sum, cell) => sum + cell.count, 0), 600);
   assert.ok(result.cells.length <= 1089);
+  for (const cell of result.cells) {
+    if (cell.count <= 5) assert.equal(cell.points?.length, cell.count, 'célula pequena lista seus pontos');
+    else assert.equal(cell.points, null, 'célula grande não lista pontos');
+  }
   const outside = await queryOfficialMap(db, eq(officialCalls.serviceType, 'map-coverage-fixture'), { north: -20, south: -21, east: -43, west: -44 });
   assert.equal(outside.visibleTotal, 0);
   assert.equal(outside.total, 610);
@@ -47,6 +51,9 @@ test('PostgreSQL: public map endpoint matches list filters and rejects paginatio
   assert.equal(map.total, 2);
   assert.equal(map.visibleTotal, 1);
   assert.equal(map.unlocatedTotal, 1);
+  assert.deepEqual(map.cells[0].points, [{
+    id: 'map-http-a', latitude: -22.9, longitude: -43.2, serviceType: 'Semáforo', serviceSubtype: 'map-http-lamp',
+  }]);
   for (const suffix of ['&limit=50','&cursor=x','&viewNorth=bad']) {
     assert.equal((await app.inject('/api/rio1746/map?' + filters + viewport + suffix)).statusCode, 400);
   }
