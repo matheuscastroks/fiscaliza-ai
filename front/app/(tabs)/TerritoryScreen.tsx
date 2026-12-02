@@ -1,4 +1,4 @@
-import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CameraPadding } from '@/features/territory/useMapCamera';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
@@ -42,7 +42,6 @@ import { spacing } from '@/theme/spacing';
 
 import { MapboxMapView } from '@/components/ui/MapboxMapView';
 
-import { TerritoryCallSummary } from '@/components/territory/TerritoryCallSummary';
 import { TerritoryClusterList } from '@/components/territory/TerritoryClusterList';
 import { TerritoryClusterCarousel } from '@/components/territory/TerritoryClusterCarousel';
 import { CLUSTER_CAROUSEL_MAX, clusterAction, clusterZoomTarget } from '@/features/territory/clusterAction';
@@ -114,6 +113,7 @@ export function TerritoryContent() {
     filtersOpen,
     setFiltersOpen,
     selectedId,
+    selectedCallQuery,
     selectedCluster,
     locating,
     locationError,
@@ -151,7 +151,6 @@ export function TerritoryContent() {
     Keyboard.dismiss();
     setSearchOpen(false);
   }, [setSearchOpen]);
-  // O mapa ocupa a tela; tocar num ponto ou grupo abre um sheet por cima dele.
   const panel = useRef<BottomSheet>(null);
   const [mapFailed, setMapFailed] = useState(false);
   // Chamado escolhido na lista de um grupo: o sheet troca para o resumo dele.
@@ -174,9 +173,10 @@ export function TerritoryContent() {
     (entry: Entry | null) => setPicked(entry ? { cluster: clusterKey, entry } : null),
     [clusterKey],
   );
-  const summaryEntry = showCluster ? pickedEntry : selectedEntry;
-  const sheetMode: 'call' | 'cluster' | null = !mapAvailable || resultsOpen || showCarousel ? null
-    : summaryEntry ? 'call' : showCluster ? 'cluster' : null;
+  const singleEntry = pickedEntry ?? selectedEntry;
+  const showSingleCard = mapAvailable && !resultsOpen && Boolean(pickedEntry || (!showCluster && selectedId));
+  const showCards = showSingleCard || showCarousel;
+  const showClusterSheet = mapAvailable && !resultsOpen && showCluster && !showCards;
   const handleMapClick = useCallback(() => {
     setPicked(null);
     setClusterCell(null);
@@ -190,10 +190,10 @@ export function TerritoryContent() {
     area, status, macroTheme, serviceType, period: startDate || endDate ? 'dates' : period,
   };
   const hasAppliedFilters = area.kind !== 'municipality' || [status, macroTheme, serviceType, appliedFilters.period].some((value) => value !== 'all');
-  const showAppliedFilters = isFocused && hasAppliedFilters && !keyboardVisible && !sheetMode && !filtersOpen;
+  const showAppliedFilters = isFocused && hasAppliedFilters && !keyboardVisible && !showClusterSheet && !filtersOpen;
   const appliedInset = showAppliedFilters ? layout.touchTarget.minHeight + spacing.xs : 0;
   const showMapControls = isFocused && mapAvailable && !resultsOpen && !keyboardVisible && !filtersOpen;
-  const areaFeedback = showMapControls && !sheetMode && !showCarousel && layers.includes('official') ? mapAreaFeedback({
+  const areaFeedback = showMapControls && !showClusterSheet && !showCards && layers.includes('official') ? mapAreaFeedback({
     ready: Boolean(visibleViewport) && !viewportPending && !searchPending,
     moved: hasMovedCamera,
     offline,
@@ -247,13 +247,13 @@ export function TerritoryContent() {
 
   // O sheet sobe da base da tela por cima da barra de abas.
   const navigation = useNavigation();
-  const hideTabBar = isFocused && sheetMode !== null;
+  const hideTabBar = isFocused && showClusterSheet;
   useEffect(() => {
     navigation.setOptions({ tabBarStyle: hideTabBar ? { display: 'none' } : undefined });
   }, [navigation, hideTabBar]);
 
   useEffect(() => {
-    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !sheetMode && !showCarousel)) return;
+    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !showClusterSheet && !showCards)) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (resultsOpen) closeResults();
       else if (showCluster && pickedEntry) setPickedEntry(null);
@@ -261,7 +261,7 @@ export function TerritoryContent() {
       return true;
     });
     return () => subscription.remove();
-  }, [closeResults, isFocused, mapAvailable, filtersOpen, sheetMode, showCarousel, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
+  }, [closeResults, isFocused, mapAvailable, filtersOpen, showClusterSheet, showCards, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
 
   // Grupos grandes aproximam o mapa em vez de abrir uma lista enorme.
   const zoomIntoCluster = useCallback((point: { latitude: number; longitude: number; count: number }) => {
@@ -399,7 +399,7 @@ export function TerritoryContent() {
               onRetry={() => { void spatialMap.refetch(); }}
             />
           )}
-          {!areaFeedback && !sheetMode && !offline && layers.includes('official') && (spatialMap.isFetching || searchPending) && (
+          {!areaFeedback && !showClusterSheet && !offline && layers.includes('official') && (spatialMap.isFetching || searchPending) && (
             <View accessibilityLiveRegion="polite" style={styles.loadingPill}>
               <ActivityIndicator size="small" color={colors.onFloatingInk} />
               <AppText variant="caption" style={{ color: colors.onFloatingInk, fontWeight: '600' }}>
@@ -411,9 +411,9 @@ export function TerritoryContent() {
         </View>
       )}
       {showMapControls && (
-        <View style={[styles.rightMapDock, sheetMode
+        <View style={[styles.rightMapDock, showClusterSheet
           ? { top: topInset + spacing.sm, flexDirection: 'row' }
-          : { bottom: showCarousel ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
+          : { bottom: showCards ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Ver lista. ${summaryLabel}`}
@@ -463,59 +463,48 @@ export function TerritoryContent() {
       )}
 
 
-      {/* Ponto ou grupo escolhido: o sheet sobe por cima do mapa. Puxar para baixo fecha. */}
-      {showCarousel && (
+      {showCards && (
         <TerritoryClusterCarousel
-          key={clusterKey}
-          entries={clusterEntries}
-          total={clusterTotal}
-          loading={Boolean(clusterCell && clusterFetching)}
-          error={Boolean(clusterCell && clusterError)}
+          key={showSingleCard ? `call:${singleEntry?.item.id ?? selectedId}` : clusterKey}
+          entries={showSingleCard ? (singleEntry ? [singleEntry] : []) : clusterEntries}
+          total={showSingleCard ? 1 : clusterTotal}
+          loading={showSingleCard ? selectedCallQuery.isFetching : Boolean(clusterCell && clusterFetching)}
+          error={showSingleCard ? selectedCallQuery.isError : Boolean(clusterCell && clusterError)}
           offline={offline}
           bottomOffset={floatBottom + spacing.md}
           onHeightChange={setCarouselHeight}
           onOpen={openEntry}
           onClose={handleMapClick}
-          onRetry={() => { void clusterCalls.refetch(); }}
+          onBack={pickedEntry ? () => setPickedEntry(null) : undefined}
+          onRetry={() => { void (showSingleCard ? selectedCallQuery.refetch() : clusterCalls.refetch()); }}
         />
       )}
-      {sheetMode && (
+      {showClusterSheet && (
         <BottomSheet
-          key={sheetMode === 'call' ? `call:${summaryEntry?.item.id}` : `cluster:${clusterKey}`}
+          key={`cluster:${clusterKey}`}
           ref={panel}
           index={0}
-          snapPoints={sheetMode === 'cluster' ? clusterSnapPoints : undefined}
-          enableDynamicSizing={sheetMode === 'call'}
+          snapPoints={clusterSnapPoints}
+          enableDynamicSizing={false}
           enablePanDownToClose
           onClose={handleMapClick}
           backgroundStyle={styles.sheetBackground}
           handleIndicatorStyle={{ backgroundColor: colors.muted }}
         >
-          {sheetMode === 'call' && summaryEntry ? (
-            <BottomSheetView style={{ paddingBottom: insets.bottom + spacing.md }}>
-              <TerritoryCallSummary
-                entry={summaryEntry}
-                onOpen={openEntry}
-                onClose={handleMapClick}
-                onBack={showCluster ? () => setPickedEntry(null) : undefined}
-              />
-            </BottomSheetView>
-          ) : (
-            <TerritoryClusterList
-              entries={clusterEntries}
-              offline={offline}
-              total={clusterTotal}
-              loading={Boolean(clusterCell && clusterCalls.isLoading)}
-              loadingMore={Boolean(clusterCell && clusterCalls.isFetchingNextPage)}
-              error={Boolean(clusterCell && clusterCalls.isError)}
-              onOpen={setPickedEntry}
-              onClose={handleMapClick}
-              onLoadMore={!offline && clusterCell && clusterCalls.hasNextPage && !clusterCalls.isFetching
-                ? () => { void clusterCalls.fetchNextPage(); }
-                : undefined}
-              onRetry={() => { void clusterCalls.refetch(); }}
-            />
-          )}
+          <TerritoryClusterList
+            entries={clusterEntries}
+            offline={offline}
+            total={clusterTotal}
+            loading={Boolean(clusterCell && clusterCalls.isLoading)}
+            loadingMore={Boolean(clusterCell && clusterCalls.isFetchingNextPage)}
+            error={Boolean(clusterCell && clusterCalls.isError)}
+            onOpen={setPickedEntry}
+            onClose={handleMapClick}
+            onLoadMore={!offline && clusterCell && clusterCalls.hasNextPage && !clusterCalls.isFetching
+              ? () => { void clusterCalls.fetchNextPage(); }
+              : undefined}
+            onRetry={() => { void clusterCalls.refetch(); }}
+          />
         </BottomSheet>
       )}
       </View>

@@ -35,6 +35,7 @@ interface Props {
   onHeightChange: (height: number) => void;
   onOpen: (entry: Entry) => void;
   onClose: () => void;
+  onBack?: () => void;
   onRetry: () => void;
 }
 
@@ -42,7 +43,7 @@ interface Props {
  * Até 19 chamados de um mesmo ponto: cartões curtos lado a lado. Arrastar
  * traz o próximo cartão por cima do atual, que recua para o fundo da pilha.
  */
-export function TerritoryClusterCarousel({ entries, total, loading, error, offline, bottomOffset, onHeightChange, onOpen, onClose, onRetry }: Props) {
+export function TerritoryClusterCarousel({ entries, total, loading, error, offline, bottomOffset, onHeightChange, onOpen, onClose, onBack, onRetry }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width } = useWindowDimensions();
@@ -52,7 +53,7 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
   });
-  const noun = total === 1 ? 'chamado' : 'chamados';
+  const single = total === 1;
   const shown = Math.max(entries.length, 1);
 
   let body: React.ReactNode;
@@ -74,6 +75,12 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
         )}
       </View>
     );
+  } else if (single) {
+    body = (
+      <View style={[styles.card, styles.singleCard]}>
+        <TerritoryCardContent entry={entries[0]} onOpen={onOpen} hideClose />
+      </View>
+    );
   } else {
     body = (
       <Animated.ScrollView
@@ -87,7 +94,7 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
         onMomentumScrollEnd={(event) => setIndex(Math.round(event.nativeEvent.contentOffset.x / cardWidth))}
         contentContainerStyle={{ paddingLeft: spacing.md, paddingRight: width - spacing.md - cardWidth, paddingTop: spacing.xs, paddingBottom: SHADOW_ROOM }}
         accessibilityRole="adjustable"
-        accessibilityLabel={`${total} ${noun} neste ponto. Arraste para o lado para ver os outros.`}
+        accessibilityLabel={`${total} chamados neste ponto. Arraste para o lado para ver os outros.`}
       >
         {entries.map((entry, i) => (
           <StackedCard key={entry.type + ':' + entry.item.id} index={i} scrollX={scrollX} width={cardWidth}>
@@ -104,16 +111,25 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
     <View style={[styles.root, { bottom: bottomOffset - SHADOW_ROOM }]} pointerEvents="box-none"
       onLayout={(event) => onHeightChange(event.nativeEvent.layout.height - SHADOW_ROOM)}>
       <View style={styles.header} pointerEvents="box-none">
-        <View style={styles.counter}>
-          <AppText variant="caption" style={styles.counterText}>
-            {entries.length > 1 ? `${Math.min(index + 1, shown)} de ${entries.length} · ` : ''}
-            {total} {noun} neste ponto
-          </AppText>
-        </View>
+        {single ? (
+          onBack ? (
+            <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Voltar para a lista deste ponto"
+              hitSlop={8} style={({ pressed }) => [styles.close, pressed && { opacity: 0.8 }]}>
+              <Ionicons name="chevron-back" size={layout.iconSize.md} color={colors.ink} />
+            </Pressable>
+          ) : <View />
+        ) : (
+          <View style={styles.counter}>
+            <AppText variant="caption" style={styles.counterText}>
+              {entries.length > 1 ? `${Math.min(index + 1, shown)} de ${entries.length} · ` : ''}
+              {total} chamados neste ponto
+            </AppText>
+          </View>
+        )}
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Fechar cartões deste ponto"
+          accessibilityLabel={single ? 'Fechar cartão do chamado' : 'Fechar cartões deste ponto'}
           hitSlop={8}
           style={({ pressed }) => [styles.close, pressed && { opacity: 0.8 }]}
         >
@@ -176,6 +192,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       backgroundColor: colors.surfaceFloating,
       borderRadius: layout.radius.card,
     },
+    singleCard: { marginHorizontal: spacing.md, marginTop: spacing.xs, marginBottom: SHADOW_ROOM, flex: 0 },
     placeholder: { marginHorizontal: spacing.md, marginTop: spacing.xs, marginBottom: SHADOW_ROOM, padding: spacing.md, gap: spacing.sm, flex: 0 },
     loadingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   });
