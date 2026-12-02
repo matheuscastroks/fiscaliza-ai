@@ -12,6 +12,7 @@ import type { OfficialCall } from '@/shared/contracts';
 import { isOfficialCallClosed } from '@/shared/official-call-state';
 import { resolveServiceCategoryTheme } from '@/features/city/officialCategoryThemes';
 import {
+  describeOrganization,
   officialCallStatus,
   resolveOfficialCallDeadline,
 } from '@/features/city/officialCallStatus';
@@ -38,7 +39,7 @@ export function describeCall(call: OfficialCall, colors: ThemeColors) {
     title: call.serviceSubtype || call.serviceType,
     locationText:
       [call.streetName, call.neighborhoodName].filter(Boolean).join(' · ') || 'Bairro não informado',
-    agencyName: call.organizationName?.trim() || null,
+    agencyName: describeOrganization(call.organizationName),
     relativeAge: formatRelativeAge(call.openedAt),
     openedLabel: openedDate ? `Aberto em ${openedDate}` : 'Data de abertura não informada',
     slaText: isClosed ? null : isOverdue ? 'Prazo vencido' : remaining ? `Restam ${remaining}` : null,

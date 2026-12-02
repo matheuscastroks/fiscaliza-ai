@@ -70,7 +70,7 @@ function buildTimelineSteps(call: OfficialCall, isClosed: boolean): TimelineStep
       ? [!closedDate && 'Data de encerramento não informada.', call.statusJustification]
           .filter(Boolean)
           .join(' ') || null
-      : call.officialSituation || call.officialStatus || null,
+      : null,
     date: closedDate,
     state: isClosed ? 'done' : 'pending',
     icon: isClosed ? 'checkmark-circle' : 'flag-outline',

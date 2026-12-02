@@ -127,13 +127,14 @@ export const OfficialCallRow = memo(function OfficialCallRow({
           <Pressable
             onPress={onPress}
             accessibilityRole="button"
-            accessibilityLabel={[callLabel, d.timeline.headline, situation].filter(Boolean).join('. ')}
+            accessibilityLabel={[title, locationText, d.timeline.headline, situation].filter(Boolean).join('. ')}
             accessibilityHint="Abre os detalhes do chamado."
             style={({ pressed }) => [styles.compactBody, pressed && { opacity: 0.75 }]}
           >
             <CategoryIconBadge theme={d.theme} />
             <View style={styles.compactText}>
               <AppText variant="label" numberOfLines={2}>{title}</AppText>
+              <AppText variant="caption" color="muted" numberOfLines={1}>{locationText}</AppText>
               <AppText variant="caption" color="muted" numberOfLines={1}>
                 <AppText variant="caption" style={{ color: timelineToneColor(d.timeline.tone, colors) }}>
                   {d.timeline.headline}

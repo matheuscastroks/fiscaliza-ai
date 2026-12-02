@@ -8,12 +8,9 @@ export function officialCallStatus(
   colors: ThemeColors,
   _isDark?: boolean,
 ) {
-  const label =
-    call.officialStatus || call.officialSituation || 'Situação não informada';
-  const key = label
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+  const label = sentenceCase(
+    call.officialStatus || call.officialSituation || 'Situação não informada',
+  );
   const color = officialStatusColor(label, colors);
   return { label, color };
 }
@@ -53,7 +50,7 @@ export function resolveOfficialCallDeadline(
       if (now.getTime() > targetMs) {
         return { label: 'Prazo estimado vencido', isOverdue: true };
       }
-      return { label: 'Dentro do prazo (a vencer)', isOverdue: false };
+      return { label: 'No prazo estimado', isOverdue: false };
     }
   }
 
@@ -105,4 +102,21 @@ export function describeOfficialPhase(value?: string | null): string | null {
     'nao iniciado': 'ainda não iniciado',
   };
   return `Fase no 1746: ${known[key] ?? raw.toLowerCase()}`;
+}
+
+/** O 1746 publica situações em caixas variadas ("Em Andamento"); o app mostra com só a inicial maiúscula. */
+export function sentenceCase(value: string): string {
+  const text = value.trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : text;
+}
+
+/**
+ * Nome do órgão responsável para leitura: as Gerências de Conservação vêm abreviadas
+ * no 1746 ("05aGC" vira "5ª Gerência de Conservação").
+ */
+export function describeOrganization(value?: string | null): string | null {
+  const raw = value?.trim();
+  if (!raw) return null;
+  const gc = /^0*(\d+)\s*[aª]\s*GC$/i.exec(raw);
+  return gc ? `${gc[1]}ª Gerência de Conservação` : raw;
 }

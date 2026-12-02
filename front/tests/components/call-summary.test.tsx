@@ -16,7 +16,7 @@ describe('CallSummary', () => {
     await render(<CallSummary call={call} />);
     expect(screen.getByText('Reparo de luminária')).toBeTruthy();
     expect(screen.getByText('Rua A · Santa Cruz')).toBeTruthy();
-    expect(screen.getByText('Em Andamento')).toBeTruthy();
+    expect(screen.getByText('Em andamento')).toBeTruthy();
     expect(screen.getByText(/^Vencido há \d+ dias$/)).toBeTruthy();
     // A linha do tempo é desenho; leitores de tela recebem a frase do prazo.
     expect(screen.getByText('prazo 10/10', { includeHiddenElements: true })).toBeTruthy();

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const dates = require('@/features/city/formatDates');
-const { describeOfficialPhase } = require('@/features/city/officialCallStatus');
+const { describeOfficialPhase, describeOrganization, officialCallStatus, resolveOfficialCallDeadline } = require('@/features/city/officialCallStatus');
 const { computeOverviewRegion, geometryCorners } = require('@/features/territory/selectors');
 const { lightColors, darkColors } = require('@/theme/colors');
 
@@ -94,4 +94,15 @@ test('reduzir movimento vem de um hook único', () => {
     assert.ok(!text.includes('isReduceMotionEnabled'), file.join('/'));
     assert.match(text, /useReducedMotion\(\)/, file.join('/'));
   }
+});
+
+test('situação, órgão e prazo aparecem em linguagem legível', () => {
+  assert.equal(officialCallStatus({ officialStatus: 'Em Andamento' }, lightColors).label, 'Em andamento');
+  assert.equal(officialCallStatus({ officialStatus: 'Em Andamento' }, lightColors).color, lightColors.primary);
+  assert.equal(describeOrganization('05aGC'), '5ª Gerência de Conservação');
+  assert.equal(describeOrganization('13aGC'), '13ª Gerência de Conservação');
+  assert.equal(describeOrganization('COMLURB - Companhia Municipal de Limpeza Urbana'), 'COMLURB - Companhia Municipal de Limpeza Urbana');
+  assert.equal(describeOrganization('  '), null);
+  const open = resolveOfficialCallDeadline({ targetDate: '2026-12-10T12:00:00Z' }, false, new Date('2026-12-02T12:00:00Z'));
+  assert.deepEqual(open, { label: 'No prazo estimado', isOverdue: false });
 });

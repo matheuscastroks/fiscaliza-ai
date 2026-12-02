@@ -7,6 +7,7 @@ import {
   describeOfficialPhase,
   officialCallStatus,
   resolveOfficialCallDeadline,
+  describeOrganization,
 } from '@/features/city/officialCallStatus';
 import {
   Animated,
@@ -340,7 +341,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
           </AppText>
 
           {item.organizationName ? (
-            <AppText variant="body">{item.organizationName}</AppText>
+            <AppText variant="body">{describeOrganization(item.organizationName)}</AppText>
           ) : (
             <AppText variant="body" color="muted">
               Órgão não informado
