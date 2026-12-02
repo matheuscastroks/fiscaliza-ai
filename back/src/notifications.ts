@@ -1,19 +1,27 @@
 import { randomUUID } from 'node:crypto';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import { and, count, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database } from './db.js';
 import { httpError, ok } from './http-errors.js';
 import {
   callNotificationFollowers,
+  notificationPreferences,
   officialCalls,
   userPushTokens,
+  users,
 } from './schema.js';
 import type {
   FollowCallNotificationPayload,
+  NotificationPreferences,
+  NotificationPreferencesUpdate,
+  OfficialCall,
   PushNotificationResult,
   PushTokenRegistrationPayload,
+  SavedCallsAlert,
   UnfollowCallNotificationPayload,
 } from '../../shared/contracts.js';
+import { isOfficialCallClosed } from '../../shared/official-call-state.js';
+import { zeladoriaCondition } from './explorable-calls.js';
 
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 const EXPO_BATCH_SIZE = 100;
@@ -168,19 +176,53 @@ export type CallStatusChange = {
   situation?: string | null;
 };
 
-type PendingPush = { followerId: string; state: string; message: PushMessage };
+type NotifiedState = { followerId: string; state: string; closed: boolean };
+type PendingPush = NotifiedState & { message: PushMessage };
 
 function pushMessage(
   follower: { callId: string; pushToken: string },
   call: { serviceType?: string | null; status: string | null },
   state: string,
+  dateOnlyClosure = false,
 ): PushMessage {
   return {
     to: follower.pushToken,
     title: call.serviceType ? `Chamado de ${call.serviceType}` : 'Chamado do 1746',
-    body: `A Prefeitura publicou nova situação: ${state}.`,
+    body: dateOnlyClosure
+      ? 'A Prefeitura registrou o encerramento do chamado.'
+      : `A Prefeitura publicou nova situação: ${state}.`,
     data: { callId: follower.callId, status: call.status },
   };
+}
+
+async function markNotified(db: Database, items: NotifiedState[]) {
+  if (items.length === 0) return;
+  await db.execute(sql`
+    UPDATE call_notification_followers AS f
+    SET last_notified_status = u.state, last_notified_closed = u.closed
+    FROM unnest(ARRAY[${sql.join(items.map((item) => sql`${item.followerId}`), sql`, `)}]::text[],
+                ARRAY[${sql.join(items.map((item) => sql`${item.state}`), sql`, `)}]::text[],
+                ARRAY[${sql.join(items.map((item) => sql`${item.closed}`), sql`, `)}]::boolean[]) AS u(id, state, closed)
+    WHERE f.id = u.id
+  `);
+}
+
+/**
+ * Decide se a nova situação vira aviso conforme a escolha da conta. Sem
+ * escolha gravada vale 'all' (comportamento anterior às preferências).
+ */
+export function shouldNotifyState(
+  mode: SavedCallsAlert | null | undefined,
+  call: { closedAt?: Date | string | null; status: string | null; situation?: string | null },
+): boolean {
+  const choice = mode ?? 'all';
+  if (choice === 'off') return false;
+  if (choice === 'all') return true;
+  return isOfficialCallClosed({
+    closedAt: call.closedAt ? String(call.closedAt) : null,
+    officialStatus: call.status,
+    officialSituation: call.situation ?? null,
+  } as OfficialCall);
 }
 
 // Envia e só então marca a situação como avisada: o que falhou continua
@@ -205,15 +247,7 @@ async function sendPending(
       ),
     ];
 
-    if (delivered.length > 0) {
-      await db.execute(sql`
-        UPDATE call_notification_followers AS f
-        SET last_notified_status = u.state
-        FROM unnest(ARRAY[${sql.join(delivered.map((item) => sql`${item.followerId}`), sql`, `)}]::text[],
-                    ARRAY[${sql.join(delivered.map((item) => sql`${item.state}`), sql`, `)}]::text[]) AS u(id, state)
-        WHERE f.id = u.id
-      `);
-    }
+    await markNotified(db, delivered);
     if (invalidTokens.length > 0)
       await db
         .delete(userPushTokens)
@@ -242,15 +276,22 @@ export async function notifyPendingFollowers(
       service_type: string | null;
       status: string | null;
       situation: string | null;
+      closed_at: Date | null;
+      saved_calls: SavedCallsAlert | null;
       last_notified: string | null;
+      last_notified_closed: boolean;
     }>(sql`
       WITH pending AS MATERIALIZED (
-        SELECT f.id AS follower_id, f.call_id, f.push_token, f.last_notified_status AS last_notified,
+        SELECT f.id AS follower_id, f.call_id, f.push_token, f.last_notified_status AS last_notified, f.last_notified_closed,
                f.last_notification_attempt_at, c.service_type,
-               c.official_status AS status, c.official_situation AS situation
+               c.official_status AS status, c.official_situation AS situation, c.closed_at,
+               np.saved_calls
         FROM call_notification_followers f
         JOIN official_calls c ON c.id = f.call_id
+        LEFT JOIN notification_preferences np
+          ON np.user_id = f.user_id AND np.municipality_id = c.municipality_id
         WHERE f.last_notified_status IS DISTINCT FROM (${state})
+           OR f.last_notified_closed IS DISTINCT FROM (c.closed_at IS NOT NULL)
         ORDER BY f.last_notification_attempt_at ASC NULLS FIRST, f.id
         LIMIT ${limit}
         FOR UPDATE OF f SKIP LOCKED
@@ -264,19 +305,31 @@ export async function notifyPendingFollowers(
       ORDER BY p.last_notification_attempt_at ASC NULLS FIRST, p.follower_id
     `);
     const pending: PendingPush[] = [];
+    // Situação que a conta não quer receber: conta como vista, sem aviso.
+    const skipped: NotifiedState[] = [];
     for (const row of result.rows) {
       const state = callStateLabel(row.status, row.situation);
-      if (row.last_notified === state) continue;
+      const closed = row.closed_at !== null;
+      if (row.last_notified === state && row.last_notified_closed === closed) continue;
+      const item = { followerId: row.follower_id, state, closed };
+      const dateOnlyClosure = row.last_notified === state && closed &&
+        !shouldNotifyState('closed', { status: row.status, situation: row.situation });
+      if ((!dateOnlyClosure && row.last_notified === state) ||
+        !shouldNotifyState(row.saved_calls, { closedAt: row.closed_at, status: row.status, situation: row.situation })) {
+        skipped.push(item);
+        continue;
+      }
       pending.push({
-        followerId: row.follower_id,
-        state,
+        ...item,
         message: pushMessage(
           { callId: row.call_id, pushToken: row.push_token },
           { serviceType: row.service_type, status: row.status },
           state,
+          dateOnlyClosure,
         ),
       });
     }
+    await markNotified(db, skipped);
     return await sendPending(db, pending, customFetch);
   } catch (error) {
     console.error('[push] falha na caixa de saída de avisos:', error);
@@ -301,28 +354,246 @@ export async function notifyStatusChanges(
         callId: callNotificationFollowers.callId,
         pushToken: callNotificationFollowers.pushToken,
         lastNotified: callNotificationFollowers.lastNotifiedStatus,
+        lastNotifiedClosed: callNotificationFollowers.lastNotifiedClosed,
+        closedAt: officialCalls.closedAt,
+        savedCalls: notificationPreferences.savedCalls,
       })
       .from(callNotificationFollowers)
+      .innerJoin(officialCalls, eq(officialCalls.id, callNotificationFollowers.callId))
+      .leftJoin(
+        notificationPreferences,
+        and(
+          eq(notificationPreferences.userId, callNotificationFollowers.userId),
+          eq(notificationPreferences.municipalityId, officialCalls.municipalityId),
+        ),
+      )
       .where(inArray(callNotificationFollowers.callId, [...byCall.keys()]));
 
     const pending: PendingPush[] = [];
+    const skipped: NotifiedState[] = [];
     for (const follower of followers) {
       const change = byCall.get(follower.callId);
       if (!change) continue;
       const state = callStateLabel(change.status, change.situation);
-      if (follower.lastNotified === state) continue;
+      const closed = follower.closedAt !== null;
+      if (follower.lastNotified === state && follower.lastNotifiedClosed === closed) continue;
+      const item = { followerId: follower.id, state, closed };
+      const dateOnlyClosure = follower.lastNotified === state && closed && !shouldNotifyState('closed', change);
+      if ((!dateOnlyClosure && follower.lastNotified === state) ||
+        !shouldNotifyState(follower.savedCalls, { ...change, closedAt: follower.closedAt })) {
+        skipped.push(item);
+        continue;
+      }
       pending.push({
-        followerId: follower.id,
-        state,
-        message: pushMessage(follower, change, state),
+        ...item,
+        message: pushMessage(follower, change, state, dateOnlyClosure),
       });
     }
+    await markNotified(db, skipped);
     return await sendPending(db, pending, customFetch);
   } catch (error) {
     console.error('[push] falha ao enviar avisos de mudança de situação:', error);
     return 0;
   }
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Aviso antes do prazo estimado vencer. */
+export const DEADLINE_SOON_MS = 3 * DAY_MS;
+/** Depois disso, um prazo vencido não gera mais aviso (ex.: ligou o tipo tarde). */
+export const DEADLINE_DUE_WINDOW_MS = 2 * DAY_MS;
+
+function formatDay(date: Date): string {
+  return date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+}
+
+// Entrega e remove tokens que a Expo diz não existirem mais.
+async function deliver<T extends { message: PushMessage }>(
+  db: Database,
+  items: T[],
+  customFetch: typeof fetch,
+): Promise<T[]> {
+  if (items.length === 0) return [];
+  const outcomes = await sendExpoPushBatch(items.map((item) => item.message), customFetch);
+  const invalid = [...new Set(items.filter((_, i) => outcomes[i].deviceNotRegistered).map((item) => item.message.to))];
+  if (invalid.length > 0) await db.delete(userPushTokens).where(inArray(userPushTokens.pushToken, invalid));
+  return items.filter((_, i) => outcomes[i].ok);
+}
+
+/**
+ * Prazo estimado dos salvos, para contas que ligaram o tipo: um aviso nos 3
+ * dias antes e outro ao vencer (até 48h depois). No máximo dois por chamado e
+ * aparelho; nada para chamado encerrado ou sem prazo. Nunca lança.
+ */
+export async function notifyDeadlines(
+  db: Database,
+  customFetch: typeof fetch = fetch,
+  now: Date = new Date(),
+): Promise<number> {
+  try {
+    const soonFrom = new Date(now.getTime() + DEADLINE_SOON_MS);
+    const dueSince = new Date(now.getTime() - DEADLINE_DUE_WINDOW_MS);
+    const result = await db.execute<{
+      follower_id: string;
+      call_id: string;
+      push_token: string;
+      service_type: string | null;
+      service_subtype: string | null;
+      status: string | null;
+      situation: string | null;
+      target_date: Date | string;
+    }>(sql`
+      SELECT f.id AS follower_id, f.call_id, f.push_token,
+             c.service_type, c.service_subtype, c.official_status AS status,
+             c.official_situation AS situation, c.target_date
+      FROM call_notification_followers f
+      JOIN official_calls c ON c.id = f.call_id
+      JOIN notification_preferences np
+        ON np.user_id = f.user_id AND np.municipality_id = c.municipality_id AND np.deadline
+      WHERE c.target_date IS NOT NULL AND c.closed_at IS NULL
+        AND (
+          (f.deadline_notified IS NULL AND c.target_date > ${now.toISOString()}::timestamptz
+            AND c.target_date <= ${soonFrom.toISOString()}::timestamptz)
+          OR (f.deadline_notified IS DISTINCT FROM 'due' AND c.target_date <= ${now.toISOString()}::timestamptz
+            AND c.target_date >= ${dueSince.toISOString()}::timestamptz)
+        )
+    `);
+    const items: Array<{ followerId: string; stage: 'soon' | 'due'; message: PushMessage }> = [];
+    for (const row of result.rows) {
+      if (isOfficialCallClosed({ closedAt: null, officialStatus: row.status, officialSituation: row.situation } as OfficialCall)) continue;
+      const target = new Date(row.target_date);
+      const stage = target.getTime() <= now.getTime() ? 'due' : 'soon';
+      const subject = row.service_subtype?.trim() || row.service_type?.trim() || 'Chamado do 1746';
+      items.push({
+        followerId: row.follower_id,
+        stage,
+        message: {
+          to: row.push_token,
+          title: stage === 'due' ? 'Prazo estimado vencido' : 'Prazo estimado perto de vencer',
+          body: stage === 'due'
+            ? `${subject}: o prazo estimado venceu sem encerramento publicado.`
+            : `${subject}: o prazo estimado vence em ${formatDay(target)}.`,
+          data: { callId: row.call_id, kind: 'deadline' },
+        },
+      });
+    }
+    const delivered = await deliver(db, items, customFetch);
+    for (const stage of ['soon', 'due'] as const) {
+      const ids = delivered.filter((item) => item.stage === stage).map((item) => item.followerId);
+      if (ids.length > 0)
+        await db.update(callNotificationFollowers)
+          .set({ deadlineNotified: stage })
+          .where(inArray(callNotificationFollowers.id, ids));
+    }
+    return delivered.length;
+  } catch (error) {
+    console.error('[push] falha nos avisos de prazo:', error);
+    return 0;
+  }
+}
+
+/**
+ * Resumo diário de chamados de zeladoria importados no bairro do CEP, para as
+ * contas que ligaram o tipo. Um aviso por aparelho; sem chamados novos, não
+ * avisa, mas avança a janela. Cada aparelho preserva a janela da própria
+ * tentativa até que ela seja processada. Nunca lança.
+ */
+export async function notifyNeighborhoodDigest(
+  db: Database,
+  customFetch: typeof fetch = fetch,
+  now: Date = new Date(),
+): Promise<number> {
+  try {
+    const accounts = await db
+      .select({
+        userId: notificationPreferences.userId,
+        municipalityId: notificationPreferences.municipalityId,
+        since: notificationPreferences.neighborhoodDigestUntil,
+        neighborhood: users.neighborhood,
+      })
+      .from(notificationPreferences)
+      .innerJoin(users, eq(users.id, notificationPreferences.userId))
+      .where(and(
+        eq(notificationPreferences.neighborhoodDigest, true),
+        sql`nullif(btrim(${users.neighborhood}), '') IS NOT NULL`,
+      ));
+    if (accounts.length === 0) return 0;
+    const zeladoria = await zeladoriaCondition(db);
+    let sent = 0;
+    for (const account of accounts) {
+      const neighborhood = account.neighborhood!.trim();
+      const defaultSince = account.since ?? new Date(now.getTime() - DAY_MS);
+      const tokens = await db
+        .select({ token: userPushTokens.pushToken, since: userPushTokens.neighborhoodDigestUntil })
+        .from(userPushTokens)
+        .where(and(eq(userPushTokens.userId, account.userId), eq(userPushTokens.municipalityId, account.municipalityId)));
+      const windows = new Map<number, string[]>();
+      for (const { token, since } of tokens) {
+        const key = (since ?? defaultSince).getTime();
+        const batch = windows.get(key);
+        if (batch) batch.push(token);
+        else windows.set(key, [token]);
+      }
+      let advanced = false;
+      for (const [timestamp, batch] of windows) {
+        const since = new Date(timestamp);
+        const [{ total, neighborhoodId }] = await db
+          .select({ total: count(), neighborhoodId: sql<string | null>`max(${officialCalls.neighborhoodId})` })
+          .from(officialCalls)
+          .where(and(
+            zeladoria,
+            eq(officialCalls.municipalityId, account.municipalityId),
+            sql`official_search_fold(${officialCalls.neighborhoodName}) = official_search_fold(${neighborhood})`,
+            gt(officialCalls.importedAt, since),
+            lte(officialCalls.importedAt, now),
+          ));
+        const delivered = total === 0 ? [] : await deliver(db, batch.map((token) => ({
+          message: {
+            to: token,
+            title: 'Chamados novos no seu bairro',
+            body: `${total} ${total === 1 ? 'chamado novo' : 'chamados novos'} em ${neighborhood}.`,
+            data: { neighborhood, neighborhoodId, kind: 'neighborhood' },
+          },
+        })), customFetch);
+        const completed = total === 0 ? batch : delivered.map(({ message }) => message.to);
+        const completedSet = new Set(completed);
+        const pending = batch.filter((token) => !completedSet.has(token));
+        const updateTokens = async (ids: string[], until: Date) => {
+          if (!ids.length) return;
+          await db.update(userPushTokens).set({ neighborhoodDigestUntil: until })
+            .where(and(
+              eq(userPushTokens.userId, account.userId),
+              eq(userPushTokens.municipalityId, account.municipalityId),
+              inArray(userPushTokens.pushToken, ids),
+            ));
+        };
+        await updateTokens(completed, now);
+        // Guarda a janela da tentativa, inclusive para um token recém-registrado.
+        await updateTokens(pending, since);
+        advanced ||= completed.length > 0;
+        sent += delivered.length;
+      }
+      if (advanced) {
+        await db.update(notificationPreferences)
+          .set({ neighborhoodDigestUntil: now })
+          .where(and(
+            eq(notificationPreferences.userId, account.userId),
+            eq(notificationPreferences.municipalityId, account.municipalityId),
+          ));
+      }
+    }
+    return sent;
+  } catch (error) {
+    console.error('[push] falha no resumo do bairro:', error);
+    return 0;
+  }
+}
+
+const DEFAULT_PREFERENCES: NotificationPreferencesUpdate = {
+  savedCalls: 'all',
+  deadline: false,
+  neighborhoodDigest: false,
+};
 
 const tokenSchema = { type: 'string', minLength: 20, maxLength: 200 };
 const callIdSchema = { type: 'string', minLength: 1, maxLength: 100 };
@@ -334,6 +605,63 @@ export function registerNotificationRoutes(
   },
 ) {
   const { db } = options;
+
+  const sessionScope = (req: FastifyRequest) => {
+    if (!req.user) throw httpError(401, 'Entre para continuar.');
+    if (!req.user.municipality) throw httpError(403, 'Confirme seu município pelo CEP para continuar.');
+    return { userId: req.user.id, municipalityId: req.user.municipality.id };
+  };
+
+  const readPreferences = async (userId: string, municipalityId: string): Promise<NotificationPreferences> => {
+    const [row] = await db
+      .select({
+        savedCalls: notificationPreferences.savedCalls,
+        deadline: notificationPreferences.deadline,
+        neighborhoodDigest: notificationPreferences.neighborhoodDigest,
+      })
+      .from(notificationPreferences)
+      .where(and(eq(notificationPreferences.userId, userId), eq(notificationPreferences.municipalityId, municipalityId)))
+      .limit(1);
+    const [account] = await db.select({ neighborhood: users.neighborhood }).from(users).where(eq(users.id, userId)).limit(1);
+    return { ...(row ?? DEFAULT_PREFERENCES), neighborhood: account?.neighborhood?.trim() || null };
+  };
+
+  // Escolhas de avisos da conta no município da sessão. Sem linha: padrões.
+  app.get('/api/v1/notifications/preferences', async (req) => {
+    const { userId, municipalityId } = sessionScope(req);
+    return ok(await readPreferences(userId, municipalityId));
+  });
+
+  app.put<{ Body: NotificationPreferencesUpdate }>(
+    '/api/v1/notifications/preferences',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['savedCalls', 'deadline', 'neighborhoodDigest'],
+          additionalProperties: false,
+          properties: {
+            savedCalls: { type: 'string', enum: ['all', 'closed', 'off'] },
+            deadline: { type: 'boolean' },
+            neighborhoodDigest: { type: 'boolean' },
+          },
+        },
+      },
+    },
+    async (req) => {
+      const { userId, municipalityId } = sessionScope(req);
+      const { savedCalls, deadline, neighborhoodDigest } = req.body;
+      const values = { savedCalls, deadline, neighborhoodDigest, updatedAt: new Date() };
+      await db
+        .insert(notificationPreferences)
+        .values({ userId, municipalityId, ...values })
+        .onConflictDoUpdate({
+          target: [notificationPreferences.userId, notificationPreferences.municipalityId],
+          set: values,
+        });
+      return ok(await readPreferences(userId, municipalityId));
+    },
+  );
 
   // Sair da conta neste aparelho: o token deixa de receber avisos da conta.
   // Só apaga o token se ele for desta conta (outra conta não desliga o aparelho
@@ -415,6 +743,11 @@ export function registerNotificationRoutes(
               userId: user.id,
               platform,
               municipalityId,
+              neighborhoodDigestUntil: sql`CASE
+                WHEN ${userPushTokens.userId} = ${user.id} AND ${userPushTokens.municipalityId} = ${municipalityId}
+                THEN ${userPushTokens.neighborhoodDigestUntil}
+                ELSE NULL
+              END`,
               updatedAt: new Date(),
             },
           });
@@ -460,6 +793,7 @@ export function registerNotificationRoutes(
           id: officialCalls.id,
           officialStatus: officialCalls.officialStatus,
           officialSituation: officialCalls.officialSituation,
+          closedAt: officialCalls.closedAt,
         })
         .from(officialCalls)
         .where(eq(officialCalls.id, callId))
@@ -491,6 +825,7 @@ export function registerNotificationRoutes(
           callId,
           pushToken: token,
           userId: user.id,
+          lastNotifiedClosed: call.closedAt !== null,
           lastNotifiedStatus: callStateLabel(
             call.officialStatus,
             call.officialSituation,

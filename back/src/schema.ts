@@ -144,6 +144,7 @@ export const userPushTokens = pgTable('user_push_tokens', {
   userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
   pushToken: text('push_token').notNull().unique(),
   platform: text('platform').notNull(),
+  neighborhoodDigestUntil: timestamp('neighborhood_digest_until', { withTimezone: true }),
   municipalityId: text('municipality_id')
     .notNull()
     .references(() => municipalities.id),
@@ -167,11 +168,36 @@ export const callNotificationFollowers = pgTable(
       .references(() => userPushTokens.pushToken, { onDelete: 'cascade' }),
     userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
     lastNotifiedStatus: text('last_notified_status'),
+    lastNotifiedClosed: boolean('last_notified_closed').notNull().default(false),
     lastNotificationAttemptAt: timestamp('last_notification_attempt_at', { withTimezone: true }),
+    deadlineNotified: text('deadline_notified').$type<'soon' | 'due'>(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
+);
+
+export const notificationPreferences = pgTable(
+  'notification_preferences',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    municipalityId: text('municipality_id')
+      .notNull()
+      .references(() => municipalities.id),
+    savedCalls: text('saved_calls')
+      .$type<import('../../shared/contracts.js').SavedCallsAlert>()
+      .notNull()
+      .default('all'),
+    deadline: boolean('deadline').notNull().default(false),
+    neighborhoodDigest: boolean('neighborhood_digest').notNull().default(false),
+    neighborhoodDigestUntil: timestamp('neighborhood_digest_until', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.municipalityId] })],
 );
 
 export const savedCalls = pgTable(

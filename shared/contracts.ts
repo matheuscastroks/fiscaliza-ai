@@ -192,6 +192,22 @@ export interface UnfollowCallNotificationPayload {
   token: string;
 }
 
+/** Avisos dos chamados salvos: toda mudança, só o encerramento ou nenhum. */
+export type SavedCallsAlert = 'all' | 'closed' | 'off';
+
+/** Escolhas de avisos da conta no município da sessão (`/api/v1/notifications/preferences`). */
+export interface NotificationPreferences {
+  savedCalls: SavedCallsAlert;
+  /** Prazo estimado dos salvos: 3 dias antes e ao vencer. */
+  deadline: boolean;
+  /** Resumo diário de chamados novos no bairro do CEP. */
+  neighborhoodDigest: boolean;
+  /** Bairro do CEP da conta; sem ele o resumo do bairro fica indisponível. Só leitura. */
+  neighborhood: string | null;
+}
+
+export type NotificationPreferencesUpdate = Omit<NotificationPreferences, 'neighborhood'>;
+
 export interface PushNotificationResult {
   success: boolean;
   ticketId?: string;

@@ -1,4 +1,4 @@
-import type { OfficialCall } from './contracts';
+import type { OfficialCall } from './contracts.js';
 export function isOfficialCallClosed(call: OfficialCall): boolean {
   return Boolean(
     call.closedAt ||

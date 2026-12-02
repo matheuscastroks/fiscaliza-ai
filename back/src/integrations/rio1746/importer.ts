@@ -219,6 +219,7 @@ async function importPages(
             externalId: officialCalls.externalId,
             status: officialCalls.officialStatus,
             situation: officialCalls.officialSituation,
+            closedAt: officialCalls.closedAt,
           })
           .from(officialCalls)
           .where(
@@ -233,7 +234,8 @@ async function importPages(
           if (
             old !== undefined &&
             (old.status !== c.officialStatus ||
-              old.situation !== c.officialSituation)
+              old.situation !== c.officialSituation ||
+              (old.closedAt !== null) !== Boolean(c.closedAt))
           )
             pageChanges.push({
               callId: c.id,

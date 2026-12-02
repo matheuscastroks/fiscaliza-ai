@@ -3,7 +3,8 @@
 // por fonte que já existe, então duas execuções nunca se sobrepõem.
 import { lt, sql } from 'drizzle-orm';
 import { database, type Database } from './db.js';
-import { notifyPendingFollowers } from './notifications.js';
+import { notifyDeadlines, notifyNeighborhoodDigest, notifyPendingFollowers } from './notifications.js';
+import { withSourceLock } from './integrations/sync-lock.js';
 import { runRio1746RangeSync } from './integrations/rio1746/sync.js';
 import { syncSiurbLayer } from './integrations/siurb/sync.js';
 import { ACTIVE_SIURB_LAYER_IDS, getSiurbLayer } from './integrations/siurb/catalog.js';
@@ -138,9 +139,19 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
           );
         } finally {
           // Mesmo com a sincronização parcial ou falha, o que já foi gravado e
-          // ainda não foi avisado (inclusive envios que falharam antes) sai agora.
-          const sent = await notifyPendingFollowers(db);
-          if (sent > 0) console.log(`[scheduler] ${sent} avisos de mudança de situação enviados.`);
+          // ainda não foi avisado sai agora, sob a mesma trava usada pelo CLI.
+          try {
+            await withSourceLock(pool, 'rio1746', async () => {
+              const sent = await notifyPendingFollowers(db);
+              if (sent > 0) console.log(`[scheduler] ${sent} avisos de mudança de situação enviados.`);
+              const deadlines = await notifyDeadlines(db);
+              if (deadlines > 0) console.log(`[scheduler] ${deadlines} avisos de prazo enviados.`);
+              const digests = await notifyNeighborhoodDigest(db);
+              if (digests > 0) console.log(`[scheduler] ${digests} resumos de bairro enviados.`);
+            });
+          } catch (error) {
+            if ((error as { statusCode?: number }).statusCode !== 409) throw error;
+          }
         }
       },
     },
