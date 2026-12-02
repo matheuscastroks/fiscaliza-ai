@@ -11,7 +11,8 @@ import * as Haptics from 'expo-haptics';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { type Tabs } from 'expo-router';
+import { router, type Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 import { AppText } from './AppText';
 import { isMapboxAvailable } from './MapboxMapView';
@@ -38,9 +39,10 @@ export type FloatingGlassTabBarProps = AppTabBarProps;
 const VISIBLE = new Set([
   'TerritoryScreen',
   'FollowScreen',
-  'ParticipateScreen',
   'ProfileScreen',
 ]);
+const BAR_HEIGHT = TAB_HEIGHT + 2 * TAB_PADDING;
+const SEARCH_GAP = 10;
 
 /**
  * Barra de abas principal com cápsula sólida, ícone, rótulo e indicador deslizante.
@@ -64,7 +66,8 @@ export function AppTabBar({
     currentRouteName === 'index' ? 'TerritoryScreen' : currentRouteName;
 
   const tabCount = Math.max(1, visibleRoutes.length);
-  const maxBarWidth = Math.min(width - insets.left - insets.right - 24, 388);
+  // A busca é um círculo separado à direita da barra; a barra cede esse espaço.
+  const maxBarWidth = Math.min(width - insets.left - insets.right - 24 - BAR_HEIGHT - SEARCH_GAP, 300);
   const tabWidth = Math.max(
     64,
     Math.floor(
@@ -218,6 +221,23 @@ export function AppTabBar({
           );
         })}
       </View>
+
+      {/* Busca: abre o campo do mapa com o teclado, de qualquer aba. */}
+      <Pressable
+        accessibilityRole="search"
+        accessibilityLabel="Buscar chamado por assunto ou protocolo"
+        onPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          if (effectiveRouteName !== 'TerritoryScreen' && isMapboxAvailable()) beginMapTrace('tab');
+          router.navigate({
+            pathname: '/(tabs)/TerritoryScreen',
+            params: { lookup: 'search', lookupRequest: String(Date.now()) },
+          });
+        }}
+        style={({ pressed }) => [styles.search, pressed && { opacity: 0.75 }]}
+      >
+        <Ionicons name="search" size={layout.iconSize.md} color={colors.navigationIcon} />
+      </Pressable>
     </View>
   );
 }
@@ -235,7 +255,17 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
+      gap: SEARCH_GAP,
       zIndex: 99,
+    },
+    search: {
+      width: BAR_HEIGHT,
+      height: BAR_HEIGHT,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.navigationSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...elevation?.floating,
     },
     bar: {
       height: TAB_HEIGHT + 2 * TAB_PADDING,

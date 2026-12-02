@@ -25,7 +25,6 @@ export function isPublicCitizenRoute(segments: readonly string[]): boolean {
         'index',
         'TerritoryScreen',
         'FollowScreen',
-        'ParticipateScreen',
         'ProfileScreen',
       ].includes(segments[1])
     );

@@ -76,7 +76,7 @@ test('copiar protocolo usa a área de transferência, não o compartilhamento', 
 });
 
 test('telas com abas usam o mesmo recuo da barra flutuante', () => {
-  for (const file of ['FollowScreen.tsx', 'ParticipateScreen.tsx', 'ProfileScreen.tsx']) {
+  for (const file of ['FollowScreen.tsx', 'ProfileScreen.tsx']) {
     assert.match(read('app', '(tabs)', file), /useTabBarInset\(\)/, file);
   }
 });

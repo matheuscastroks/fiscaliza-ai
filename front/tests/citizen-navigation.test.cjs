@@ -33,7 +33,6 @@ test('territorial discovery and local places remain accessible without authentic
     ['(tabs)', 'index'],
     ['(tabs)', 'TerritoryScreen'],
     ['(tabs)', 'FollowScreen'],
-    ['(tabs)', 'ParticipateScreen'],
     ['(tabs)', 'ProfileScreen'],
     ['+not-found'],
     ['SettingsScreen'],
@@ -48,6 +47,8 @@ test('territorial discovery and local places remain accessible without authentic
     ['PresentationScreen'],
     ['MunicipalityScreen'],
     ['ProfileScreen'],
+    // A aba Agir saiu: canais do 1746 ficam no Perfil e a busca na barra de abas.
+    ['(tabs)', 'ParticipateScreen'],
     // Serviços públicos (escolas, saúde e praças) saíram do app.
     ['facilities', '[id]'],
     ['FacilityDetailsScreen'],

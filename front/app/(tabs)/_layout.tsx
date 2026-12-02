@@ -56,20 +56,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="ParticipateScreen"
-        options={{
-          title: 'Agir',
-          tabBarLabel: 'Agir',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Ionicons
-              name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
-              color={typeof color === 'string' ? color : undefined}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="ProfileScreen"
         options={{
           title: 'Perfil',

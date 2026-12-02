@@ -27,7 +27,6 @@ import { SideMenu, useMenu } from './SideMenu';
 const MAIN_TABS = new Set([
   'index',
   'TerritoryScreen',
-  'ParticipateScreen',
   'FollowScreen',
   'ProfileScreen',
 ]);
