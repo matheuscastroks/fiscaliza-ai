@@ -6,6 +6,8 @@ module.exports = {
   moduleDirectories: ['node_modules', '<rootDir>/node_modules'],
   roots: ['<rootDir>/tests/components'],
   testMatch: ['**/*.test.tsx'],
+  // A primeira renderização de cada arquivo carrega o preset do Expo e passa de 5 s com a máquina ocupada.
+  testTimeout: 15000,
   moduleNameMapper: {
     '^@/shared/(.*)$': '<rootDir>/../shared/$1',
     '^@/(.*)$': '<rootDir>/$1',
