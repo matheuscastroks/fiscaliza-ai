@@ -35,6 +35,9 @@ export function isMacroThemeId(value: unknown): value is MacroThemeId {
   );
 }
 
+// A ordem importa: a primeira regra que casar define o tema. Árvores e
+// praças vêm antes de limpeza para que "Limpeza e manutenção de praças e
+// parques" fique com praças, como em docs/classificacao-zeladoria.md.
 const RULES: [ServiceThemeId, string[]][] = [
   ['lighting', ['ilumina', 'poste', 'lâmpada']],
   [
@@ -44,17 +47,59 @@ const RULES: [ServiceThemeId, string[]][] = [
       'veículo',
       'paviment',
       'buraco',
-      'asfalto',
+      'asfalt',
+      'asfált',
       'vias públicas',
+      'conservação de vias',
+      'calçada',
+      'ciclovia',
+      'quebra-mola',
+      'mobiliário urbano',
+    ],
+  ],
+  [
+    'nature',
+    [
+      'árvore',
+      'arbóreo',
+      'arboriza',
+      'praça',
+      'parque',
+      'jardi',
+      'monumento',
+      'chafariz',
+      'ambiente',
+      'mata',
     ],
   ],
   [
     'cleaning',
-    ['limpeza', 'lixo', 'remoção', 'entulho', 'coleta', 'contêiner', 'caçamba'],
+    [
+      'limpeza',
+      'lixo',
+      'remoção',
+      'entulho',
+      'coleta',
+      'contêiner',
+      'caçamba',
+      'papeleira',
+      'comlurb',
+    ],
   ],
   ['traffic', ['semáforo', 'sinal', 'trânsito', 'multa']],
-  ['nature', ['árvore', 'arbóreo', 'ambiente', 'mata']],
-  ['drainage', ['drenagem', 'esgoto', 'saneamento', 'alagamento', 'bueiro']],
+  [
+    'drainage',
+    [
+      'drenagem',
+      'esgoto',
+      'saneamento',
+      'alagamento',
+      'bueiro',
+      'rios e canais',
+      'encosta',
+      'geotecnia',
+    ],
+  ],
   ['health', ['saúde', 'clínica', 'hospital', 'sisreg', 'remédio']],
   ['animals', ['animal', 'cão', 'gato', 'roedor', 'caramujo']],
   ['transit', ['ônibus', 'brt', 'transporte']],

@@ -38,7 +38,12 @@ import {
   isMacroThemeId,
   serviceTypesForTheme,
 } from '../../shared/service-themes.js';
-import { zeladoriaCondition, zeladoriaServiceTypes } from './explorable-calls.js';
+import {
+  serviceTypeSpellings,
+  zeladoriaCondition,
+  zeladoriaServiceTypes,
+  zeladoriaTypeOptions,
+} from './explorable-calls.js';
 
 export function formatOfficialCall(
   row: typeof officialCalls.$inferSelect,
@@ -187,7 +192,7 @@ export function registerOfficialCallsRoutes(
         ilike(officialCalls.neighborhoodName, escapeLike(query.bairro.trim())),
       );
     if (query.tipo)
-      conditions.push(eq(officialCalls.serviceType, query.tipo.trim()));
+      conditions.push(inArray(officialCalls.serviceType, await serviceTypeSpellings(db, query.tipo)));
     if (query.tema) {
       const tema = query.tema.trim();
       if (!isMacroThemeId(tema)) throw fail(400, 'Tema de serviço inválido.');
@@ -447,7 +452,7 @@ export function registerOfficialCallsRoutes(
 
     return ok({
       bairros: bairrosResult.map((r) => r.name).filter(Boolean) as string[],
-      tipos: [...(await zeladoriaServiceTypes(db))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
+      tipos: await zeladoriaTypeOptions(db),
       subtipos: subtiposResult
         .map((r) => r.subtype)
         .filter(Boolean) as string[],

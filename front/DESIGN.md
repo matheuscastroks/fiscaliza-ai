@@ -147,7 +147,7 @@ Este documento é a fonte única dos tokens e componentes. A fonte de verdade do
 
 - **Navegação** — quatro abas com ícones e rótulo visual na aba ativa. Todas mantêm nome acessível. O menu lateral agrupa atalhos por tarefa e abre por gesto nas abas principais, exceto no mapa.
 - **Explorar (entrada):** o mapa ocupa o fundo e o painel persistente reúne resumo, lista e prévia. O cabeçalho pertence à superfície do painel. Qualifique se uma contagem se refere à área pesquisada ou aos itens carregados. Sem Mapbox, a lista ocupa a tela.
-- **Domínios exclusivos do território:** **Chamados 1746** e **Serviços Públicos** (escolas, saúde, praças). Nunca sobrepostos no mesmo mapa; o recorte (bairro, ou lugar com raio de 500 m, 1 km, 2 km ou 5 km) é compartilhado.
+- **Conteúdo do mapa:** só chamados de zeladoria do 1746 (critério em `../docs/classificacao-zeladoria.md`). Serviços Públicos (escolas, saúde, praças) saiu do app em 12/2026. O recorte (bairro, ou lugar com raio de 500 m, 1 km, 2 km ou 5 km) vale para mapa e lista.
 - **Chamado:** problema, local, situação publicada, protocolo, datas e prazo, nessa ordem. "Salvar chamado" e "Acessar atendimento oficial" são ações distintas, sem rolagem para a segunda.
 - **Agir:** pedir um serviço é a ação principal. Consultas por protocolo, mapa ou portal ficam em um grupo próprio. Canais, preparação de mensagem e catálogo por assunto aparecem no fluxo de pedir um serviço. O texto deixa claro que quem envia é o morador, pelo canal oficial; o app não registra nem acompanha o envio.
 - **Dados do bairro:** uma tela de aprofundamento; cada gráfico traz a pergunta, a fonte e o período. Sem ranking competitivo; sem número gigante sem pergunta.
@@ -169,7 +169,7 @@ Papéis separados de marca, texto, navegação, seleção e estado. Valores clar
 - **Marca:** `brandYellow` `#F4B400` só em logotipo e detalhes pontuais; nunca como botão amplo nem como estado `attention`.
 - **Conteúdo:** `ink`, `muted`, `subtle`; fundos tonais em camadas `surfaceRecessed` (côncavo), `canvas` (nível 0), `surface` (+1), `surfaceRaised` (+2), `surfaceFloating` (+3) e `surfaceSubdued` (desabilitado/neutro); divisores suaves `dividerSubtle`. Bordas `borderActive`/`risk` ficam restritas a foco de acessibilidade, erro de validação e conectores gráficos.
 - **Estados:** `risk`, `attention`, `completed`, `info` (cada um com `…Surface`). Em andamento usa `primary`; aberto usa `info`. Cor acompanha o texto e nunca substitui a situação do servidor. Recebida/pendente é neutro, não risco.
-- **Categorias e equipamentos:** paleta derivada da marca em `theme/` (claro/escuro), sem cores Tailwind/Material.
+- **Categorias de chamados:** paleta derivada da marca em `theme/` (claro/escuro), sem cores Tailwind/Material.
 - **Logotipo:** grafia **Fiscaliza aí**; `AppBrandGlyph` preserva as duas cores do símbolo, sem `tintColor`.
 
 ## Tipografia

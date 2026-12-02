@@ -77,5 +77,5 @@ flowchart LR
 
 **O que ficou:** a camada 18 (limites de bairro), usada no recorte territorial e no resumo por bairro. As definições das camadas 1, 2 e 16 seguem no catálogo SIURB, sem agendamento (`ACTIVE_SIURB_LAYER_IDS`). A tabela `public_facilities` e as publicações já importadas continuam no banco, sem leitura pelo produto; nenhuma migração destrutiva foi feita. Uma remoção futura exige backup e conferência de dependências, como na migração `0019`.
 
-**Efeito em links antigos:** `/facilities/[id]` deixa de existir no app; na API, os caminhos removidos respondem 401 pela regra geral de autenticação, sem expor dados.
+**Efeito em links antigos:** `/facilities/[id]` deixa de existir no app; na API, os caminhos removidos respondem 401 a quem não tem sessão (regra geral de autenticação) e 404 a quem tem, sem expor dados.
 

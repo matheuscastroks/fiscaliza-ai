@@ -1,6 +1,6 @@
 # Classificação de zeladoria do Explorar
 
-O Explorar (mapa, lista, filtros, contagens e resumo por bairro) mostra só chamados do 1746 sobre problemas na rua: vias e calçadas, iluminação, limpeza e coleta, drenagem e encostas, árvores, praças e parques, e sinalização. A base aberta do 1746 mistura esses chamados com atendimentos individuais (Cadastro Único, IPTU, saúde, ônibus) que não têm lugar a mostrar no mapa. Esta página registra o critério, os casos ambíguos e as evidências. O código do critério fica em [`shared/zeladoria.ts`](../shared/zeladoria.ts) e vale igualmente para o app e para a API.
+O Explorar (mapa, lista, filtros, contagens e resumo por bairro) mostra só chamados do 1746 sobre problemas na rua: vias e calçadas, iluminação, limpeza e coleta, drenagem e encostas, árvores, praças e parques, e sinalização. A base aberta do 1746 mistura esses chamados com atendimentos individuais (Cadastro Único, IPTU, saúde, ônibus) que não têm lugar a mostrar no mapa. Esta página registra o critério, os casos ambíguos e as evidências. O código do critério fica em [`shared/zeladoria.ts`](../shared/zeladoria.ts) e é aplicado pela API; o script de auditoria usa as mesmas funções.
 
 ## Regra
 
@@ -9,7 +9,7 @@ Um chamado entra no Explorar quando:
 1. o **tipo** está na lista `ZELADORIA_SERVICE_TYPES`, comparado sem diferença de espaços e caixa; e
 2. o **subtipo** não começa por um dos prefixos de `EXCLUDED_SUBTYPE_RULES`, comparado sem acento e sem caixa.
 
-A lista diz o que entra. Um tipo novo publicado pela Prefeitura fica fora até ser avaliado e incluído aqui. A regra de subtipo vale só dentro dos tipos incluídos.
+Os grupos da tabela abaixo são também as categorias do filtro do Explorar (`shared/service-themes.ts`); Drenagem e encostas aparece como "Drenagem e Esgoto". A lista diz o que entra. Um tipo novo publicado pela Prefeitura fica fora até ser avaliado e incluído aqui. A regra de subtipo vale só dentro dos tipos incluídos.
 
 Ficam fora do recorte, mas continuam acessíveis:
 
@@ -23,11 +23,11 @@ Chamados sem coordenada válida continuam na lista e nas contagens. O mapa infor
 
 | Grupo | Tipos |
 | --- | --- |
-| Vias e calçadas | Pavimentação; Conservação de vias; Vias públicas; Calçadas; Tapa-buraco; Recapeamento asfáltico; Quebra-molas (OT); Ocupação irregular nas calçadas; Ciclovias; Estacionamento irregular; Veículo |
+| Vias e calçadas | Pavimentação; Conservação de vias; Vias públicas; Calçadas; Tapa-buraco; Recapeamento asfáltico; Quebra-molas (OT); Ocupação irregular nas calçadas; Ciclovias; Estacionamento irregular; Veículo; Mobiliário Urbano |
 | Iluminação | Iluminação Pública; Manutenção de iluminação pública |
 | Limpeza e coleta | Limpeza de logradouros; Coleta domiciliar; Coleta Seletiva; Instalação e manutenção de contêineres, caçambas e papeleiras; Papeleira; Fiscalização de caçamba de empresa particular; Limpeza de praias; Limpeza de margens de rios; Diversos - Comlurb |
 | Drenagem e encostas | Drenagem e Saneamento; Sistema de drenagem; Enchentes e saneamento; Manutenção de rios e canais; Geotecnia; Encostas |
-| Árvores, praças e parques | Manejo Arbóreo; Arborização; Árvores - Plantio; Limpeza e manutenção de praças e parques; Parques urbanos, jardins e praças da Fundação Parques e Jardins; Parques e jardins; Parques; Jardins - FPJ; Equipamentos de praças; Monumentos e Chafarizes; Mobiliário Urbano |
+| Árvores, praças e parques | Manejo Arbóreo; Arborização; Árvores - Plantio; Limpeza e manutenção de praças e parques; Parques urbanos, jardins e praças da Fundação Parques e Jardins; Parques e jardins; Parques; Jardins - FPJ; Equipamentos de praças; Monumentos e Chafarizes |
 | Sinalização | Semáforo; Sinalização Semafórica; Sinalização Gráfica |
 
 ## Subtipos excluídos dentro dos tipos incluídos
@@ -70,6 +70,8 @@ Para mudar o critério, altere `shared/zeladoria.ts`, este documento e os testes
 ## Evidências na base aberta
 
 Script: [`back/scripts/auditoria-zeladoria.mjs`](../back/scripts/auditoria-zeladoria.mjs). O BigQuery agrega por tipo e subtipo; a classificação roda em Node com as mesmas funções do app e da API. Coordenada válida segue o importador (`back/src/integrations/rio1746/mapper.ts`): latitude e longitude numéricas, diferentes de zero, latitude entre −23,15 e −22,7 e longitude entre −43,8 e −43,1. O período é por `data_particao`.
+
+Requer Node 22.18 ou mais novo (ou `node --experimental-strip-types` em versões anteriores).
 
 ```powershell
 node back/scripts/auditoria-zeladoria.mjs 2026-09-20 2026-09-20          # estimativa (dry-run)

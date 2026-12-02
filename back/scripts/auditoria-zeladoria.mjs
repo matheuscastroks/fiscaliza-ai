@@ -1,5 +1,8 @@
 // Auditoria reproduzível do recorte de zeladoria do Explorar sobre a base aberta do 1746.
 //
+// Requer Node 22.18 ou mais novo, que importa o .ts compartilhado sem compilação
+// (em 22.13 a 22.17, rode com node --experimental-strip-types).
+//
 // Uso (na raiz do repositório):
 //   node back/scripts/auditoria-zeladoria.mjs 2026-09-20 2026-09-20          # só estimativa (dry-run)
 //   node back/scripts/auditoria-zeladoria.mjs 2026-09-14 2026-09-20 --run    # executa e grava o JSON
@@ -11,7 +14,7 @@
 // GCP_PROJECT_ID; sem a variável, usa o project_id da chave. Nada é impresso.
 //
 // O BigQuery só agrega por tipo e subtipo. A classificação roda aqui com a
-// mesma função do app e da API (shared/zeladoria.ts), para que o número
+// mesma função usada pela API (shared/zeladoria.ts), para que o número
 // publicado use exatamente o critério do código. Coordenada válida segue o
 // importador (back/src/integrations/rio1746/mapper.ts): latitude e longitude
 // numéricas, diferentes de zero e dentro do retângulo do município.

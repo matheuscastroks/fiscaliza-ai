@@ -6,6 +6,7 @@ import {
   isExcludedZeladoriaSubtype,
   isZeladoriaCall,
   isZeladoriaServiceType,
+  normalizeServiceType,
 } from '../../shared/zeladoria.js';
 
 // O catálogo vale para o processo inteiro: rotas que leem dentro de uma
@@ -63,6 +64,27 @@ async function buildCatalog(db: ReadDatabase): Promise<Catalog> {
 /** Tipos da base que o Explorar mostra. */
 export async function zeladoriaServiceTypes(db: ReadDatabase): Promise<string[]> {
   return (await zeladoriaCatalog(db)).types;
+}
+
+/**
+ * Opções do filtro de tipo: uma por tipo, mesmo que a fonte publique o mesmo
+ * nome com espaços ou caixa diferentes. Fica a grafia sem espaços sobrando.
+ */
+export async function zeladoriaTypeOptions(db: ReadDatabase): Promise<string[]> {
+  const byKey = new Map<string, string>();
+  for (const type of await zeladoriaServiceTypes(db)) {
+    const key = normalizeServiceType(type);
+    const current = byKey.get(key);
+    if (!current || (current !== current.trim() && type === type.trim())) byKey.set(key, type);
+  }
+  return [...byKey.values()].map((t) => t.trim()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/** Todas as grafias da base para o tipo escolhido no filtro. */
+export async function serviceTypeSpellings(db: ReadDatabase, tipo: string): Promise<string[]> {
+  const key = normalizeServiceType(tipo);
+  const spellings = (await zeladoriaServiceTypes(db)).filter((t) => normalizeServiceType(t) === key);
+  return spellings.length > 0 ? spellings : [tipo.trim()];
 }
 
 /**

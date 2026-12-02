@@ -22,8 +22,8 @@ Público: moradores do Rio de Janeiro, de todas as idades e níveis de escolarid
 | SLA, prazo estourado | prazo; "passou do prazo" |
 | recorte, território, entorno | área, lugar, "perto daqui" |
 | município | cidade |
-| equipamentos públicos | serviços públicos (escolas, postos de saúde, praças) |
-| camadas, domínio | tipos ("chamados" e "serviços públicos") |
+| equipamentos públicos, zeladoria | o problema em si ("buraco", "poste apagado"); "chamados da rua" |
+| camadas, domínio | tipos de problema |
 | raio | distância ("até 1 km") |
 | GPS, localização atual | minha localização |
 | domicílio | onde você mora |

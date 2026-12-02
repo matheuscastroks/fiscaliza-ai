@@ -7,6 +7,8 @@ import {
   isZeladoriaCall,
   isZeladoriaServiceType,
 } from '../../shared/zeladoria.js';
+import { ZELADORIA_SERVICE_TYPES } from '../../shared/zeladoria.js';
+import { isMacroThemeId, resolveServiceThemeId } from '../../shared/service-themes.js';
 
 test('a lista de zeladoria diz o que entra e tolera espaços e caixa da fonte', () => {
   assert.equal(isZeladoriaServiceType('Iluminação Pública'), true);
@@ -16,6 +18,15 @@ test('a lista de zeladoria diz o que entra e tolera espaços e caixa da fonte', 
   assert.equal(isZeladoriaServiceType('Perturbação do sossego'), false);
   assert.equal(isZeladoriaServiceType('Tipo novo na fonte'), false);
   assert.equal(isZeladoriaServiceType(null), false);
+});
+
+test('todo tipo de zeladoria cai numa categoria do filtro', () => {
+  for (const type of ZELADORIA_SERVICE_TYPES) {
+    assert.ok(isMacroThemeId(resolveServiceThemeId(type, null)), type);
+  }
+  assert.equal(resolveServiceThemeId('Limpeza e manutenção de praças e parques', null), 'nature');
+  assert.equal(resolveServiceThemeId('Recapeamento asfáltico', null), 'road');
+  assert.equal(resolveServiceThemeId('Geotecnia', null), 'drainage');
 });
 
 test('subtipos administrativos ou informativos saem mesmo em tipos incluídos', () => {
@@ -52,7 +63,7 @@ test(
   async (t) => {
     const { pool } = database();
     const app = await buildApp();
-    const ids = ['zel-street', 'zel-individual', 'zel-home', 'zel-info', 'zel-nopoint'];
+    const ids = ['zel-street', 'zel-individual', 'zel-home', 'zel-info', 'zel-nopoint', 'zel-spell'];
     t.after(async () => {
       await pool.query('DELETE FROM official_calls WHERE id = ANY($1::text[])', [ids]);
       await app.close();
@@ -64,7 +75,8 @@ test(
               ('zel-individual','zel-individual','Cadastro Único','zel-fixture','2026-11-02',NULL,NULL,'ZelBairro','Não Encerrado'),
               ('zel-home','zel-home','Remoção Gratuita','zel-fixture','2026-11-03',-22.9,-43.2,'ZelBairro','Não Encerrado'),
               ('zel-info','zel-info','Pavimentação','Informações sobre zel-fixture','2026-11-04',-22.9,-43.2,'ZelBairro','Não Encerrado'),
-              ('zel-nopoint','zel-nopoint','Iluminação Pública','zel-fixture','2026-10-31',NULL,NULL,'ZelBairro','Não Encerrado')`,
+              ('zel-nopoint','zel-nopoint','Iluminação Pública','zel-fixture','2026-10-31',NULL,NULL,'ZelBairro','Não Encerrado'),
+              ('zel-spell','zel-spell','pavimentação ','zel-spelling','2026-10-30',-22.9,-43.2,'ZelBairro2','Não Encerrado')`,
     );
     const list = await app.inject('/api/rio1746/calls?search=zel-fixture');
     assert.equal(list.statusCode, 200, list.body);
@@ -118,6 +130,10 @@ test(
     assert.equal(filters.tipos.includes('Cadastro Único'), false);
     assert.equal(filters.tipos.includes('Remoção Gratuita'), false);
     assert.equal(filters.subtipos.includes('Informações sobre zel-fixture'), false);
+    // Grafias variantes do mesmo tipo viram uma opção, e o filtro alcança as duas.
+    assert.equal(filters.tipos.filter((t: string) => t.toLocaleLowerCase('pt-BR') === 'pavimentação').length, 1);
+    const spelled = await app.inject('/api/rio1746/calls?tipo=' + encodeURIComponent('Pavimentação') + '&bairro=ZelBairro2');
+    assert.deepEqual(spelled.json().data.calls.map((c: { id: string }) => c.id), ['zel-spell']);
 
     const overview = (await app.inject('/api/rio1746/overview?bairro=ZelBairro')).json().data;
     assert.equal(overview.totalCalls, 2);

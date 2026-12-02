@@ -1,6 +1,6 @@
 # Fiscaliza aí — Descobrir, fiscalizar e agir no Rio
 
-Aplicativo independente (Expo Android/iOS + API Fastify/PostgreSQL) que ajuda moradores do Rio de Janeiro (IBGE `3304557`) a **descobrir** chamados e serviços públicos próximos, **fiscalizar** prazos e situações publicadas pela prefeitura e **agir** pelos canais oficiais do 1746.
+Aplicativo independente (Expo Android/iOS + API Fastify/PostgreSQL) que ajuda moradores do Rio de Janeiro (IBGE `3304557`) a **descobrir** chamados de zeladoria próximos (buracos, iluminação, limpeza, drenagem, árvores e sinalização), **fiscalizar** prazos e situações publicadas pela prefeitura e **agir** pelos canais oficiais do 1746.
 
 O projeto consulta dados abertos oficiais da **Central 1746 / DATA.RIO** (Google BigQuery) e do **SIURB / Instituto Pereira Passos** (limites de bairros), com origem e limitações explícitas. Não representa a Prefeitura do Rio de Janeiro e não registra ou encaminha chamados ao 1746.
 
