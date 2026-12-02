@@ -189,8 +189,7 @@ export function TerritoryContent() {
   const appliedFilters: FilterDraft = {
     area, status, macroTheme, serviceType, period: startDate || endDate ? 'dates' : period,
   };
-  const hasAppliedFilters = area.kind !== 'municipality' || [status, macroTheme, serviceType, appliedFilters.period].some((value) => value !== 'all');
-  const showAppliedFilters = isFocused && hasAppliedFilters && !keyboardVisible && !showClusterSheet && !filtersOpen;
+  const showAppliedFilters = isFocused && !keyboardVisible && !showClusterSheet && !filtersOpen;
   const appliedInset = showAppliedFilters ? layout.touchTarget.minHeight + spacing.xs : 0;
   const showMapControls = isFocused && mapAvailable && !resultsOpen && !keyboardVisible && !filtersOpen;
   const areaFeedback = showMapControls && !showClusterSheet && !showCards && layers.includes('official') ? mapAreaFeedback({
@@ -228,8 +227,13 @@ export function TerritoryContent() {
   const removeFilter = (key: keyof FilterDraft) => {
     applyFilters({ ...appliedFilters, [key]: clearedFilters[key] });
   };
+  const openFilters = useCallback(() => {
+    closeSearch();
+    void Haptics.selectionAsync();
+    setFiltersOpen(true);
+  }, [closeSearch, setFiltersOpen]);
   const filterPills = showAppliedFilters
-    ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} />
+    ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} onOpenFilters={openFilters} />
     : null;
 
   const clusterSnapPoints = useMemo(() => ['50%', '85%'], []);

@@ -6,9 +6,11 @@ import { filterAreaLabel, FILTER_STATUS_OPTIONS, type FilterDraft } from '@/feat
 import { TERRITORY_PERIOD_OPTIONS } from '@/features/territory/selectors';
 import { layout, spacing, useTheme } from '@/theme';
 
-export function AppliedTerritoryFilters({ filters, onRemove }: {
+export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters }: {
   filters: FilterDraft;
   onRemove: (key: keyof FilterDraft) => void;
+  /** Mostra o chip Filtros no início da fileira, visível mesmo sem filtro aplicado. */
+  onOpenFilters?: () => void;
 }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -22,6 +24,16 @@ export function AppliedTerritoryFilters({ filters, onRemove }: {
   return (
     <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}>
+      {onOpenFilters ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Filtros de chamados"
+          onPress={onOpenFilters}
+          style={({ pressed }) => [styles.chip, {
+            backgroundColor: colors.surfaceFloating, borderColor: colors.divider,
+          }, pressed && styles.pressed]}>
+          <Ionicons name="options-outline" size={layout.iconSize.sm} color={colors.ink} />
+          <AppText variant="meta" numberOfLines={1} color={colors.ink}>Filtros</AppText>
+        </Pressable>
+      ) : null}
       {labels.map(([key, label]) => label && (
         <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Remover filtro ${label}`}
           onPress={() => onRemove(key)}
