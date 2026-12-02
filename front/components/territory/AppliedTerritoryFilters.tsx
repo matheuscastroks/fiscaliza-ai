@@ -51,7 +51,7 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
   );
   return (
     <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}>
+      style={styles.scroll} contentContainerStyle={styles.row}>
       {onOpenFilters ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Filtros de chamados"
           onPress={onOpenFilters}
@@ -82,7 +82,9 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.xs, paddingHorizontal: spacing.md },
+  // Sem flexGrow, a fileira não estica quando a tela abaixo dela está vazia.
+  scroll: { flexGrow: 0, flexShrink: 0 },
+  row: { gap: spacing.xs, paddingHorizontal: spacing.md, alignItems: 'center' },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xxs,
     minHeight: layout.touchTarget.minHeight, borderRadius: layout.radius.pill,
