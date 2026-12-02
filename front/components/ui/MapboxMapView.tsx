@@ -15,8 +15,9 @@ import { circleFeature, pointFeature, type MapSearchArea } from '@/features/terr
 import { useMapCamera, type CameraBounds, type CameraPadding } from '@/features/territory/useMapCamera';
 import type { CapturedDeviceLocation } from '@/features/places/types';
 import { MapAreaLayers, MapPositionLayers } from '@/components/territory/MapAreaLayers';
-import { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection } from '@/features/territory/mapboxGeometry';
-import { mapPalette, MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT } from '@/theme/map';
+import { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection, zoomToFitBounds } from '@/features/territory/mapboxGeometry';
+import { CallMarkerImages } from '@/components/territory/CallMarkerImages';
+import { MAP_LAYER_GLOW, mapPalette, MAPBOX_STANDARD_NIGHT, MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT } from '@/theme/map';
 
 export { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection, mapboxStyleUrl } from '@/features/territory/mapboxGeometry';
 
@@ -29,6 +30,8 @@ export interface MapMarker {
   title?: string;
   color?: string;
   kind?: MarkerKind;
+  /** Nome da imagem da categoria (ver `markerIcons`). */
+  icon?: string;
 }
 
 export interface MapboxRegion {
@@ -84,6 +87,8 @@ export interface MapboxMapViewProps {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   onInitialLoadError?: () => void;
+  /** Caixa [lng, lat] do município: limita o centro e o afastamento da câmera. */
+  maxBounds?: CameraBounds;
 }
 
 export { MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT };
@@ -132,6 +137,8 @@ export function isMapboxAvailable(): boolean {
 }
 
 const memoComponent = memo || ((c: any) => c);
+/** Níveis de zoom além do encaixe exato do município permitidos ao afastar. */
+const MUNICIPALITY_ZOOM_OUT_MARGIN = 1;
 
 export const MapboxMapView = memoComponent(function MapboxMapView({
   style,
@@ -156,6 +163,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   accessibilityLabel,
   accessibilityHint,
   onInitialLoadError,
+  maxBounds,
 }: MapboxMapViewProps) {
   const palette = mapPalette(isDark);
   const styleLoaded = useRef(false);
@@ -196,6 +204,26 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
       mapPerformanceEvent('points-committed', { count: markersShape.features.length }, diagnosticTrace);
     }
   }, [markersShape, markersResult, performanceDiagnostics, diagnosticTrace]);
+
+  // Chamados carregados dão o ícone das células de um só registro.
+  const knownIcons = useMemo(
+    () => new Map(markers.flatMap((m) => (m.icon ? [[m.id, m.icon] as const] : []))),
+    [markers],
+  );
+
+  // O afastamento máximo deixa o município inteiro na área livre do mapa, com folga
+  // de um nível de zoom (o dobro da largura) para ver a borda e a vizinhança.
+  const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
+  const minZoomLevel = useMemo(() => {
+    if (!maxBounds || !mapSize) return undefined;
+    const [top, right, bottom, left] = cameraPadding ?? [0, 0, 0, 0];
+    const fit = zoomToFitBounds(maxBounds, mapSize.width - left - right, mapSize.height - top - bottom);
+    return fit === undefined ? undefined : fit - MUNICIPALITY_ZOOM_OUT_MARGIN;
+  }, [maxBounds, mapSize, cameraPadding]);
+  const cameraLimits = useMemo(
+    () => (maxBounds ? { ne: maxBounds.northEast, sw: maxBounds.southWest } : undefined),
+    [maxBounds],
+  );
 
   const selectedMarker = useMemo(
     () =>
@@ -328,7 +356,14 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   }
 
   return (
-    <View style={containerStyle} {...a11y}>
+    <View
+      style={containerStyle}
+      {...a11y}
+      onLayout={maxBounds ? (event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setMapSize((prev) => (prev?.width === width && prev?.height === height ? prev : { width, height }));
+      } : undefined}
+    >
       <Mapbox.MapView
         style={StyleSheet.absoluteFill}
         styleURL={palette.styleUrl}
@@ -361,20 +396,28 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
             centerCoordinate: [region.longitude, region.latitude],
             zoomLevel: zoom,
           }}
+          maxBounds={cameraLimits}
+          minZoomLevel={minZoomLevel}
         />
+
+        {isDark && Mapbox.StyleImport && (
+          <Mapbox.StyleImport id="basemap" existing config={MAPBOX_STANDARD_NIGHT} />
+        )}
+
+        <CallMarkerImages Mapbox={Mapbox} isDark={isDark} />
 
         {boundaryShape.features.length > 0 && (
           <Mapbox.ShapeSource id="boundary-source" shape={boundaryShape}>
             <Mapbox.FillLayer
               id="boundary-fill"
-              style={{
+              style={{ ...MAP_LAYER_GLOW.fill,
                 fillColor: palette.boundary,
                 fillOpacity: 0.08,
               }}
             />
             <Mapbox.LineLayer
               id="boundary-line"
-              style={{
+              style={{ ...MAP_LAYER_GLOW.line,
                 lineColor: palette.boundary,
                 lineWidth: 2,
                 lineOpacity: 0.8,
@@ -385,7 +428,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
 
         <MapAreaLayers Mapbox={Mapbox} searchCircle={searchCircle} accuracyCircle={accuracyCircle} isDark={isDark} />
 
-        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} isDark={isDark} onSelectionError={onSpatialSelectionError} onSelect={cell => {
+        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} isDark={isDark} knownIcons={knownIcons} onSelectionError={onSpatialSelectionError} onSelect={cell => {
           if (cell.id && cell.count === 1) onMarkerClick?.(cell.id);
           else onSpatialCellPress?.(cell);
         }} />}

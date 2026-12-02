@@ -249,27 +249,14 @@ export function useTerritoryQueries() {
   } | null>(null);
   const [searchFocusRequest, setSearchFocusRequest] = useState<string>();
   useFocusEffect(useCallback(() => {
-    if (lookup !== 'protocol' || !lookupRequest) return;
-    // A consulta de um protocolo não pode herdar filtros que escondam o registro.
-    setLayers(['official']);
+    // O botão de busca da barra de abas abre o campo do mapa já com o teclado, sem mudar filtros.
+    if (lookup !== 'search' || !lookupRequest) return;
     setFiltersOpen(false);
-    setNeighborhood('');
-    setStatus('all');
-    setPeriod('all');
-    setServiceType('all');
-    setMacroTheme('all');
-    setSearch('');
     setSelectedId(null);
     setSelectedCluster(null);
-    setAreaOnly(false);
-    setAppliedBounds(null);
-    setHasMovedCamera(false);
     setSearchFocusRequest(lookupRequest);
-    router.setParams({ lookup: undefined, lookupRequest: undefined, neighborhoodId: undefined,
-      layer: undefined, scopeRequest: undefined, startDate: undefined, endDate: undefined, focusId: undefined,
-      lat: undefined, lng: undefined, neighborhood: undefined, filters: undefined });
-  }, [lookup, lookupRequest, setLayers, setFiltersOpen,
-    setNeighborhood, setStatus, setPeriod, setServiceType, setMacroTheme, setSearch]));
+    router.setParams({ lookup: undefined, lookupRequest: undefined });
+  }, [lookup, lookupRequest, setFiltersOpen]));
   const { captureLocation, busy: locating, error: locationError } = useDeviceLocation();
   const capturedLocation = usePlacesStore((s) => s.deviceLocation);
   const mapOverlay = useMemo(() => mapOverlayContext(selection, capturedLocation, areaOnly || Boolean(routeNeighborhoodId)),

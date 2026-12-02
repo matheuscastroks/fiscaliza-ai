@@ -29,7 +29,7 @@ test('buildMarkersFeatureCollection converts 14,000 markers into a GeoJSON Featu
   assert.equal(collection.features[42].properties.selected, 1);
   assert.equal(collection.features[0].properties.selected, 0);
   assert.equal(mapboxStyleUrl(false), 'mapbox://styles/mapbox/streets-v12');
-  assert.equal(mapboxStyleUrl(true), 'mapbox://styles/mapbox/dark-v11', 'o mapa acompanha o modo escuro');
+  assert.equal(mapboxStyleUrl(true), 'mapbox://styles/mapbox/standard', 'o mapa escuro usa o Standard noturno, com nomes de lugares');
 });
 
 test('normalizeBoundaryFeatureCollection normalizes raw Polygon, Feature and FeatureCollection', () => {
@@ -80,4 +80,27 @@ test('TerritoryScreen updates viewportRef on pan without triggering state re-ren
     const lines = fs.readFileSync(file, 'utf8').split(String.fromCharCode(10)).length;
     assert.ok(lines < 600, `${file} should stay below 600 lines, currently ${lines}`);
   }
+});
+
+test('marker icons follow the general category and the zoom limit fits the whole municipality', () => {
+  const { buildMarkersFeatureCollection, zoomToFitBounds } = loadMapboxHelpers();
+  const { callMarkerIcon, spatialCellIcon } = require('@/features/territory/markerIcons');
+  assert.equal(callMarkerIcon({ serviceType: 'Iluminação Pública', serviceSubtype: 'Lâmpada apagada' }), 'call-theme-lighting');
+  assert.equal(callMarkerIcon({ serviceType: 'Assunto sem categoria', serviceSubtype: null }), 'call-theme-general');
+  const cell = { key: '1:1', id: 'c1', count: 1, latitude: -22.9, longitude: -43.2, north: -22.9, south: -22.9, east: -43.2, west: -43.2 };
+  assert.equal(spatialCellIcon(cell, new Map([['c1', 'call-theme-road']])), 'call-theme-road');
+  assert.equal(spatialCellIcon({ ...cell, serviceType: 'Remoção de entulho' }, new Map()), 'call-theme-cleaning', 'tipo enviado pelo servidor tem prioridade');
+  assert.equal(spatialCellIcon(cell, new Map()), undefined, 'sem tipo conhecido, sem ícone inventado');
+  assert.equal(spatialCellIcon({ ...cell, id: null, count: 4 }, new Map()), undefined, 'grupos não têm ícone');
+
+  const shape = buildMarkersFeatureCollection([{ id: 'a', latitude: -22.9, longitude: -43.2, icon: 'call-theme-road' }, { id: 'b', latitude: -22.9, longitude: -43.2 }]);
+  assert.equal(shape.features[0].properties.icon, 'call-theme-road');
+  assert.equal('icon' in shape.features[1].properties, false);
+
+  const rio = { northEast: [-43.1, -22.74], southWest: [-43.8, -23.08] };
+  const zoom = zoomToFitBounds(rio, 360, 700);
+  // 0,7° de longitude em 360 pt: 512·2^z·0,7/360 = 360 → z ≈ 8,5.
+  assert.ok(zoom > 8.3 && zoom < 8.7, `zoom ${zoom}`);
+  assert.ok(zoomToFitBounds(rio, 720, 700) > zoom, 'tela mais larga permite aproximar mais');
+  assert.equal(zoomToFitBounds(rio, 0, 700), undefined);
 });

@@ -18,6 +18,33 @@ export function computeMapboxZoom(region: MapboxRegion): number {
   return Math.max(3, Math.min(18, Math.round(Math.log2(360 / delta))));
 }
 
+/** Tamanho do bloco do Mapbox em pontos: no zoom z o mundo tem 512·2^z pontos de largura. */
+const MAPBOX_TILE_SIZE = 512;
+
+function mercatorY(latitude: number): number {
+  return Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
+}
+
+/**
+ * Menor zoom em que a caixa inteira cabe numa área de `width` × `height` pontos.
+ * Serve de limite de afastamento: abaixo dele o mapa mostraria mais que a caixa.
+ */
+export function zoomToFitBounds(
+  bounds: { northEast: [number, number]; southWest: [number, number] },
+  width: number,
+  height: number,
+): number | undefined {
+  const [east, north] = bounds.northEast;
+  const [west, south] = bounds.southWest;
+  const lngFraction = (east - west) / 360;
+  const latFraction = (mercatorY(north) - mercatorY(south)) / (2 * Math.PI);
+  if (!(width > 0 && height > 0 && lngFraction > 0 && latFraction > 0)) return undefined;
+  return Math.min(
+    Math.log2(width / MAPBOX_TILE_SIZE / lngFraction),
+    Math.log2(height / MAPBOX_TILE_SIZE / latFraction),
+  );
+}
+
 export function buildMarkersFeatureCollection(
   markers: MapMarker[],
   selectedId?: string | null,
@@ -49,6 +76,8 @@ export function buildMarkersFeatureCollection(
           color: validColor,
           kind: m.kind || 'official',
           selected: m.id === selectedId ? 1 : 0,
+          // Imagem da categoria registrada no mapa; sem ela, o ponto é um círculo.
+          ...(m.icon ? { icon: m.icon } : {}),
         },
         geometry: {
           type: 'Point' as const,

@@ -1,6 +1,4 @@
-import { IconButton } from '@/components/ui/IconButton';
-
-import { useMenu } from '@/components/ui/SideMenu';
+import { MenuButton } from '@/components/ui/MenuButton';
 
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 
@@ -90,7 +88,7 @@ function TerritoryFilterBarComponent({
   areaOnly = false,
   onClearAreaOnly,
 }: TerritoryFilterBarProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
   // A busca começa recolhida para o bairro caber inteiro; abre por toque ou com texto.
@@ -104,7 +102,7 @@ function TerritoryFilterBarComponent({
       prompt={false}
       areaOnly={areaOnly}
       onClearAreaOnly={onClearAreaOnly}
-      renderTrigger={({ onPress, summary, shortSummary, iconName }) => (
+      renderTrigger={({ onPress, summary, shortSummary }) => (
         <Pressable
           onPress={() => {
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -117,14 +115,6 @@ function TerritoryFilterBarComponent({
             pressed && { opacity: 0.75 },
           ]}
         >
-          <View
-            style={[
-              styles.unifiedLocationIconBadge,
-              { backgroundColor: isDark ? colors.surfaceSubdued : colors.canvas },
-            ]}
-          >
-            <Ionicons name={iconName} size={layout.iconSize.sm} color={colors.primary} />
-          </View>
           <AppText
             variant="caption"
             numberOfLines={1}
@@ -145,15 +135,7 @@ function TerritoryFilterBarComponent({
     <View style={[styles.wrapper, padded && styles.paddedWrapper]}>
       {/* Linha 1: Barra Unificada de Busca (Cápsula de Local + Input + Filtros) */}
       <View style={[styles.searchRow, padded && styles.paddedSection]}>
-        {showMenu && <IconButton
-          icon="menu"
-          variant="floating"
-          accessibilityLabel="Abrir menu"
-          onPress={() => {
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            useMenu.getState().setOpen(true);
-          }}
-        />}
+        {showMenu && <MenuButton floating={!padded} />}
         <View style={styles.searchGrow}>
         <CitySearch
           floating={!padded}
@@ -206,16 +188,9 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       flexDirection: 'row',
       alignItems: 'center',
       minHeight: 44,
-      paddingLeft: 4,
+      paddingLeft: spacing.sm,
       paddingRight: 6,
       gap: 4,
-    },
-    unifiedLocationIconBadge: {
-      width: 24,
-      height: 24,
-      borderRadius: layout.radius.sm,
-      alignItems: 'center',
-      justifyContent: 'center',
     },
     unifiedLocationText: {
       fontSize: fontSizes.meta,

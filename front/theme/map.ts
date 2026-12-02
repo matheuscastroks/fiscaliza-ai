@@ -1,8 +1,34 @@
 import { darkColors, lightColors, type ThemeColors } from './colors';
 
-/** Estilos base do Mapbox: o mapa acompanha o tema do app. */
+/**
+ * Estilos base do Mapbox: o mapa acompanha o tema do app. No escuro usamos o Standard com
+ * a luz noturna (cores e nomes de bairros, ruas e pontos), não o dark-v11 monocromático.
+ */
 export const MAPBOX_STYLE_LIGHT = 'mapbox://styles/mapbox/streets-v12';
-export const MAPBOX_STYLE_DARK = 'mapbox://styles/mapbox/dark-v11';
+export const MAPBOX_STYLE_DARK = 'mapbox://styles/mapbox/standard';
+
+/** Configuração do Standard no modo escuro (import "basemap"). */
+export const MAPBOX_STANDARD_NIGHT = {
+  lightPreset: 'night',
+  theme: 'default',
+  showPlaceLabels: true,
+  showRoadLabels: true,
+  showPointOfInterestLabels: true,
+  showTransitLabels: true,
+  show3dObjects: false,
+} as const;
+
+/**
+ * O Standard aplica a luz do preset às camadas do app; com a luz noturna, marcadores e
+ * contornos ficariam apagados. Brilho próprio mantém as cores dos tokens. No streets-v12,
+ * sem luzes, as propriedades não têm efeito.
+ */
+export const MAP_LAYER_GLOW = {
+  circle: { circleEmissiveStrength: 1 },
+  symbol: { iconEmissiveStrength: 1, textEmissiveStrength: 1 },
+  line: { lineEmissiveStrength: 1 },
+  fill: { fillEmissiveStrength: 1 },
+} as const;
 
 export interface MapPalette {
   styleUrl: string;

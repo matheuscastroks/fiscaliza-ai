@@ -14,6 +14,7 @@ function loadLayers() {
   vm.runInThisContext('(function(require,module,exports){' + code + '\n})')((id) => {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id === '@/theme/colors') return { lightColors: palette, darkColors: palette };
+    if (id === '@/theme/map') return { MAP_LAYER_GLOW: { circle: {}, symbol: {}, line: {}, fill: {} } };
     throw Error(id);
   }, module, module.exports);
   return module.exports;

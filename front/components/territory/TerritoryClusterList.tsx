@@ -45,7 +45,7 @@ export function TerritoryClusterList({ entries, offline, total, loading, loading
           accessibilityLabel="Fechar lista deste ponto"
           hitSlop={8}
           style={({ pressed }) => [
-            { width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.panel, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRecessed },
+            { width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRecessed },
             pressed && { opacity: 0.8 },
           ]}
         >

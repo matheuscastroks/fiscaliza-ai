@@ -1,6 +1,5 @@
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { CameraPadding } from '@/features/territory/useMapCamera';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { mapPerformanceEnabled, mapPerformanceVariant } from '@/features/territory/mapPerformance';
@@ -31,22 +30,23 @@ import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
 
 import { AppToast } from '@/components/ui/AppToast';
+import { openExternal } from '@/services/openExternal';
+import { OFFICIAL_WHATSAPP_URL } from '@/features/city/OfficialChannel';
 
 import { spacing } from '@/theme/spacing';
 
 import { MapboxMapView } from '@/components/ui/MapboxMapView';
 
-import { TerritoryPreviewCard } from '@/components/territory/TerritoryPreviewCard';
+import { TerritoryCallSummary } from '@/components/territory/TerritoryCallSummary';
 import { TerritoryClusterList } from '@/components/territory/TerritoryClusterList';
-import { TerritoryClusterCarousel } from '@/components/territory/TerritoryClusterCarousel';
-import { clusterAction, clusterZoomTarget, CLUSTER_CAROUSEL_MAX } from '@/features/territory/clusterAction';
+import { clusterAction, clusterZoomTarget } from '@/features/territory/clusterAction';
 import type { Entry } from '@/components/territory/TerritoryPreviewCard';
 import { belongsToSpatialCluster } from '@/features/territory/spatialFeatures';
 
 
-import { fontSizes } from '@/theme/typography';
 
 import { useTerritoryController } from '@/features/territory/useTerritoryController';
+import { useMunicipalityMapBounds } from '@/features/city/municipality';
 
 
 
@@ -56,9 +56,8 @@ export default function TerritoryScreen() {
 
 export function TerritoryContent() {
   const styles = useThemedStyles(createStyles);
+  const mapBounds = useMunicipalityMapBounds();
   const { territoryResults } = useLocalSearchParams<{ territoryResults?: string }>();
-  // Altura real do cartão de resultados: os controles do mapa ficam sempre acima dele.
-  const [summaryHeight, setSummaryHeight] = useState(110);
   const [headerHeight, setHeaderHeight] = useState(112);
   // Controles flutuantes ficam logo acima da barra de abas.
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
@@ -143,10 +142,12 @@ export function TerritoryContent() {
     summarySubLabel,
   } = useTerritoryController();
 
-  // Enquadramentos deixam livres a barra de busca, o resumo e a barra de abas.
+  // O mapa ocupa a tela; tocar num ponto ou grupo abre um sheet por cima dele.
   const panel = useRef<BottomSheet>(null);
   const [mapFailed, setMapFailed] = useState(false);
-  const [panelIndex, setPanelIndex] = useState(0);
+  // Chamado escolhido na lista de um grupo: o sheet troca para o resumo dele.
+  // Guarda o grupo de origem: escolher outro grupo volta à lista sem efeito extra.
+  const [picked, setPicked] = useState<{ cluster?: string; entry: Entry } | null>(null);
   const mapAvailable = nativeMapAvailable && !mapFailed;
   const resultsOpen = mapAvailable && territoryResults === 'list';
   const avoidKeyboard = keyboardVisible && isFocused && mapAvailable && !filtersOpen && !resultsOpen;
@@ -156,43 +157,43 @@ export function TerritoryContent() {
   const closeResults = useCallback(() => router.setParams({ territoryResults: undefined }), []);
   const showCluster = Boolean(clusterCell || selectedClusterEntries.length);
   const clusterTotal = clusterCell?.count ?? selectedCluster?.count ?? selectedClusterEntries.length;
-  // Até 20 itens: cartões sobre o mapa; acima disso, a lista no painel.
-  const showCarousel = showCluster && clusterTotal <= CLUSTER_CAROUSEL_MAX;
-  const showClusterList = showCluster && !showCarousel;
+  const clusterKey = clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',');
+  const pickedEntry = picked && picked.cluster === clusterKey ? picked.entry : null;
+  const setPickedEntry = useCallback(
+    (entry: Entry | null) => setPicked(entry ? { cluster: clusterKey, entry } : null),
+    [clusterKey],
+  );
+  const summaryEntry = showCluster ? pickedEntry : selectedEntry;
+  const sheetMode: 'call' | 'cluster' | null = !mapAvailable || resultsOpen ? null
+    : summaryEntry ? 'call' : showCluster ? 'cluster' : null;
   const handleMapClick = useCallback(() => {
+    setPicked(null);
     setClusterCell(null);
     clearMapSelection();
   }, [clearMapSelection, setClusterCell]);
-  const collapsedPanelHeight = summaryHeight + spacing.md;
-  const snapPoints = useMemo(() => [collapsedPanelHeight, '50%'], [collapsedPanelHeight]);
+  const clusterSnapPoints = useMemo(() => ['50%', '85%'], []);
   const clusterEntries = useMemo<Entry[]>(() => clusterCell
     ? (clusterCalls.data?.calls ?? []).filter((item) => belongsToSpatialCluster(item, clusterCell))
       .map((item) => ({ type: 'official', item }))
     : selectedClusterEntries, [clusterCell, clusterCalls.data?.calls, selectedClusterEntries]);
 
-  // A lista de um agrupamento sobe da base da tela por cima da barra de abas.
+  // O sheet sobe da base da tela por cima da barra de abas.
   const navigation = useNavigation();
-  const hideTabBar = isFocused && mapAvailable && showClusterList;
+  const hideTabBar = isFocused && sheetMode !== null;
   useEffect(() => {
     navigation.setOptions({ tabBarStyle: hideTabBar ? { display: 'none' } : undefined });
   }, [navigation, hideTabBar]);
 
   useEffect(() => {
-    if (!mapAvailable || !showClusterList) return;
-    const sheet = panel.current;
-    sheet?.snapToIndex(1);
-    return () => sheet?.snapToIndex(0);
-  }, [mapAvailable, showClusterList]);
-
-  useEffect(() => {
-    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !showCluster && !selectedEntry)) return;
+    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !sheetMode)) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (resultsOpen) closeResults();
+      else if (showCluster && pickedEntry) setPickedEntry(null);
       else handleMapClick();
       return true;
     });
     return () => subscription.remove();
-  }, [closeResults, isFocused, mapAvailable, filtersOpen, showCluster, selectedEntry, resultsOpen, handleMapClick]);
+  }, [closeResults, isFocused, mapAvailable, filtersOpen, sheetMode, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
 
   // Grupos grandes aproximam o mapa em vez de abrir uma lista enorme.
   const zoomIntoCluster = useCallback((point: { latitude: number; longitude: number; count: number }) => {
@@ -217,9 +218,16 @@ export function TerritoryContent() {
   const cameraPadding = useMemo<CameraPadding>(() => [
     headerHeight + spacing.lg,
     spacing.xxl,
-    floatBottom + collapsedPanelHeight + spacing.lg,
+    floatBottom + spacing.lg,
     spacing.xxl,
-  ], [headerHeight, collapsedPanelHeight, floatBottom]);
+  ], [headerHeight, floatBottom]);
+  const openList = useCallback(() => {
+    Keyboard.dismiss();
+    setSearchFocusRequest(undefined);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    restoreListOffsetRef.current = true;
+    router.setParams({ territoryResults: 'list' });
+  }, [restoreListOffsetRef, setSearchFocusRequest]);
 
   const territoryList = (
     <TerritoryListView
@@ -285,8 +293,9 @@ export function TerritoryContent() {
             selectedClusterIds={selectedCluster?.ids || null}
             isDark={mode === 'dark'}
             cameraPadding={cameraPadding}
+            maxBounds={mapBounds}
             accessibilityLabel={`Mapa de chamados. ${summaryLabel}`}
-            accessibilityHint="Para navegar pelos resultados com leitor de tela, use o botão Ver lista"
+            accessibilityHint="Para navegar pelos resultados com leitor de tela, use o botão Ver lista, junto aos botões do mapa"
             performanceDiagnostics={mapPerformanceEnabled}
             diagnosticTrace={visitTrace}
             onMarkerClick={(id) => {
@@ -317,14 +326,8 @@ export function TerritoryContent() {
               </AppText>
             </View>
           )}
-
-          {/* Faixa sob a barra de status: ícones legíveis sobre qualquer trecho do mapa. */}
-          <LinearGradient
-            pointerEvents="none"
-            colors={[colors.statusScrim, colors.statusScrim, colors.transparent]}
-            locations={[0, 0.6, 1]}
-            style={[styles.statusScrim, { height: insets.top + spacing.xl }]}
-          />
+          {/* Sem faixa sob a barra de status: o mapa segue até o topo. O estilo dos ícones
+              acompanha o tema, que também escolhe o estilo claro ou escuro do mapa. */}
         </View>
       )}
 
@@ -344,7 +347,7 @@ export function TerritoryContent() {
       )}
 
       {/* Botão Contextual Flutuante: Buscar Nesta Área (só aparece se moveu a câmera ou se área estiver ativa) */}
-      {mapAvailable && panelIndex === 0 && (hasMovedCamera || areaOnly) && (
+      {mapAvailable && !sheetMode && (hasMovedCamera || areaOnly) && (
         <View style={[styles.contextualAreaPillContainer, { top: headerHeight + spacing.xs }]}>
           <Pressable
             accessibilityRole="button"
@@ -364,9 +367,38 @@ export function TerritoryContent() {
         </View>
       )}
 
+      {/* Solicitar serviço: o app só abre o WhatsApp do 1746, que registra o pedido. */}
+      {!keyboardVisible && !sheetMode && (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Solicitar serviço no WhatsApp do 1746"
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            void openExternal(OFFICIAL_WHATSAPP_URL).then((ok) => {
+              if (!ok) setToastMessage('Não conseguimos abrir o WhatsApp. Ligue para o 1746.');
+            });
+          }}
+          style={({ pressed }) => [styles.reportButton, { bottom: floatBottom + spacing.sm }, pressed && styles.buttonPressed]}
+        >
+          <Ionicons name="logo-whatsapp" size={layout.iconSize.md} color={colors.onAccent} />
+          <AppText variant="label" style={{ color: colors.onAccent }}>Solicitar serviço</AppText>
+        </Pressable>
+      )}
+
       {/* Dock Vertical Direita: Controles Rápidos do Mapa (Posição e Enquadrar) */}
-      {mapAvailable && !keyboardVisible && panelIndex === 0 && !selectedEntry && !showCluster && (
-        <View style={[styles.rightMapDock, { bottom: floatBottom + collapsedPanelHeight + spacing.sm }]}>
+      {mapAvailable && !keyboardVisible && !sheetMode && (
+        <View style={[styles.rightMapDock, { bottom: floatBottom + spacing.sm }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Ver lista. ${summaryLabel}`}
+            accessibilityHint={summarySubLabel || undefined}
+            accessibilityLiveRegion="polite"
+            onPress={openList}
+            style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
+          >
+            <Ionicons name="list" size={layout.iconSize.md} color={colors.ink} />
+          </Pressable>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Minha posição"
@@ -404,89 +436,38 @@ export function TerritoryContent() {
         </View>
       )}
 
-      {mapAvailable && selectedEntry && !showCluster && (
-        <TerritoryPreviewCard
-          entry={selectedEntry}
-          onOpen={openEntry}
-          onClose={handleMapClick}
-          bottomOffset={floatBottom}
-        />
-      )}
 
-      {mapAvailable && showCarousel && (
-        <TerritoryClusterCarousel
-          key={clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',')}
-          entries={clusterEntries}
-          total={clusterTotal}
-          loading={Boolean(clusterCell && clusterCalls.isLoading)}
-          error={Boolean(clusterCell && clusterCalls.isError)}
-          offline={offline}
-          bottomOffset={floatBottom + spacing.md}
-          onOpen={openEntry}
-          onClose={handleMapClick}
-          onRetry={() => { void clusterCalls.refetch(); }}
-        />
-      )}
-
-      {mapAvailable && (
+      {/* Ponto ou grupo escolhido: o sheet sobe por cima do mapa. Puxar para baixo fecha. */}
+      {sheetMode && (
         <BottomSheet
+          key={sheetMode === 'call' ? `call:${summaryEntry?.item.id}` : `cluster:${clusterKey}`}
           ref={panel}
           index={0}
-          bottomInset={showClusterList ? 0 : floatBottom}
-          snapPoints={snapPoints}
-          enableDynamicSizing={false}
-          enableHandlePanningGesture={showClusterList}
-          enableContentPanningGesture={showClusterList}
-          animateOnMount={false}
-          backgroundStyle={{ backgroundColor: showClusterList ? colors.surfaceFloating : colors.transparent }}
+          snapPoints={sheetMode === 'cluster' ? clusterSnapPoints : undefined}
+          enableDynamicSizing={sheetMode === 'call'}
+          enablePanDownToClose
+          onClose={handleMapClick}
+          backgroundStyle={styles.sheetBackground}
           handleIndicatorStyle={{ backgroundColor: colors.muted }}
-          onChange={(index) => {
-            if (index < 0) return;
-            setPanelIndex(index);
-            if (showClusterList && index === 0) {
-              handleMapClick();
-            }
-          }}
-          handleComponent={showClusterList ? undefined : selectedEntry || showCarousel ? null : () => (
-            <View style={styles.summaryInset} onLayout={(event) => setSummaryHeight(event.nativeEvent.layout.height)}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Ver lista. ${summaryLabel}`}
-            accessibilityHint={summarySubLabel || undefined}
-            accessibilityLiveRegion="polite"
-            onPress={() => {
-              Keyboard.dismiss();
-              setSearchFocusRequest(undefined);
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              restoreListOffsetRef.current = true;
-              router.setParams({ territoryResults: 'list' });
-            }}
-            style={({ pressed }) => [styles.summaryBarButton, pressed && styles.buttonPressed]}
-          >
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <AppText variant="label" style={styles.summaryTitle}>
-                Ver lista · {summaryLabel}
-              </AppText>
-              {summarySubLabel ? (
-                <AppText variant="caption" color="muted" style={styles.summarySubtitle}>{summarySubLabel}</AppText>
-              ) : null}
-            </View>
-            <Ionicons name="chevron-forward" size={layout.iconSize.md} color={colors.muted} />
-          </Pressable>
-
-            </View>
-          )}
         >
-          {showClusterList && (
+          {sheetMode === 'call' && summaryEntry ? (
+            <BottomSheetView style={{ paddingBottom: insets.bottom + spacing.md }}>
+              <TerritoryCallSummary
+                entry={summaryEntry}
+                onOpen={openEntry}
+                onClose={handleMapClick}
+                onBack={showCluster ? () => setPickedEntry(null) : undefined}
+              />
+            </BottomSheetView>
+          ) : (
             <TerritoryClusterList
-              key={clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',')}
               entries={clusterEntries}
               offline={offline}
               total={clusterTotal}
               loading={Boolean(clusterCell && clusterCalls.isLoading)}
               loadingMore={Boolean(clusterCell && clusterCalls.isFetchingNextPage)}
               error={Boolean(clusterCell && clusterCalls.isError)}
-              onOpen={openEntry}
+              onOpen={setPickedEntry}
               onClose={handleMapClick}
               onLoadMore={!offline && clusterCell && clusterCalls.hasNextPage && !clusterCalls.isFetching
                 ? () => { void clusterCalls.fetchNextPage(); }
@@ -530,28 +511,30 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: 8, backgroundColor: colors.floatingInk, paddingHorizontal: 14, paddingVertical: 8,
       borderRadius: layout.radius.control, zIndex: 40,
     },
-    statusScrim: { position: 'absolute', top: 0, left: 0, right: 0 },
     topFloatingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingHorizontal: spacing.md, gap: 8 },
     contextualAreaPillContainer: { position: 'absolute', alignSelf: 'center', zIndex: 45 },
+    reportButton: {
+      ...elevation?.floating,
+      position: 'absolute', left: spacing.md, zIndex: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+      minHeight: layout.touchTarget.minHeight, paddingHorizontal: spacing.md, borderRadius: layout.radius.pill,
+      backgroundColor: colors.accent,
+    },
     rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
     bottomFloatingContainer: { position: 'absolute', left: spacing.md, right: spacing.md, zIndex: 40, gap: 8 },
     dockCircleButton: {
       ...elevation?.floating,
-      width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.panel, alignItems: 'center', justifyContent: 'center',
+      width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.control, alignItems: 'center', justifyContent: 'center',
     },
     areaPillButton: {
       ...elevation?.floating,
       flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: layout.touchTarget.minHeight, paddingHorizontal: spacing.md,
       borderRadius: layout.radius.control,
     },
-    summaryBarButton: {
+    sheetBackground: {
       ...elevation?.floating,
       backgroundColor: colors.surfaceFloating,
-      flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm + 4,
-      paddingVertical: 10, borderRadius: layout.radius.card,
+      borderTopLeftRadius: layout.radius.sheet,
+      borderTopRightRadius: layout.radius.sheet,
     },
-    summaryInset: { marginHorizontal: spacing.md },
-    summaryTitle: { fontSize: fontSizes.meta, fontWeight: '600' },
-    summarySubtitle: { fontSize: fontSizes.caption },
     buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   });

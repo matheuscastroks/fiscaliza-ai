@@ -10,7 +10,8 @@ import type { ElevationTokens } from '@/theme/elevation';
 import { layout, spacing } from '@/theme';
 import type { OfficialCall } from '@/shared/contracts';
 import { useFollowStore } from '@/stores/followStore';
-import { lightColors } from '@/theme/colors';
+import { resolveServiceCategoryTheme } from '@/features/city/officialCategoryThemes';
+import { callMarkerIcon } from '@/features/territory/markerIcons';
 
 export type Entry = { type: 'official'; item: OfficialCall };
 
@@ -38,8 +39,9 @@ export function entryToMarker(entry: Entry): MapMarker | null {
         latitude: point.latitude,
         longitude: point.longitude,
         title: `1746 · ${entry.item.serviceSubtype || entry.item.serviceType}`,
-        color:
-          entry.item.officialSituation === 'Encerrado' ? lightColors.completed : lightColors.primary,
+        // Cor e ícone da categoria geral do tipo; a situação aparece na prévia.
+        color: resolveServiceCategoryTheme(entry.item.serviceType, entry.item.serviceSubtype).color,
+        icon: callMarkerIcon(entry.item),
         kind: 'official',
       }
     : null;
