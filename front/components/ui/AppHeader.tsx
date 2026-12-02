@@ -1,127 +1,116 @@
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
-import { UserAvatar } from './UserAvatar';
-import { useAuthStore } from '@/stores/authStore';
-import React from 'react';
-import {
-  View,
-  I18nManager,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import type { ElevationTokens } from '@/theme/elevation';
+import React, { useCallback } from 'react';
+import { View, I18nManager, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing } from '@/theme/spacing';
 import { layout } from '@/theme/layout';
 import { AppText } from './AppText';
-import { useMenu } from './SideMenu';
+import { IconButton } from './IconButton';
+import { MenuButton } from './MenuButton';
 
 export interface AppHeaderProps {
   title: string;
+  /** Mantido por compatibilidade; o topo de marca mostra só o título no pill. */
   context?: string;
   onBack?: () => void;
   rightElement?: React.ReactNode;
+  /** Sobre foto: só os botões, sem a faixa de cor. */
   overlay?: boolean;
   hideUserAvatar?: boolean;
 }
 
+/**
+ * Topo das telas internas, no mesmo modelo de Agir, Salvos e Perfil: faixa na cor
+ * principal até atrás da barra de status, voltar (ou menu) e título flutuando em
+ * pills, ações úteis à direita e o conteúdo começando numa folha arredondada.
+ * Fica dentro de AppScreen com a borda superior segura, que a faixa cobre.
+ */
 export const AppHeader: React.FC<AppHeaderProps> = ({
   title,
-  context,
   onBack,
   rightElement,
   overlay = false,
   hideUserAvatar = false,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const user = useAuthStore((state) => state.user);
-  const titleAlignment = onBack && !rightElement ? styles.centered : undefined;
+  const insets = useSafeAreaInsets();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (overlay) return undefined;
+      setStatusBarStyle(isDark ? 'dark' : 'light');
+      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
+    }, [isDark, overlay]),
+  );
+
+  const leading = onBack ? (
+    <IconButton
+      icon={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
+      variant="floating"
+      accessibilityLabel="Voltar"
+      onPress={() => {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onBack();
+      }}
+    />
+  ) : (
+    <MenuButton floating hideUserAvatar={hideUserAvatar} />
+  );
+  const trailing = rightElement ? (
+    <View style={styles.rightArea}>{rightElement}</View>
+  ) : (
+    <View style={styles.balance} />
+  );
+
+  if (overlay) {
+    return (
+      <View style={styles.overlay} pointerEvents="box-none">
+        <View style={styles.row} pointerEvents="box-none">
+          {leading}
+          {trailing}
+        </View>
+      </View>
+    );
+  }
 
   return (
-    <View
-      style={[styles.container, overlay && styles.overlay]}
-      pointerEvents={overlay ? 'box-none' : 'auto'}
-    >
-      <View style={styles.topRow} pointerEvents={overlay ? 'box-none' : 'auto'}>
-        {!onBack && (
-          <TouchableOpacity
-            style={styles.circleButton}
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              useMenu.getState().setOpen(true);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir menu"
-          >
-            {user && !hideUserAvatar ? (
-              <UserAvatar size={48} />
-            ) : (
-              <Ionicons name="menu-outline" size={layout.iconSize.md} color={colors.ink} accessible={false} />
-            )}
-          </TouchableOpacity>
-        )}
-        {onBack && (
-          <TouchableOpacity
-            style={styles.circleButton}
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onBack();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons
-              name={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
-              size={layout.iconSize.md}
-              color={colors.ink}
-              accessible={false}
-            />
-          </TouchableOpacity>
-        )}
-        <View
-          style={styles.titleArea}
-          pointerEvents={overlay ? 'none' : 'auto'}
-        >
-          <AppText
-            variant="sectionTitle"
-            color="ink"
-            accessibilityRole="header"
-            style={titleAlignment}
-          >
-            {title === 'Fiscaliza aí' ? (
-              <>
-                Fiscaliza{' '}
-                <AppText
-                  variant="sectionTitle"
-                  style={{ color: colors.onSurfaceBrand }}
-                >
-                  aí
-                </AppText>
-              </>
-            ) : (
-              title
-            )}
-          </AppText>
-          {context ? (
-            <AppText variant="caption" color="muted" style={titleAlignment}>
-              {context}
-            </AppText>
+    <View style={{ marginTop: -insets.top }}>
+      <View style={[styles.band, { paddingTop: insets.top + spacing.xs }]}>
+        <View style={styles.row}>
+          {leading}
+          {title ? (
+            <View style={styles.titlePill}>
+              <AppText variant="label" accessibilityRole="header" numberOfLines={1}>
+                {title === 'Fiscaliza aí' ? (
+                  <>
+                    Fiscaliza{' '}
+                    <AppText variant="label" style={{ color: colors.onSurfaceBrand }}>aí</AppText>
+                  </>
+                ) : (
+                  title
+                )}
+              </AppText>
+            </View>
           ) : null}
+          {trailing}
         </View>
-        {rightElement ? (
-          <View style={styles.rightArea}>{rightElement}</View>
-        ) : onBack ? (
-          <View style={{ width: layout.touchTarget.minWidth }} />
-        ) : null}
+      </View>
+      {/* Início da folha: cantos arredondados sobre a faixa. */}
+      <View style={styles.capBackdrop}>
+        <View style={styles.cap} />
       </View>
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
   StyleSheet.create({
     overlay: {
       position: 'absolute',
@@ -129,39 +118,41 @@ const createStyles = (colors: ThemeColors) =>
       right: 0,
       top: 8,
       zIndex: 2,
-      backgroundColor: colors.transparent,
-    },
-    container: {
       paddingHorizontal: spacing.contentPadding,
-      paddingTop: spacing.md,
-      paddingBottom: spacing.sm,
-      backgroundColor: colors.canvas,
-      borderBottomWidth: 0,
     },
-    topRow: {
+    band: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: spacing.contentPadding,
+      paddingBottom: spacing.sm,
+    },
+    row: {
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: layout.touchTarget.minHeight,
+      justifyContent: 'space-between',
       gap: spacing.sm,
+      minHeight: layout.touchTarget.minHeight,
     },
-    circleButton: {
-      width: layout.touchTarget.minWidth,
-      height: layout.touchTarget.minHeight,
-      borderRadius: layout.radius.card,
-      backgroundColor: colors.surface,
-      alignItems: 'center',
+    titlePill: {
+      ...elevation?.floating,
+      flexShrink: 1,
+      minHeight: layout.touchTarget.minHeight,
       justifyContent: 'center',
+      paddingHorizontal: spacing.lg,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.surfaceFloating,
     },
-    titleArea: {
-      flex: 1,
-      minWidth: 0,
-      justifyContent: 'center',
-    },
-    centered: { textAlign: 'center' },
     rightArea: {
       flexShrink: 0,
-      marginLeft: spacing.sm,
       flexDirection: 'row',
       alignItems: 'center',
+      gap: spacing.xs,
+    },
+    balance: { width: layout.touchTarget.minWidth },
+    capBackdrop: { backgroundColor: colors.primary, height: layout.radius.sheet },
+    cap: {
+      flex: 1,
+      backgroundColor: colors.canvas,
+      borderTopLeftRadius: layout.radius.sheet,
+      borderTopRightRadius: layout.radius.sheet,
     },
   });

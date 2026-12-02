@@ -341,7 +341,7 @@ const createStyles = (colors: ThemeColors, _elevation?: ElevationTokens) =>
       alignItems: 'center',
       gap: 8,
       padding: spacing.sm,
-      borderRadius: layout.radius.sm,
+      borderRadius: layout.radius.card,
       borderWidth: layout.borderWidth.focus,
     },
     flex: {

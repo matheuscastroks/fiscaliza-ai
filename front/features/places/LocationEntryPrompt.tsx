@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 38,
     height: 38,
-    borderRadius: layout.radius.panel,
+    borderRadius: layout.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

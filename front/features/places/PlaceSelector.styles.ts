@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
   iconCircle: {
     width: 36,
     height: 36,
-    borderRadius: layout.radius.panel,
+    borderRadius: layout.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -45,7 +45,7 @@ export const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      borderRadius: layout.radius.panel,
+      borderRadius: layout.radius.control,
       borderWidth: StyleSheet.hairlineWidth,
       padding: spacing.sm,
       gap: spacing.sm,
@@ -73,7 +73,7 @@ export const createStyles = (colors: ThemeColors) =>
     clearBairroBtn: {
       width: 32,
       height: 32,
-      borderRadius: layout.radius.panel,
+      borderRadius: layout.radius.control,
       alignItems: 'center',
       justifyContent: 'center',
     },

@@ -6,13 +6,24 @@ import { fontSizes } from '@/theme/typography';
 
 export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
   return StyleSheet.create({
+    // Salvar e atendimento flutuam sobre o conteúdo, sem faixa de fundo.
     officialAction: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
       gap: spacing.sm,
       paddingHorizontal: spacing.contentPadding,
-      paddingTop: spacing.sm,
-      backgroundColor: colors.canvas,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.divider,
+    },
+    // Erro sobre o conteúdo rolado precisa de fundo próprio para ser legível.
+    actionError: {
+      ...elevation?.floating,
+      alignSelf: 'center',
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.surfaceFloating,
+      overflow: 'hidden',
     },
     centerContainer: {
       flex: 1,
@@ -25,6 +36,43 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       padding: spacing.contentPadding,
       gap: spacing.md,
     },
+    // Folha dos dados: cantos superiores arredondados sobrepondo o mapa do topo.
+    sheet: {
+      marginTop: -layout.radius.sheet,
+      borderTopLeftRadius: layout.radius.sheet,
+      borderTopRightRadius: layout.radius.sheet,
+      backgroundColor: colors.canvas,
+      paddingHorizontal: spacing.contentPadding,
+      paddingTop: spacing.xl,
+      gap: spacing.md,
+    },
+    sheetless: { gap: spacing.md },
+    // Voltar, título e compartilhar flutuam sobre o mapa, abaixo da barra de status.
+    heroBackdrop: {
+      ...elevation?.subtle,
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: colors.canvas,
+    },
+    heroBar: {
+      position: 'absolute',
+      left: spacing.contentPadding,
+      right: spacing.contentPadding,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    heroTitle: {
+      ...elevation?.floating,
+      minHeight: layout.touchTarget.minHeight,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.lg,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.surfaceFloating,
+    },
     officialHeaderBadge: {
       // Ações em cima, título com a largura toda (títulos longos não quebram no meio da palavra).
       flexDirection: 'column',
@@ -34,16 +82,17 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       flex: 1,
       gap: spacing.xxs,
     },
+    actionRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+    actionMain: { flex: 1 },
+    // Quadrado da altura do botão principal, com o ícone de salvar.
     saveButton: {
-      ...elevation?.subtle,
+      ...elevation?.floating,
       minHeight: layout.touchTarget.minHeight,
-      flexDirection: 'row',
-      gap: spacing.xs,
-      padding: spacing.sm,
+      aspectRatio: 1,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: layout.radius.control,
-      backgroundColor: colors.surfaceRaised,
+      backgroundColor: colors.surfaceFloating,
     },
     headerActions: {
       flexDirection: 'row',
@@ -150,10 +199,12 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       alignItems: 'center',
       gap: spacing.sm,
     },
-    mapContainer: {
-      marginTop: spacing.sm,
-      borderRadius: layout.radius.panel,
-      overflow: 'hidden',
+    openMap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      gap: spacing.xxs,
+      minHeight: layout.touchTarget.minHeight,
     },
     infoCard: {
       gap: spacing.sm,

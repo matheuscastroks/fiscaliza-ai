@@ -74,8 +74,9 @@ export function AppSelect({
   const shortSnapPoint = headerHeight && optionsHeight
     ? Math.ceil(Math.min(windowHeight - insets.top - spacing.sm, headerHeight + optionsHeight + 30))
     : '40%';
+  // Uma altura só: o sheet não cresce além de onde abre, e a lista rola por dentro.
   const computedSnapPoints = customSnapPoints ?? (
-    fitOptions ? [shortSnapPoint] : options.length <= 5 ? ['40%'] : ['55%', '85%']
+    fitOptions ? [shortSnapPoint] : options.length <= 5 ? ['40%'] : ['55%']
   );
 
   const selectedOption = useMemo(
@@ -143,16 +144,18 @@ export function AppSelect({
             </AppText>
           </View>
           {active && (
-            <Ionicons
-              name="checkmark-circle"
-              size={layout.iconSize.md}
-              color={colors.accent}
-            />
+            <View style={styles.optionCheck}>
+              <Ionicons
+                name="checkmark-circle"
+                size={layout.iconSize.md}
+                color={colors.accent}
+              />
+            </View>
           )}
         </Pressable>
       );
     },
-    [colors.accent, colors.ink, colors.muted, colors.surfaceRaised, colors.surfaceSubdued, handleSelect, isDark, styles.optionLabel, styles.optionLeft, styles.optionRow, value],
+    [colors.accent, colors.ink, colors.muted, colors.surfaceRaised, colors.surfaceSubdued, handleSelect, isDark, styles.optionCheck, styles.optionLabel, styles.optionLeft, styles.optionRow, value],
   );
 
   return (
@@ -292,7 +295,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       minHeight: 48,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      borderRadius: layout.radius.panel,
+      borderRadius: layout.radius.control,
       backgroundColor: colors.surfaceRecessed,
       ...elevation?.recessed,
       flexDirection: 'row',
@@ -355,23 +358,29 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     list: {
       marginTop: spacing.xs,
     },
+    // Opções centralizadas; a marca da escolhida fica fixa à direita sem deslocar o texto.
     optionRow: {
       minHeight: 48,
-      paddingHorizontal: spacing.lg,
+      paddingHorizontal: spacing.xxl,
       paddingVertical: spacing.sm,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: spacing.sm,
+      justifyContent: 'center',
     },
     optionLeft: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'center',
       gap: spacing.sm,
-      flex: 1,
+      flexShrink: 1,
     },
     optionLabel: {
-      flex: 1,
+      flexShrink: 1,
+      textAlign: 'center',
+    },
+    optionCheck: {
+      position: 'absolute',
+      right: spacing.lg,
     },
     emptyBox: {
       padding: spacing.xl,

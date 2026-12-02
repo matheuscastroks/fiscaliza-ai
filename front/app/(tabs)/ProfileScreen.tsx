@@ -22,11 +22,10 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 
 
-import { AppScreen } from '@/components/ui/AppScreen';
+import { BrandHeroScreen } from '@/components/ui/BrandHeroScreen';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 
 
-import { AppHeader } from '@/components/ui/AppHeader';
 
 
 import { AppText } from '@/components/ui/AppText';
@@ -125,19 +124,15 @@ export default function ProfileScreen() {
     : null;
 
   return (
-    <AppScreen>
-      <AppHeader
-        title="Meu perfil"
-        context="Sua conta e preferências"
-        hideUserAvatar
-      />
+    <BrandHeroScreen title="Meu perfil" hideUserAvatar>
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: contentInset }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Identidade Cidadã (Apple Inset Card) */}
+        {/* Identidade só para quem entrou; sem conta, o topo é o convite para entrar. */}
+        {user && (
         <View
           style={[
             styles.heroCard,
@@ -210,6 +205,7 @@ export default function ProfileScreen() {
             </View>
           </View>
         </View>
+        )}
 
         {!user && (
           <View style={styles.authActions}>
@@ -307,6 +303,11 @@ export default function ProfileScreen() {
               onPress={() => router.push('/ResultsScreen')}
             />
             <ListRow
+              title="Canais do 1746"
+              subtitle="Telefone, WhatsApp, portal e serviços"
+              onPress={() => router.push('/OfficialServicesScreen')}
+            />
+            <ListRow
               title="Ajuda"
               subtitle="Como usar o app"
               onPress={() => router.push('/HelpScreen')}
@@ -337,6 +338,6 @@ export default function ProfileScreen() {
         currentNeighborhood={user?.neighborhood}
       />
 
-    </AppScreen>
+    </BrandHeroScreen>
   );
 }

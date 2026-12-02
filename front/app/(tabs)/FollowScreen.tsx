@@ -2,7 +2,6 @@ import {
   FlatList,
   View,
   RefreshControl,
-  Pressable,
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
@@ -11,11 +10,10 @@ import { onlineManager } from '@tanstack/react-query';
 import type { OfficialCall } from '@/shared/contracts';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { AppScreen } from '@/components/ui/AppScreen';
-import { AppHeader } from '@/components/ui/AppHeader';
+import { BrandHeroScreen } from '@/components/ui/BrandHeroScreen';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
+import { IconButton } from '@/components/ui/IconButton';
 import { SlidingTabs } from '@/components/ui/SlidingTabs';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { OfficialCallRow } from '@/components/official/OfficialCallRow';
@@ -32,7 +30,7 @@ const getOnlineStatus = () => onlineManager.isOnline();
 
 export default function FollowScreen() {
   const { contentInset } = useTabBarInset();
-  const { colors, elevation, isDark } = useTheme();
+  const { colors } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const compactFilters = width < 390 || fontScale > 1.15;
   const user = useAuthStore((s) => s.user);
@@ -101,15 +99,21 @@ export default function FollowScreen() {
   );
 
   return (
-    <AppScreen>
-      <AppHeader
-        title="Salvos"
-        context={
-          user?.name
-            ? `Conta de ${user.name.split(' ')[0]}`
-            : 'Neste celular'
-        }
-      />
+    <BrandHeroScreen
+      title="Salvos"
+      rightElement={
+        <IconButton
+          icon="refresh"
+          variant="floating"
+          accessibilityLabel={refreshing ? 'Atualizando chamados salvos' : 'Atualizar situação dos chamados salvos'}
+          disabled={refreshing || !hydrated || savedCalls.length === 0}
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            void refresh();
+          }}
+        />
+      }
+    >
       <FlatList
         data={hydrated ? calls : []}
         keyExtractor={(c) => c.id}
@@ -149,37 +153,13 @@ export default function FollowScreen() {
             )}
             {hydrated && savedCalls.length > 0 && (
               <View style={styles.summaryTopRow}>
-                <AppText variant="meta" color="muted" style={styles.flex}>
+                <AppText variant="meta" color="muted" style={styles.flex} accessibilityLiveRegion="polite">
+                  {refreshing ? 'Atualizando… · ' : ''}
                   {savedCalls.length}{' '}
                   {savedCalls.length === 1 ? 'salvo' : 'salvos'} · {openCount}{' '}
                   em aberto · {closedCount}{' '}
                   {closedCount === 1 ? 'encerrado' : 'encerrados'}
                 </AppText>
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Atualizar situação dos chamados salvos"
-                  disabled={refreshing}
-                  onPress={() => {
-                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    void refresh();
-                  }}
-                  style={({ pressed }) => [
-                    styles.refreshPill,
-                    elevation.subtle,
-                    {
-                      backgroundColor: isDark
-                        ? colors.surfaceRaised
-                        : colors.surface,
-                      opacity: refreshing ? 0.6 : pressed ? 0.75 : 1,
-                    },
-                  ]}
-                >
-                  <Ionicons name="refresh" size={layout.iconSize.sm} color={colors.ink} />
-                  <AppText variant="caption" style={{ fontWeight: '600' }}>
-                    {refreshing ? 'Atualizando…' : 'Atualizar'}
-                  </AppText>
-                </Pressable>
               </View>
             )}
 
@@ -248,7 +228,7 @@ export default function FollowScreen() {
         }
         renderItem={renderCall}
       />
-    </AppScreen>
+    </BrandHeroScreen>
   );
 }
 
@@ -259,7 +239,7 @@ const styles = StyleSheet.create({
   syncNotice: {
     gap: spacing.xs,
     padding: spacing.sm,
-    borderRadius: layout.radius.control,
+    borderRadius: layout.radius.card,
   },
   syncButton: {
     alignSelf: 'flex-start',
@@ -269,14 +249,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.xs,
-  },
-  refreshPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: layout.radius.control,
   },
   flex: {
     flex: 1,

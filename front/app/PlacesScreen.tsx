@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 40,
     height: 40,
-    borderRadius: layout.radius.panel,
+    borderRadius: layout.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -136,7 +136,7 @@ export function SlidingTabs({
               backgroundColor: colors.surfaceRecessed,
               ...elevation.recessed,
               padding: spacing.xxs,
-              borderRadius: layout.radius.sheet,
+              borderRadius: layout.radius.control,
             }),
       }}
     >
@@ -150,7 +150,7 @@ export function SlidingTabs({
             top: scroll ? 0 : spacing.xxs,
             bottom: scroll ? 0 : spacing.xxs,
             left: 0,
-            borderRadius: layout.radius.card,
+            borderRadius: layout.radius.control,
             backgroundColor: colors.navigationSelection,
             ...elevation.subtle,
           }, indicatorStyle]}
@@ -179,7 +179,7 @@ export function SlidingTabs({
               minHeight: 38,
               paddingHorizontal: spacing.md,
               paddingVertical: 6,
-              borderRadius: layout.radius.card,
+              borderRadius: layout.radius.control,
               flexDirection: 'row',
               gap: spacing.xs,
               alignItems: 'center',

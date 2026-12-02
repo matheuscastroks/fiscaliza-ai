@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname, type Href } from 'expo-router';
@@ -10,6 +11,7 @@ import { UserAvatar } from './UserAvatar';
 import { useSignOutSheet } from './SignOutSheet';
 import { useTheme, useThemedStyles, spacing, layout } from '@/theme';
 import type { ThemeColors } from '@/theme/colors';
+import type { ElevationTokens } from '@/theme/elevation';
 import { useAuthStore } from '@/stores/authStore';
 import { useTerritoryStore } from '@/stores/territoryStore';
 import { useFollowStore } from '@/stores/followStore';
@@ -21,58 +23,31 @@ export const useMenu = create<{
 
 type Destination = {
   label: string;
+  /** Uma linha curta do que a tela resolve. */
+  hint: string;
+  icon: ComponentProps<typeof Ionicons>['name'];
   path: Href;
 };
+/**
+ * Só o que não está na barra de abas: Explorar, Salvos, Agir e Perfil ficam sempre à
+ * vista embaixo, e repeti-los aqui só alongava o menu.
+ */
 export const citizenNavigationSections: {
   title: string;
   items: Destination[];
 }[] = [
   {
-    title: 'Cidade e chamados',
+    title: 'Seu bairro',
     items: [
-      {
-        label: 'Explorar',
-        path: '/(tabs)/TerritoryScreen',
-      },
-      {
-        label: 'Salvos',
-        path: '/(tabs)/FollowScreen',
-      },
-      {
-        label: 'Agir',
-        path: '/(tabs)/ParticipateScreen',
-      },
-      {
-        label: 'Dados do bairro',
-        path: '/ResultsScreen',
-      },
+      { label: 'Dados do bairro', hint: 'Chamados por período e por tema', icon: 'stats-chart-outline', path: '/ResultsScreen' },
     ],
   },
   {
-    title: 'Conta e preferências',
+    title: 'Aplicativo',
     items: [
-      {
-        label: 'Meu perfil',
-        path: '/(tabs)/ProfileScreen',
-      },
-      {
-        label: 'Preferências',
-        path: '/SettingsScreen',
-      },
-    ],
-  },
-  {
-    title: 'Ajuda e informações',
-    items: [
-      {
-        label: 'Como funciona',
-        path: '/OnboardingScreen',
-      },
-      { label: 'Ajuda', path: '/HelpScreen' },
-      {
-        label: 'Sobre o app',
-        path: '/AboutScreen',
-      },
+      { label: 'Preferências', hint: 'Bairro, avisos e aparência', icon: 'settings-outline', path: '/SettingsScreen' },
+      { label: 'Ajuda', hint: 'Dúvidas sobre os dados e o app', icon: 'help-circle-outline', path: '/HelpScreen' },
+      { label: 'Sobre o app', hint: 'Fontes, limites e como funciona', icon: 'information-circle-outline', path: '/AboutScreen' },
     ],
   },
 ];
@@ -87,7 +62,7 @@ export function SideMenu({
   onClose: (afterClose?: () => void) => void;
   visible: boolean;
 }) {
-  const { colors, elevation } = useTheme();
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
@@ -173,37 +148,37 @@ export function SideMenu({
             >
               {section.title}
             </AppText>
-            {section.title === 'Cidade e chamados' && preferred ? (
-              <AppText variant="caption" color="muted" style={styles.sectionTitle}>Bairro preferido · {preferred}</AppText>
-            ) : null}
-            {section.items.filter((item) => !authenticated || item.path !== '/(tabs)/ProfileScreen').map((item) => {
-              const selected =
-                pathname === String(item.path).replace('/(tabs)', '') ||
-                (pathname === '/' && item.path === '/(tabs)/TerritoryScreen');
+            <View style={styles.group}>
+            {section.items.map((item, index) => {
+              const selected = pathname === String(item.path);
+              const hint = item.path === '/ResultsScreen' && preferred ? `Bairro preferido · ${preferred}` : item.hint;
               return (
                 <Pressable
                   key={item.label}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
+                  accessibilityHint={hint}
                   disabled={!visible}
                   onPress={() => navigate(item.path)}
                   style={({ pressed }) => [
                     styles.destination,
-                    selected && [styles.selected, elevation.subtle],
-                    pressed && { opacity: 0.65 },
+                    index > 0 && styles.divider,
+                    selected && styles.selected,
+                    pressed && styles.pressed,
                   ]}
                 >
-                  <AppText style={styles.flex}>{item.label}</AppText>
-                  {selected && (
-                    <Ionicons
-                      name="checkmark"
-                      size={layout.iconSize.md}
-                      color={colors.primary}
-                    />
-                  )}
+                  <View style={[styles.destinationIcon, selected && { backgroundColor: colors.primary }]}>
+                    <Ionicons name={item.icon} size={layout.iconSize.md} color={selected ? colors.onPrimary : colors.primary} />
+                  </View>
+                  <View style={styles.flex}>
+                    <AppText variant="label">{item.label}</AppText>
+                    <AppText variant="caption" color="muted" numberOfLines={1}>{hint}</AppText>
+                  </View>
+                  <Ionicons name="chevron-forward" size={layout.iconSize.sm} color={colors.muted} />
                 </Pressable>
               );
             })}
+            </View>
           </View>
         ))}
       </ScrollView>
@@ -220,7 +195,7 @@ export function SideMenu({
     </SafeAreaView>
   );
 }
-function createStyles(colors: ThemeColors) {
+function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -257,19 +232,40 @@ function createStyles(colors: ThemeColors) {
       paddingBottom: spacing.md,
       gap: spacing.lg,
     },
-    profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm },
-    section: { gap: spacing.xxs },
-    sectionTitle: { paddingHorizontal: spacing.sm, marginBottom: spacing.xs },
+    // Conta no topo, em destaque: é o primeiro nível da hierarquia do menu.
+    profile: {
+      ...elevation?.raised,
+      flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+      padding: spacing.md, borderRadius: layout.radius.card, backgroundColor: colors.surfaceRaised,
+    },
+    section: { gap: spacing.xs },
+    sectionTitle: { paddingHorizontal: spacing.sm },
+    // Um bloco por seção, com divisórias: sem cartão dentro de cartão.
+    group: {
+      ...elevation?.subtle,
+      borderRadius: layout.radius.card,
+      backgroundColor: colors.surfaceRaised,
+      overflow: 'hidden',
+    },
     destination: {
       minHeight: layout.touchTarget.minHeight,
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: layout.radius.sm,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
     },
-    selected: { backgroundColor: colors.surfaceRaised },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.dividerSubtle },
+    selected: { backgroundColor: colors.surfaceRecessed },
+    pressed: { backgroundColor: colors.surfaceRecessed },
+    destinationIcon: {
+      width: layout.touchTarget.minWidth - spacing.xs,
+      height: layout.touchTarget.minHeight - spacing.xs,
+      borderRadius: layout.radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRecessed,
+    },
     footer: {
       paddingHorizontal: spacing.lg,
       borderTopWidth: StyleSheet.hairlineWidth,

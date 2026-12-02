@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   closeButton: {
     width: 32,
     height: 32,
-    borderRadius: layout.radius.panel,
+    borderRadius: layout.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

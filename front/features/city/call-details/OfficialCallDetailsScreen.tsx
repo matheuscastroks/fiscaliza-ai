@@ -9,8 +9,8 @@ import {
   resolveOfficialCallDeadline,
 } from '@/features/city/officialCallStatus';
 import {
+  Animated,
   View,
-  ScrollView,
   Pressable,
   RefreshControl,
   Share,
@@ -24,7 +24,10 @@ import { AppScreen } from '@/components/ui/AppScreen';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
-import { ItemLocationMap } from '@/components/ui/ItemLocationMap';
+import { ItemLocationMap, hasMapPoint, openItemOnMap } from '@/components/ui/ItemLocationMap';
+import { IconButton } from '@/components/ui/IconButton';
+import { callMarkerIcon } from '@/features/territory/markerIcons';
+import { resolveServiceCategoryTheme } from '@/features/city/officialCategoryThemes';
 import { useOfficialCall } from '@/features/city/useOfficialCalls';
 import { useFollowStore } from '@/stores/followStore';
 import { OfficialCallTimeline } from '@/components/official/OfficialCallTimeline';
@@ -35,8 +38,14 @@ import { AppToast } from '@/components/ui/AppToast';
 import { copyText } from '@/utils/clipboard';
 import { openExternal } from '@/services/openExternal';
 
+/** Altura do mapa no topo, abaixo da barra de status. */
+const HERO_MAP_HEIGHT = 260;
+/** Espaço no fim da rolagem para o conteúdo passar da linha de botões flutuantes. */
+const FLOATING_ACTIONS_SPACE = 64 + spacing.md + spacing.xl;
+
 export default function OfficialCallDetailsScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
+  const [scrollY] = useState(() => new Animated.Value(0));
   const { colors, isDark } = useTheme();
   const [saveFailed, setSaveFailed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -161,31 +170,38 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
       setToast('Não conseguimos abrir o WhatsApp. Ligue para o 1746.');
   };
 
+  // Com ponto publicado, o mapa ocupa o topo (até atrás da barra de status) e os dados
+  // vêm numa folha logo abaixo. Sem ponto, a tela começa nos dados com o cabeçalho normal.
+  const hasPoint = hasMapPoint(item.latitude, item.longitude);
+  const theme = resolveServiceCategoryTheme(item.serviceType, item.serviceSubtype);
+
   return (
-    <AppScreen>
-      <AppHeader
-        title="Chamado"
-        onBack={() => goBack()}
-        rightElement={
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={handleShare}
-              accessibilityRole="button"
-              accessibilityLabel="Compartilhar chamado"
-              style={({ pressed }) => [
-                styles.actionButton,
-                pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
-              ]}
-            >
-              <Ionicons name="share-social-outline" size={layout.iconSize.md} color={colors.ink} />
-            </Pressable>
+    <AppScreen edges={hasPoint ? ['left', 'right'] : undefined}>
+      {!hasPoint && (
+        <AppHeader
+          title="Chamado"
+          onBack={() => goBack()}
+          rightElement={
+            <View style={styles.headerActions}>
+              <Pressable
+                onPress={handleShare}
+                accessibilityRole="button"
+                accessibilityLabel="Compartilhar chamado"
+                style={({ pressed }) => [
+                  styles.actionButton,
+                  pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
+                ]}
+              >
+                <Ionicons name="share-social-outline" size={layout.iconSize.md} color={colors.ink} />
+              </Pressable>
+            </View>
+          }
+        />
+      )}
 
-
-          </View>
-        }
-      />
-
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={hasPoint ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }) : undefined}
+        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -194,13 +210,28 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             }}
             tintColor={colors.ink}
             colors={[colors.ink]}
+            progressViewOffset={hasPoint ? insets.top + spacing.xxl : undefined}
           />
         }
-        contentContainerStyle={[
+        contentContainerStyle={hasPoint ? { paddingBottom: insets.bottom + FLOATING_ACTIONS_SPACE } : [
           styles.scrollContent,
-          { paddingBottom: insets.bottom + spacing.xl },
+          { paddingBottom: insets.bottom + FLOATING_ACTIONS_SPACE },
         ]}
       >
+        {hasPoint && (
+          <ItemLocationMap
+            id={item.id}
+            latitude={item.latitude}
+            longitude={item.longitude}
+            neighborhood={item.neighborhoodName || undefined}
+            address={fullLocationLabel}
+            title={item.serviceSubtype}
+            color={theme.color}
+            icon={callMarkerIcon(item)}
+            height={insets.top + HERO_MAP_HEIGHT}
+          />
+        )}
+        <View style={hasPoint ? styles.sheet : styles.sheetless}>
         {isError ? (
           <AppText color="risk">
             {offline ? 'Sem internet. ' : 'Não conseguimos atualizar. '}
@@ -396,25 +427,19 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             </AppText>
           </View>
 
-          {item.latitude != null &&
-          item.longitude != null &&
-          Number.isFinite(item.latitude) &&
-          Number.isFinite(item.longitude) &&
-          Math.abs(item.latitude) <= 90 &&
-          Math.abs(item.longitude) <= 180 ? (
-            <View style={styles.mapContainer}>
-              <ItemLocationMap
-                id={item.id}
-                latitude={item.latitude}
-                longitude={item.longitude}
-                neighborhood={item.neighborhoodName || undefined}
-                address={fullLocationLabel}
-                title={item.serviceSubtype}
-                color={status.color}
-                height={200}
-                showExpandAction={true}
-              />
-            </View>
+          {hasPoint ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Abre o ponto no mapa do Explorar"
+              onPress={() => openItemOnMap({
+                id: item.id, latitude: item.latitude, longitude: item.longitude,
+                neighborhood: item.neighborhoodName || undefined,
+              })}
+              style={({ pressed }) => [styles.openMap, pressed && { opacity: 0.7 }]}
+            >
+              <AppText variant="label" color="accent">Abrir no mapa</AppText>
+              <Ionicons name="chevron-forward" size={layout.iconSize.sm} color={colors.accent} />
+            </Pressable>
           ) : (
             <AppText
               variant="caption"
@@ -444,16 +469,38 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             <AppText variant="caption" color="muted">Atualizado no app em {appRecordDate}</AppText>
           )}
         </View>
-      </ScrollView>
+        </View>
+      </Animated.ScrollView>
+      {hasPoint && (
+        // Passado o mapa, uma faixa surge atrás dos botões para o texto não correr por baixo deles.
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.heroBackdrop, {
+            height: insets.top + spacing.xs + layout.touchTarget.minHeight + spacing.sm,
+            opacity: scrollY.interpolate({ inputRange: [HERO_MAP_HEIGHT - 64, HERO_MAP_HEIGHT], outputRange: [0, 1], extrapolate: 'clamp' }),
+          }]}
+        />
+      )}
+      {hasPoint && (
+        <View style={[styles.heroBar, { top: insets.top + spacing.xs }]} pointerEvents="box-none">
+          <IconButton icon="chevron-back" variant="floating" accessibilityLabel="Voltar" onPress={() => goBack()} />
+          <View style={styles.heroTitle} pointerEvents="none">
+            <AppText variant="label" accessibilityRole="header">Chamado</AppText>
+          </View>
+          <IconButton icon="share-social-outline" variant="floating" accessibilityLabel="Compartilhar chamado" onPress={() => { void handleShare(); }} />
+        </View>
+      )}
       <View
         style={[
           styles.officialAction,
           { paddingBottom: Math.max(insets.bottom, spacing.md) },
         ]}
+        pointerEvents="box-none"
       >
         {(persistenceError || saveFailed) && (
           <AppText
             color="risk"
+            style={styles.actionError}
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
           >
@@ -461,6 +508,11 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
               'Não conseguimos salvar. Tente de novo.'}
           </AppText>
         )}
+        {/* Atendimento oficial ocupa a linha; salvar fica à direita, só com o ícone. */}
+        <View style={styles.actionRow}>
+        <View style={styles.actionMain}>
+          <OfficialChannel variant="primary" />
+        </View>
         <Pressable
           disabled={!hydrated || busy}
           onPress={() => {
@@ -487,11 +539,8 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             size={layout.iconSize.md}
             color={isSaved ? colors.accent : colors.ink}
           />
-          <AppText variant="label" style={{ flexShrink: 1 }}>
-            {isSaved ? 'Remover dos salvos' : 'Salvar chamado'}
-          </AppText>
         </Pressable>
-        <OfficialChannel variant="primary" />
+        </View>
       </View>
       <AppToast message={toast} onDismiss={() => setToast(null)} type="info" />
     </AppScreen>

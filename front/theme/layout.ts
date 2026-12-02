@@ -4,17 +4,20 @@
 
 export const layout = {
   radius: {
-    xs: 6,
-    sm: 10,
-    // Cantos dos controles do mapa são a referência visual do aplicativo.
-    control: 20,
-    compact: 14,
-    avatar: 20,
-    button: 20,
-    card: 20,
-    panel: 20,
-    sheet: 24,
+    // Formato pill: controles, campos de uma linha, chips, barras, botões flutuantes,
+    // avatares e indicadores têm cantos totalmente arredondados (sem squircle).
+    xs: 9999,
+    sm: 9999,
+    control: 9999,
+    compact: 9999,
+    avatar: 9999,
+    button: 9999,
     pill: 9999,
+    // Blocos de várias linhas (cartões, painéis, texto longo) não cabem num pill sem
+    // cortar conteúdo nas pontas: usam o maior raio contínuo que preserva a leitura.
+    card: 24,
+    panel: 24,
+    sheet: 28,
   },
   borderWidth: {
     hairline: 1,

@@ -12,13 +12,14 @@ const call = {
 } as never;
 
 describe('CallSummary', () => {
-  it('mostra assunto, local, situação, prazo vencido e protocolo', async () => {
+  it('mostra assunto, local, situação e prazo vencido; protocolo e órgão ficam no detalhe', async () => {
     await render(<CallSummary call={call} />);
     expect(screen.getByText('Reparo de luminária')).toBeTruthy();
     expect(screen.getByText('Rua A · Santa Cruz')).toBeTruthy();
     expect(screen.getByText('Em Andamento')).toBeTruthy();
     expect(screen.getByText('Prazo vencido')).toBeTruthy();
-    expect(screen.getByText('#24002698')).toBeTruthy();
+    expect(screen.queryByText('#24002698')).toBeNull();
+    expect(screen.queryByText('RIOLUZ')).toBeNull();
   });
 
   it('mostra os controles recebidos nos espaços do cabeçalho e do rodapé', async () => {
@@ -43,7 +44,7 @@ it('preserva textos extensos e ações sem substituir a situação publicada', a
     metaTrailing={<Pressable accessibilityRole="button" accessibilityLabel="Ver no mapa" onPress={onMap}><Text>No mapa</Text></Pressable>}
   />);
   expect(screen.getByLabelText(title)).toBeTruthy();
-  expect(screen.getByLabelText(agency)).toBeTruthy();
+  expect(screen.queryByLabelText(agency)).toBeNull();
   expect(screen.getByText(status)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Salvar chamado' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Ver no mapa' }));

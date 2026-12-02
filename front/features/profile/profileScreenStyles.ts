@@ -64,7 +64,7 @@ export const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       gap: 8,
       padding: spacing.sm,
-      borderRadius: layout.radius.sm,
+      borderRadius: layout.radius.card,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.risk,

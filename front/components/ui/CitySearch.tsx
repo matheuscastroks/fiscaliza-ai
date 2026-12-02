@@ -72,7 +72,7 @@ export function CitySearch({
   const iconButton = {
     width: ICON_BUTTON,
     height: ICON_BUTTON,
-    borderRadius: layout.radius.panel,
+    borderRadius: layout.radius.control,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   };
@@ -83,7 +83,7 @@ export function CitySearch({
         minHeight: layout.touchTarget.minHeight + 4,
         backgroundColor: floating ? colors.surfaceFloating : colors.surfaceRecessed,
         ...(floating ? elevation.floating : elevation.recessed),
-        borderRadius: layout.radius.card,
+        borderRadius: layout.radius.control,
         paddingLeft: leftElement ? 2 : spacing.md,
         paddingRight: 3,
         flexDirection: 'row',

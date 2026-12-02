@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/ui/AppText';
+import { CategoryIconBadge } from './CategoryIconBadge';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
@@ -19,8 +20,6 @@ import {
   formatRelativeAge,
   formatTimeRemainingShort,
 } from '@/features/city/formatDates';
-
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** Dados derivados de um chamado, compartilhados pela lista, pelo sheet e pelos rótulos de acessibilidade. */
 export function describeCall(call: OfficialCall, colors: ThemeColors) {
@@ -54,12 +53,11 @@ export interface CallSummaryProps {
   headerInset?: number;
 }
 
-/** Miolo único do chamado: categoria, situação, título, local, prazo e protocolo. */
+/** Miolo único do chamado: categoria, situação, título, local e prazo. Protocolo e órgão ficam no detalhe. */
 export function CallSummary({ call, headerAccessory, metaTrailing, headerInset = 0 }: CallSummaryProps) {
   const { colors, elevation } = useTheme();
   const styles = useThemedStyles(createStyles);
   const d = describeCall(call, colors);
-  const iconName = d.theme.icon as IconName;
 
   const meta = (
     <View style={metaTrailing ? styles.metaLeft : styles.metaRow}>
@@ -87,9 +85,6 @@ export function CallSummary({ call, headerAccessory, metaTrailing, headerInset =
           <AppText variant="caption" color={d.isOverdue ? 'risk' : 'ink'} style={styles.shrink}>{d.slaText}</AppText>
         </View>
       ) : null}
-      <View style={styles.protocolChip}>
-        <AppText variant="protocol" color="muted" style={styles.shrink}>#{call.externalId}</AppText>
-      </View>
     </View>
   );
 
@@ -98,7 +93,7 @@ export function CallSummary({ call, headerAccessory, metaTrailing, headerInset =
       <View style={[styles.header, headerInset > 0 && { paddingRight: headerInset }]}>
         <View style={styles.heading}>
           <View style={styles.categoryBadge}>
-            <Ionicons name={iconName} size={layout.iconSize.sm} color={colors.muted} />
+            <CategoryIconBadge theme={d.theme} />
             <AppText variant="caption" color="muted" numberOfLines={1} style={styles.shrink}>
               {d.theme.label}
             </AppText>
@@ -115,11 +110,6 @@ export function CallSummary({ call, headerAccessory, metaTrailing, headerInset =
           <View style={[styles.statusDot, { backgroundColor: d.status.color }]} />
           <AppText variant="caption" color={d.status.color} style={styles.shrink}>{d.status.label}</AppText>
         </View>
-        {d.agencyName ? (
-          <AppText variant="caption" color="muted" numberOfLines={2} accessibilityLabel={d.agencyName} style={styles.agency}>
-            {d.agencyName}
-          </AppText>
-        ) : null}
       </View>
 
       <View style={styles.locationRow}>
@@ -158,14 +148,13 @@ export function CallPreview({ call, headerAccessory, headerInset = 0 }: Omit<Cal
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const d = describeCall(call, colors);
-  const iconName = d.theme.icon as IconName;
   const deadline = callDeadlineText(call, d.isOverdue);
   return (
     <View style={styles.root}>
       <View style={[styles.header, headerInset > 0 && { paddingRight: headerInset }]}>
         <View style={styles.heading}>
           <View style={styles.categoryBadge}>
-            <Ionicons name={iconName} size={layout.iconSize.sm} color={colors.muted} />
+            <CategoryIconBadge theme={d.theme} />
             <AppText variant="caption" color="muted" numberOfLines={1} style={styles.shrink}>
               {d.theme.label}
             </AppText>
@@ -206,7 +195,6 @@ const createStyles = (_colors: ThemeColors) =>
     categoryBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minWidth: 0 },
     headerAction: { flexShrink: 0 },
     contextRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs },
-    agency: { flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0 },
     statusBadge: {
       maxWidth: '100%',
       flexShrink: 1,
@@ -237,7 +225,6 @@ const createStyles = (_colors: ThemeColors) =>
       paddingVertical: spacing.xxs / 2,
       borderRadius: layout.radius.compact,
     },
-    protocolChip: { maxWidth: '100%' },
     footerRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',

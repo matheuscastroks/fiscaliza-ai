@@ -77,6 +77,8 @@ function component(file, mocks = {}) {
             imageUrl: 'fixture.jpg',
           }),
         };
+      if (name === '@/features/territory/markerIcons')
+        return { callMarkerIcon: () => 'call-theme-lighting' };
       if (name.endsWith('/AppText')) return { AppText: 'AppText' };
       if (name === '@/components/official/CallSummary')
         return {
@@ -227,7 +229,7 @@ test('sidebar groups destinations, marks the current tab and closes before navig
   const visits = [];
   const ui = component('components/ui/SideMenu.tsx', {
     'expo-router': {
-      usePathname: () => '/',
+      usePathname: () => '/ResultsScreen',
       router: { push: (path) => visits.push(path) },
     },
     '@/stores/authStore': {
@@ -240,11 +242,16 @@ test('sidebar groups destinations, marks the current tab and closes before navig
       useFollowStore: (select) => select({ savedCalls: [] }),
     },
   });
-  assert.equal(ui.exports.citizenDestinations.length, 9);
+  // Só o que não está na barra de abas, sem repetir destinos, cada um com ícone.
+  assert.equal(ui.exports.citizenDestinations.length, 4);
   assert.equal(
     new Set(ui.exports.citizenDestinations.map((x) => x.path)).size,
-    9,
+    4,
   );
+  for (const tab of ['/(tabs)/TerritoryScreen', '/(tabs)/FollowScreen', '/(tabs)/ParticipateScreen', '/(tabs)/ProfileScreen']) {
+    assert.ok(!ui.exports.citizenDestinations.some((x) => x.path === tab), tab + ' já está na barra de abas');
+  }
+  assert.ok(ui.exports.citizenDestinations.every((x) => x.icon && x.hint));
   let afterClose;
   const tree = ui.render('SideMenu', {
     visible: true,
@@ -255,7 +262,7 @@ test('sidebar groups destinations, marks the current tab and closes before navig
   const explore = nodes(tree).find(
     (n) =>
       n.type === 'Pressable' &&
-      nodes(n).some((child) => child.props?.children === 'Explorar'),
+      nodes(n).some((child) => child.props?.children === 'Dados do bairro'),
   );
   assert.equal(explore.props.accessibilityState.selected, true);
   assert.ok(ui.exports.citizenNavigationSections[0].items.some((item) => item.path === '/ResultsScreen'));
@@ -263,7 +270,7 @@ test('sidebar groups destinations, marks the current tab and closes before navig
   explore.props.onPress();
   assert.equal(visits.length, 0);
   afterClose();
-  assert.equal(visits[0], '/(tabs)/TerritoryScreen');
+  assert.equal(visits[0], '/ResultsScreen');
   const hidden = ui.render('SideMenu', { visible: false, onClose() {} });
   assert.equal(
     nodes(hidden).find((n) => n.props?.accessibilityLabel === 'Menu de navegação')?.props.accessibilityElementsHidden,

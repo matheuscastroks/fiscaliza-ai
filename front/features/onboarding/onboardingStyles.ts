@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
   backCircle: {
     width: 54,
     height: 54,
-    borderRadius: layout.radius.card,
+    borderRadius: layout.radius.control,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',

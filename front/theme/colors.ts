@@ -58,8 +58,6 @@ export const lightColors = {
   transparent: 'transparent',
   scrim: 'rgba(0, 0, 0, 0.44)',
   glass: 'rgba(255, 255, 255, 0.94)',
-  /** Faixa sob a barra de status quando o conteúdo é um mapa. */
-  statusScrim: 'rgba(243, 244, 246, 0.92)',
   /** Fundo de aviso flutuante sobre o mapa (ex.: carregando). */
   floatingInk: 'rgba(25, 45, 53, 0.9)',
   onFloatingInk: '#FFFFFF',
@@ -129,7 +127,6 @@ export const darkColors: ThemeColors = {
   transparent: 'transparent',
   scrim: 'rgba(0, 0, 0, 0.68)',
   glass: 'rgba(45, 48, 54, 0.96)',
-  statusScrim: 'rgba(18, 19, 21, 0.88)',
   floatingInk: 'rgba(243, 244, 246, 0.94)',
   onFloatingInk: '#121315',
   glassBorder: 'rgba(243, 244, 246, 0.15)',

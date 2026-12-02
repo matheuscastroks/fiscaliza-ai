@@ -66,15 +66,15 @@ typography:
     fontWeight: 400
     lineHeight: "16px"
 rounded:
-  xs: "6px"
-  sm: "10px"
-  control: "20px"
-  compact: "14px"
-  avatar: "20px"
-  button: "20px"
-  card: "20px"
-  panel: "20px"
-  sheet: "24px"
+  xs: "9999px"
+  sm: "9999px"
+  control: "9999px"
+  compact: "9999px"
+  avatar: "9999px"
+  button: "9999px"
+  card: "24px"
+  panel: "24px"
+  sheet: "28px"
   pill: "9999px"
 spacing:
   xxs: "4px"
@@ -148,7 +148,7 @@ Este documento é a fonte única dos tokens e componentes. A fonte de verdade do
 - **Navegação** — quatro abas com ícones e rótulo visual na aba ativa. Todas mantêm nome acessível. O menu lateral agrupa atalhos por tarefa e abre por gesto nas abas principais, exceto no mapa.
 - **Explorar (entrada):** o mapa ocupa o fundo e o painel persistente reúne resumo, lista e prévia. O cabeçalho pertence à superfície do painel. Qualifique se uma contagem se refere à área pesquisada ou aos itens carregados. Sem Mapbox, a lista ocupa a tela.
 - **Conteúdo do mapa:** só chamados de zeladoria do 1746 (critério em `../docs/classificacao-zeladoria.md`). Serviços Públicos (escolas, saúde, praças) saiu do app em 12/2026. O recorte (bairro, ou lugar com raio de 500 m, 1 km, 2 km ou 5 km) vale para mapa e lista.
-- **Chamado:** problema, local, situação publicada, protocolo, datas e prazo, nessa ordem. "Salvar chamado" e "Acessar atendimento oficial" são ações distintas, sem rolagem para a segunda.
+- **Chamado:** problema, local, situação publicada, protocolo, datas e prazo, nessa ordem. "Salvar chamado" e "Acessar atendimento oficial" são ações distintas, sem rolagem para a segunda. Com ponto publicado, o mapa ocupa o topo (até atrás da barra de status), com voltar, título e compartilhar flutuando sobre ele, e os dados vêm numa folha de cantos superiores arredondados que sobrepõe o mapa; sem ponto, a tela começa nos dados com o cabeçalho normal.
 - **Agir:** pedir um serviço é a ação principal. Consultas por protocolo, mapa ou portal ficam em um grupo próprio. Canais, preparação de mensagem e catálogo por assunto aparecem no fluxo de pedir um serviço. O texto deixa claro que quem envia é o morador, pelo canal oficial; o app não registra nem acompanha o envio.
 - **Dados do bairro:** uma tela de aprofundamento; cada gráfico traz a pergunta, a fonte e o período. Sem ranking competitivo; sem número gigante sem pergunta.
 - **Perfil:** identidade, duas métricas (salvos e lugares), domicílio e um menu curto (Preferências, Dados do bairro, Ajuda, Sobre e fontes, Conta e privacidade). Os chamados salvos ficam só na aba Salvos. Decisões raras e destrutivas (sair, apagar conta) ficam em `AccountScreen`, fora do Perfil.
@@ -198,7 +198,7 @@ Sem CAIXA ALTA espaçada. Preserve o escalonamento de texto do sistema.
 
 
 - `AppScreen`: largura fluida até 760, áreas seguras. Ritmo de 4 (`spacing`): `contentPadding = lg`, `gutter = md`, `rowGap = sm`, `sectionGap = xl`. Acima de 1100 há navegação lateral e conteúdo até 1200.
-- **Raios** (`layout.radius`): `xs`, `sm`, `compact`, `control`, `avatar`, `panel`, `card`, `sheet`. O squircle dos controles do mapa é a referência: cantos de 20 em ações, campos, cards e avatares; 14 em controles compactos e seleção interna da tab bar; 24 nos painéis. Avatares pequenos limitam o raio a 40% do tamanho. Círculos ficam restritos a pontos geográficos e indicadores.
+- **Raios** (`layout.radius`): formato pill, sem squircle. Botões, botões flutuantes, chips, campos de uma linha, barras (busca, abas, resumo do mapa), avatares e indicadores usam cantos totalmente arredondados (`xs`, `sm`, `compact`, `control`, `avatar`, `button`, `pill`). Blocos de várias linhas (cartões, painéis, avisos e campo de texto longo) usam `card`/`panel` 24, o maior raio que não corta o conteúdo nas pontas; folhas usam `sheet` 28 nos cantos superiores.
 - **Ícones** (`layout.iconSize`): `sm 16`, `md 20`, `lg 24`.
 - **Elevação e Iluminação Direcional** (`theme/elevation.ts`): cinco níveis via `boxShadow` nativo (`none`, `recessed`, `subtle`, `raised`, `floating`) sensíveis ao tema claro/escuro. Superfícies elevadas recebem highlight superior interno (`inset 0 1px 0`) + sombra de contato + sombra ambiente; superfícies côncavas (`recessed`) recebem sombra interna superior + highlight inferior. Contraste tonal e sombras multicamadas substituem bordas estruturais de `1px`. Texto sobre foto usa gradiente funcional de contraste.
 - Alvos de toque de pelo menos 48. Nunca animação `entering` em `Marker`; movimento reduzido torna transições imediatas.
@@ -212,7 +212,7 @@ Cada componente tem variantes fechadas e estados acessíveis.
 - `AppHeader`: título, contexto territorial opcional e controles circulares. Ícones interativos exigem nome acessível.
 - `AppTabBar` usa superfície flutuante e seleção em azul-petróleo no claro ou ciano no escuro. A barra fica fora da lista de resultados em tela cheia e das rotas internas.
 - Em Explorar, o mapa mantém um atalho de resultados e uma prévia de marcador. O atalho abre uma lista virtualizada em tela cheia com os mesmos filtros, ações de salvar e localizar, e retorno ao mesmo recorte do mapa.
-- `SideMenu`/`AppDrawer`: destinos reais, sem pontuação fictícia nem selo institucional; o botão de menu existe em todas as abas principais.
+- `SideMenu`/`AppDrawer`: destinos reais, sem pontuação fictícia nem selo institucional; o botão de menu existe em todas as abas principais e é sempre o mesmo `MenuButton` (ícone `menu`, ou o avatar com conta), no mapa e nos cabeçalhos.
 - `DetailSheet`, `AppBottomSheetModal`: espaçamento declarado no `BottomSheetView` (`paddingHorizontal: contentPadding`, `paddingTop: md`, `paddingBottom: max(insets.bottom + md, xxl)`).
 - Base compartilhada: `IconButton`, `Chip` (tonal claro em repouso, escuro elevado quando selecionado), `StatusBadge`, `IconTile`, `ListRow`/`InsetGroup`, `Surface` (camada tonal elevada com `clipContent` opcional, proibido aninhar), `SectionHeader`, `ScreenState` (carregando, erro com nova tentativa, vazio com ação) e `CallSummary` (miolo único do chamado, usado na lista e no sheet). Telas antigas ainda têm blocos próprios que devem migrar para esses componentes.
 
@@ -227,6 +227,8 @@ Estados remotos: toda leitura tem carregando, erro recuperável, vazio e conteú
 ## Camadas e fichas cadastrais
 
 Equipamentos usam ficha sem foto genérica: categoria, nome oficial ou aviso de ausência, endereço, contatos, funcionamento informado e proveniência. Sem apoio, avaliação ou status de atendimento. Polígonos de espaços públicos ficam no detalhe; o marcador derivado não indica entrada. Contagens são cadastros com bairro confirmado e não sugerem capacidade ou qualidade; faltando publicação, mostrar "indisponível" e não zero.
+
+No mapa, cada chamado aparece com o ícone e a cor da sua categoria geral (`resolveServiceCategoryTheme`): subtipos herdam a categoria e o que não se encaixa usa o ícone generalista. Os ícones são imagens registradas no Mapbox e desenhadas por camada de símbolo; grupos continuam como círculos com contagem. Ponto de um só chamado cujo tipo não está no aparelho continua como círculo simples. O afastamento máximo dos mapas mostra o município inteiro (`useMunicipalityMapBounds`). Não há faixa sob a barra de status: o mapa vai até o topo e os ícones seguem o tema, que também escolhe o estilo do mapa.
 
 No mapa, o raio ativo aparece em metros com contorno tracejado. O ponto azul com borda branca é só a última captura do aparelho, com horário e precisão; lugares salvos têm centro próprio.
 

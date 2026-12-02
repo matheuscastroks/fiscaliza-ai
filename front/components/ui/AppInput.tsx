@@ -167,7 +167,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     multiline: {
       minHeight: 80,
       maxHeight: 192,
-      borderRadius: layout.radius.sm,
+      borderRadius: layout.radius.card,
       textAlignVertical: 'top',
       paddingTop: spacing.sm + 4,
       paddingHorizontal: spacing.md,

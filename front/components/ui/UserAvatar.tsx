@@ -44,7 +44,7 @@ export function UserAvatar({
     .join('')
     .toUpperCase();
   return (
-    <View style={[styles.frame, { width: size, height: size, borderRadius: Math.min(layout.radius.avatar, size * 0.4) }]}>
+    <View style={[styles.frame, { width: size, height: size, borderRadius: layout.radius.avatar }]}>
       {uri && failed !== uri ? (
         <Image
           source={{ uri: assetUrl(uri) }}
