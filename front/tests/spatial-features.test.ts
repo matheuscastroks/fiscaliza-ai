@@ -125,3 +125,23 @@ test('coincident calls have one selectable count across server-cell boundaries',
   assert.equal(belongsToSpatialCluster({ ...shared, id: 'b' }, features[0]), true);
   assert.deepEqual(clusterSpatialCells(expandSmallCells(separate), 21, () => 'icon'), features);
 });
+
+test('grupos de até 5 chamados voltam a ser pinos; acima disso seguem como círculo', () => {
+  const near = (id: string, offset: number) => cellAt(id, -43.2 + offset * 0.00001);
+  const five = ['a', 'b', 'c', 'd', 'e'].map((id, i) => near(id, i));
+  const pins = clusterSpatialCells(five, 14, () => 'icon', 5);
+  assert.deepEqual(pins.map(({ id, count }) => [id, count]).sort(), five.map(({ id }) => [id, 1]).sort());
+  assert.ok(pins.every((cell) => !('members' in cell) || !cell.members));
+  const six = [...five, near('f', 5)];
+  assert.deepEqual(clusterSpatialCells(six, 14, () => 'icon', 5).map(({ count }) => count), [6]);
+  // Um grupo pequeno encostado num grupo grande do servidor some dentro dele.
+  assert.deepEqual(clusterSpatialCells([cellAt('big', -43.2, 9), near('x', 1)], 14, () => 'icon', 5).map(({ count }) => count), [10]);
+});
+
+test('chamados no mesmo ponto exato continuam juntos para não empilhar pinos', () => {
+  const same = [cellAt('a', -43.2), cellAt('b', -43.2), cellAt('c', -43.2001)];
+  const cells = clusterSpatialCells(same, 14, () => 'icon', 5);
+  assert.deepEqual(cells.map(({ id, count }) => [id, count]).sort(), [['c', 1], [null, 2]].sort());
+  const stacked = cells.find(({ count }) => count === 2);
+  assert.deepEqual(stacked?.members?.map(({ id }) => id), ['a', 'b']);
+});

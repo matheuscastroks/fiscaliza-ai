@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import type { OfficialMapCell } from '@/shared/official-map';
+import { MAP_CELL_POINTS_MAX, type OfficialMapCell } from '@/shared/official-map';
 import { clusterSpatialCells, expandSmallCells, spatialCircleRadius, spatialFeatures, spatialSelectionAtPress, spatialSelectionKey, type SpatialClusterSelection, type SpatialPressEvent } from '@/features/territory/spatialFeatures';
 import { spatialCellIcon, type TypedMapCell } from '@/features/territory/markerIcons';
 import { MAP_LAYER_GLOW, MAP_PIN_SHADOW_INSET, mapPalette } from '@/theme/map';
@@ -18,7 +18,7 @@ export function SpatialCallLayers({ Mapbox, cells, zoom, isDark, knownIcons = NO
   const iconFor = useCallback((cell: TypedMapCell) => spatialCellIcon(cell, knownIcons), [knownIcons]);
   const visibleCells = cells.length ? cells : NO_CELLS;
   const points = useMemo(() => expandSmallCells(visibleCells), [visibleCells]);
-  const features = useMemo(() => clusterSpatialCells(points, zoom, iconFor), [points, zoom, iconFor]);
+  const features = useMemo(() => clusterSpatialCells(points, zoom, iconFor, MAP_CELL_POINTS_MAX), [points, zoom, iconFor]);
   const shape = useMemo(() => spatialFeatures(features, iconFor), [features, iconFor]);
   // Mesma chave que spatialFeatures grava na feição: célula, contagem e posição.
   const cellsByKey = useMemo(() => new Map(features.map((cell) => [spatialSelectionKey(cell), cell])), [features]);

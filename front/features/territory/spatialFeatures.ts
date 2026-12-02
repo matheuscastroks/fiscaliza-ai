@@ -104,8 +104,11 @@ function mergeCells(anchor: SpatialCell, other: SpatialCell): SpatialCell {
   };
 }
 
-/** Groups only overlapping markers, including server cells that already represent multiple calls. */
-export function clusterSpatialCells(cells: TypedMapCell[], zoom: number, iconFor: (cell: TypedMapCell) => string | undefined): SpatialCell[] {
+/**
+ * Groups only overlapping markers, including server cells that already represent multiple calls.
+ * Groups of up to `ungroupedMax` calls go back to one pin per call (see splitSmallGroup).
+ */
+export function clusterSpatialCells(cells: TypedMapCell[], zoom: number, iconFor: (cell: TypedMapCell) => string | undefined, ungroupedMax = 0): SpatialCell[] {
   if (cells.length < 2) return cells;
   const worldSize = 512 * 2 ** zoom;
   const buckets = new Map<string, Set<ProjectedCell>>();
@@ -149,7 +152,23 @@ export function clusterSpatialCells(cells: TypedMapCell[], zoom: number, iconFor
     else buckets.set(bucket, new Set([marker]));
     visible.add(marker);
   }
-  return Array.from(visible, ({ cell }) => cell);
+  return Array.from(visible, ({ cell }) => cell).flatMap((cell) => splitSmallGroup(cell, ungroupedMax));
+}
+
+/**
+ * Grupos com até `ungroupedMax` chamados não viram círculo: cada chamado
+ * volta a ser um pino, mesmo encostado em outro. Só chamados no mesmo ponto
+ * exato continuam juntos, porque pinos empilhados não poderiam ser tocados.
+ */
+function splitSmallGroup(cell: SpatialCell, ungroupedMax: number): SpatialCell[] {
+  if (!cell.members || cell.count > ungroupedMax) return [cell];
+  const byPoint = new Map<string, SpatialCell>();
+  for (const member of cell.members as SpatialCell[]) {
+    const key = `${member.latitude}:${member.longitude}`;
+    const same = byPoint.get(key);
+    byPoint.set(key, same ? mergeCells(same, member) : member);
+  }
+  return Array.from(byPoint.values());
 }
 
 /** Os identificadores de células da API são relativos à janela da consulta. */
