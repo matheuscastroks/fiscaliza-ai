@@ -75,6 +75,8 @@ interface FollowStore {
   metadata: Record<string, SavedMeta>;
   pending: PendingChanges;
   accountSyncStatus: 'idle' | 'syncing' | 'error' | 'limit';
+  /** Último chamado que a pessoa salvou neste uso do app (não muda ao carregar a lista). */
+  lastSaved: { id: string; at: number } | null;
   initialize: () => Promise<void>;
   /** Envia as mudanças e confere a lista da conta. Falso se a sincronização ficou incompleta. */
   syncWithAccount: () => Promise<boolean>;
@@ -294,6 +296,7 @@ export const useFollowStore = create<FollowStore>((set, get) => {
     metadata: {},
     pending: noPending(),
     accountSyncStatus: 'idle',
+    lastSaved: null,
     syncWithAccount: () => {
       // Uma conversa com o servidor por vez; pedidos novos esperam a anterior.
       const generation = scope.current();
@@ -479,6 +482,7 @@ export const useFollowStore = create<FollowStore>((set, get) => {
         metadata: {},
         pending: noPending(),
         accountSyncStatus: 'idle',
+        lastSaved: null,
       });
       const generation = scope.current();
       return get()
@@ -496,8 +500,10 @@ export const useFollowStore = create<FollowStore>((set, get) => {
       }),
     toggleSavedCall: (call) => {
       if (!validCall(call, get().municipalityId)) return Promise.resolve(false);
+      let added = false;
       return persist(() => {
         const exists = get().isCallSaved(call.id);
+        added = !exists;
         const metadata = { ...get().metadata };
         const pending = { ...get().pending };
         if (exists) {
@@ -520,6 +526,9 @@ export const useFollowStore = create<FollowStore>((set, get) => {
           metadata,
           effects: [{ call, saved: !exists }],
         };
+      }).then((ok) => {
+        if (ok && added) set({ lastSaved: { id: call.id, at: Date.now() } });
+        return ok;
       });
     },
     clearSavedCalls: () =>

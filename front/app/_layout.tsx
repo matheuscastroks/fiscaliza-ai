@@ -4,6 +4,7 @@ import {
   OnboardingGate,
   useOnboardingInitialization,
 } from '@/features/onboarding/OnboardingGate';
+import { AlertsInviteSheet } from '@/features/onboarding/AlertsInviteSheet';
 import { useTheme } from '@/theme/useTheme';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -166,6 +167,7 @@ function RootLayout() {
                   <CitizenStack authenticated={isAuthenticated} backgroundColor={colors.canvas} />
                 </AppDrawer>
                 <SignOutSheet />
+                <AlertsInviteSheet />
                 <OnboardingGate />
                 <AnimatedBrandSplash />
               </PersistQueryClientProvider>

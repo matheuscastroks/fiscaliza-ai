@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 
 import { AuthScreenLayout } from '@/components/ui/AuthScreenLayout';
@@ -39,12 +39,15 @@ export default function LoginScreen() {
       useAuthStore.getState().clearError();
     }, []),
   );
-  const openSession = () =>
-    router.replace(
-      useAuthStore.getState().user?.municipality
-        ? '/(tabs)'
-        : '/MunicipalityScreen',
-    );
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const openSession = () => {
+    if (!useAuthStore.getState().user?.municipality) {
+      router.replace({ pathname: '/MunicipalityScreen', params: next ? { next } : {} });
+      return;
+    }
+    router.replace('/(tabs)');
+    if (next === 'alerts') router.push('/AlertsScreen');
+  };
   const submit = async () => {
     if (isLoading || !email.trim() || !password) return;
     const result = await login(email.trim(), password);
@@ -97,7 +100,7 @@ export default function LoginScreen() {
             disabled={isLoading}
             onPress={() => {
               useAuthStore.getState().clearError();
-              router.push('/RegisterScreen');
+              router.push({ pathname: '/RegisterScreen', params: next ? { next } : {} });
             }}
           />
           <AppButton

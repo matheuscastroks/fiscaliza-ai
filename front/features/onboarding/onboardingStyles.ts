@@ -10,9 +10,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    paddingHorizontal: spacing.contentPadding,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingStart: spacing.contentPadding,
+    paddingEnd: spacing.xs,
+    paddingTop: spacing.xs,
   },
   brandRow: {
     flex: 1,
@@ -20,40 +20,25 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  brandTextCol: {
-    flex: 1,
-  },
   brandTitle: {
     fontWeight: '600',
-    lineHeight: 24,
   },
-  slideScroll: {
+  stepScroll: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: spacing.contentPadding,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
-  slideLayout: {
-    justifyContent: 'center',
+  stepFrame: {
     width: '100%',
-    maxWidth: 920,
+    maxWidth: 480,
     alignSelf: 'center',
   },
-  heroCard: {
-    width: '100%',
-    maxWidth: 460,
-    alignSelf: 'center',
-    borderRadius: layout.radius.panel,
-    overflow: 'hidden',
-  },
-  heroImage: {
-    width: '100%',
+  stepBody: {
+    gap: spacing.xl,
   },
   copyBlock: {
-    width: '100%',
-    maxWidth: 460,
-    alignSelf: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   footer: {
     paddingHorizontal: spacing.contentPadding,
@@ -64,10 +49,21 @@ export const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
   },
-  paginationRow: {
+  progressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.xxs,
+  },
+  dot: {
+    width: spacing.xs,
+    height: spacing.xs,
+    borderRadius: layout.radius.pill,
+  },
+  dotActive: {
+    width: spacing.lg,
+  },
+  progressText: {
+    marginStart: spacing.xs,
   },
   actionRow: {
     flexDirection: 'row',
@@ -78,7 +74,6 @@ export const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: layout.radius.control,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

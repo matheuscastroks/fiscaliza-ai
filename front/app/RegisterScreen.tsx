@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { AuthScreenLayout } from '@/components/ui/AuthScreenLayout';
 import { AppErrorMessage } from '@/components/ui/AppErrorMessage';
 import { AppInput } from '@/components/ui/AppInput';
@@ -11,6 +11,8 @@ import { spacing } from '@/theme/spacing';
 import { useShallow } from 'zustand/react/shallow';
 
 export default function RegisterScreen() {
+  // `next=alerts`: veio do convite de avisos e termina na tela de Avisos.
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,7 +40,7 @@ export default function RegisterScreen() {
     setValidationError(invalid);
     if (invalid) return;
     const result = await register(input);
-    if (result.success) router.replace('/MunicipalityScreen');
+    if (result.success) router.replace({ pathname: '/MunicipalityScreen', params: next ? { next } : {} });
   };
 
   return (
@@ -113,7 +115,7 @@ export default function RegisterScreen() {
           disabled={isLoading}
           onPress={() => {
             clearError();
-            router.replace('/LoginScreen');
+            router.replace({ pathname: '/LoginScreen', params: next ? { next } : {} });
           }}
         />
       </View>

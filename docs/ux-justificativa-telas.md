@@ -51,7 +51,7 @@ Este documento descreve o estado atual do código e o que foi observado no apare
 
 ## Onboarding
 
-- **Tarefa:** em até duas telas, dizer o que o app faz e o que não faz. "Fechar" sempre visível; nada promete envio de ocorrência nem alertas automáticos.
+- **Tarefa:** dizer com um exemplo concreto o que o app faz e o que não faz, e deixar a pessoa escolher onde começar (perto de mim, bairro ou cidade toda) para chegar ao mapa já com chamados relevantes. "Pular" sempre visível; nada promete envio de pedido. Conta e notificações ficam para o momento em que fazem sentido: o primeiro chamado salvo.
 
 ## Detalhe do chamado
 

@@ -6,7 +6,7 @@ import { createCityStyles } from '@/features/city/CityUI';
 import React from 'react';
 import { Keyboard, View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { AppScreen } from '@/components/ui/AppScreen';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { AppText } from '@/components/ui/AppText';
@@ -23,6 +23,7 @@ export default function MunicipalityScreen() {
   const { colors } = useTheme();
 
   const user = useAuthStore((state) => state.user);
+  const { next } = useLocalSearchParams<{ next?: string }>();
   const flow = usePostalCodeFlow(user?.postalCode || '');
   const { postalCode, digits, lookup, busy, saving, error } = flow;
   const linked = user?.municipality;
@@ -32,7 +33,9 @@ export default function MunicipalityScreen() {
     void flow.search();
   };
   const confirm = async () => {
-    if (await flow.confirm()) router.replace('/(tabs)');
+    if (!(await flow.confirm())) return;
+    router.replace('/(tabs)');
+    if (next === 'alerts') router.push('/AlertsScreen');
   };
   return (
     <AppScreen edges={['top', 'left', 'right', 'bottom']}>
