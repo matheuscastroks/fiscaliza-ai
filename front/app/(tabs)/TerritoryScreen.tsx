@@ -227,13 +227,32 @@ export function TerritoryContent() {
   const removeFilter = (key: keyof FilterDraft) => {
     applyFilters({ ...appliedFilters, [key]: clearedFilters[key] });
   };
+  const [nearbyBusy, setNearbyBusy] = useState(false);
+  const quickFilters = {
+    nearbyBusy,
+    onToggleNearby: () => {
+      void Haptics.selectionAsync();
+      closeSearch();
+      if (area.kind === 'radius') { applyFilters({ ...appliedFilters, area: { kind: 'municipality' } }); return; }
+      setNearbyBusy(true);
+      void captureLocation(false, false).then((location) => {
+        setNearbyBusy(false);
+        if (location) applyFilters({ ...appliedFilters, area: { kind: 'radius', radiusMeters: 1000 } }, location);
+      });
+    },
+    onToggleTheme: (id: string) => {
+      void Haptics.selectionAsync();
+      closeSearch();
+      applyFilters({ ...appliedFilters, macroTheme: macroTheme === id ? 'all' : id, serviceType: 'all' });
+    },
+  };
   const openFilters = useCallback(() => {
     closeSearch();
     void Haptics.selectionAsync();
     setFiltersOpen(true);
   }, [closeSearch, setFiltersOpen]);
   const filterPills = showAppliedFilters
-    ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} onOpenFilters={openFilters} />
+    ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} onOpenFilters={openFilters} quick={quickFilters} />
     : null;
 
   const clusterSnapPoints = useMemo(() => ['50%', '85%'], []);
@@ -400,7 +419,11 @@ export function TerritoryContent() {
           {areaFeedback && (
             <MapAreaSearchControl feedback={areaFeedback}
               onSearch={() => { closeSearch(); handleMapClick(); searchVisibleArea(); }}
-              onRetry={() => { void spatialMap.refetch(); }}
+              onRetry={() => {
+                void spatialMap.refetch();
+                // A lista e o total do atalho vêm de outra consulta; recarregue-a junto se falhou.
+                if (officialCalls.error) void officialCalls.refetch();
+              }}
             />
           )}
           {!areaFeedback && !showClusterSheet && !offline && layers.includes('official') && (spatialMap.isFetching || searchPending) && (
