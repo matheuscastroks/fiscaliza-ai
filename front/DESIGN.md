@@ -190,7 +190,7 @@ Sem CAIXA ALTA espaçada. Preserve o escalonamento de texto do sistema.
 
 - **Ícones:** priorize rótulos claros. Em listas e seções, omita o ícone quando ele apenas repetir o título. Preserve ícones que comunicam estado ou indicam uma ação, como voltar, buscar, limpar e abrir um item. Controles sem texto precisam de um rótulo acessível.
 
-- **Ordem de leitura:** abrir com a informação ou ação que realiza a tarefa principal. Em detalhes de chamados, a sequência é problema, local, situação, prazo, protocolo e histórico. Em Agir, iniciar pela escolha da tarefa; exibir canais e opções auxiliares no fluxo correspondente.
+- **Ordem de leitura:** abrir com a informação ou ação que realiza a tarefa principal. Em detalhes de chamados, a sequência é problema, local, situação, prazo, protocolo e histórico. O rodapé fixo do detalhe tem Salvar chamado como ação principal e o portal do 1746 ao lado, como secundária. Em Agir, iniciar pela escolha da tarefa; exibir canais e opções auxiliares no fluxo correspondente.
 - **Escolhas e áreas seguras:** opções curtas de igual importância usam seletor compacto se couberem. Em espaço estreito ou com texto ampliado, usar linhas em coluna com estado selecionado explícito. Margens e conteúdo devem respeitar a área segura e manter ações acessíveis com teclado e navegação por leitor de tela.
 - **Profundidade:** usar uma única superfície elevada por plano funcional. Dentro de um painel, separar o cabeçalho, os resultados e as ações com alinhamento e espaço. Para erros, mostrar a falha perto da região afetada, manter resultados prévios quando disponíveis e oferecer uma ação de recuperação.
 

@@ -55,4 +55,4 @@ Este documento descreve o estado atual do código e o que foi observado no apare
 
 ## Detalhe do chamado
 
-- **Tarefa:** entender situação e prazo e decidir salvar ou ir ao atendimento oficial. O botão "Acessar atendimento oficial" fica fixo no rodapé para não depender de rolagem; salvar usa o ícone de marcador em todo o app.
+- **Tarefa:** entender situação e prazo e decidir salvar ou ir ao atendimento oficial. O rodapé fixo traz "Salvar chamado" como ação principal (vira "Salvo" depois de salvo) e "Portal 1746" ao lado, como ação secundária, para não depender de rolagem.

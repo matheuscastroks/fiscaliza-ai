@@ -83,17 +83,9 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       gap: spacing.xxs,
     },
     actionRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
-    actionMain: { flex: 1 },
-    // Quadrado da altura do botão principal, com o ícone de salvar.
-    saveButton: {
-      ...elevation?.floating,
-      minHeight: layout.touchTarget.minHeight,
-      aspectRatio: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: layout.radius.control,
-      backgroundColor: colors.surfaceFloating,
-    },
+    // Salvar e portal dividem a linha; salvar se destaca pela cor, não pela largura.
+    saveAction: { flex: 1, ...elevation?.floating },
+    actionSide: { flex: 1 },
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',

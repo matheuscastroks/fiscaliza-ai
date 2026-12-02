@@ -22,3 +22,12 @@ test('call cards: lista e sheet compartilham um único CallSummary com metadados
     assert.ok(!content.includes('slaBadge') && !content.includes('categoryBadge'), `${name} must not duplicate the summary markup`);
   }
 });
+
+test('detalhe do chamado: salvar é a ação principal do rodapé e o portal fica ao lado', () => {
+  const screen = fs.readFileSync(path.join(ROOT_DIR, 'features', 'city', 'call-details', 'OfficialCallDetailsScreen.tsx'), 'utf8');
+  const footer = screen.slice(screen.indexOf('styles.actionRow'));
+  assert.match(footer, /title=\{isSaved \? 'Salvo' : 'Salvar chamado'\}/);
+  assert.match(footer, /variant=\{isSaved \? 'secondary' : 'primary'\}/);
+  assert.match(footer, /accessibilityRole="checkbox"/);
+  assert.match(footer, /<OfficialChannel title="Portal 1746" variant="secondary" \/>/);
+});

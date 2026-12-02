@@ -505,38 +505,28 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
               'Não foi possível atualizar seus chamados salvos. Tente de novo.'}
           </AppText>
         )}
-        {/* Atendimento oficial ocupa a linha; salvar fica à direita, só com o ícone. */}
+        {/* Salvar é a ação principal; o portal oficial fica ao lado, mais discreto. */}
         <View style={styles.actionRow}>
-        <View style={styles.actionMain}>
-          <OfficialChannel variant="primary" />
-        </View>
-        <Pressable
-          disabled={!hydrated || busy}
-          onPress={() => {
-            void save();
-          }}
-          accessibilityRole="checkbox"
-          accessibilityState={{
-            checked: isSaved,
-            disabled: !hydrated || busy,
-            busy,
-          }}
-          accessibilityLabel={
-            isSaved
-              ? 'Remover dos chamados salvos'
-              : 'Salvar chamado'
-          }
-          style={({ pressed }) => [
-            styles.saveButton,
-            { opacity: !hydrated || busy ? 0.5 : pressed ? 0.75 : 1 },
-          ]}
-        >
-          <Ionicons
-            name={isSaved ? 'bookmark' : 'bookmark-outline'}
-            size={layout.iconSize.md}
-            color={isSaved ? colors.accent : colors.ink}
+          <AppButton
+            title={isSaved ? 'Salvo' : 'Salvar chamado'}
+            variant={isSaved ? 'secondary' : 'primary'}
+            disabled={!hydrated || busy}
+            onPress={() => { void save(); }}
+            icon={
+              <Ionicons
+                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                size={layout.iconSize.md}
+                color={isSaved ? colors.accent : colors.onAccent}
+              />
+            }
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isSaved, disabled: !hydrated || busy, busy }}
+            accessibilityLabel={isSaved ? 'Remover dos chamados salvos' : 'Salvar chamado'}
+            style={styles.saveAction}
           />
-        </Pressable>
+          <View style={styles.actionSide}>
+            <OfficialChannel title="Portal 1746" variant="secondary" />
+          </View>
         </View>
       </View>
       <AppToast message={toast} onDismiss={() => setToast(null)} type="info" />
