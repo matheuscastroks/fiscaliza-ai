@@ -29,10 +29,10 @@ import type {
   SavedCallsAlert,
 } from '@/shared/contracts';
 
-const SAVED_OPTIONS: { value: SavedCallsAlert; title: string; subtitle: string }[] = [
-  { value: 'all', title: 'Toda mudança', subtitle: 'Cada nova situação publicada pelo 1746' },
-  { value: 'closed', title: 'Só quando encerrar', subtitle: 'Um aviso quando o chamado for encerrado' },
-  { value: 'off', title: 'Desligado', subtitle: 'Nenhum aviso dos chamados salvos' },
+const SAVED_OPTIONS: { value: SavedCallsAlert; title: string }[] = [
+  { value: 'all', title: 'A cada mudança de situação' },
+  { value: 'closed', title: 'Só quando o chamado encerrar' },
+  { value: 'off', title: 'Sem avisos de situação' },
 ];
 
 /**
@@ -93,7 +93,7 @@ export default function AlertsScreen() {
   const save = useMutation({
     mutationFn: notificationPreferencesApi.save,
     onSuccess: (data) => queryClient.setQueryData(queryKey, data),
-    onError: () => setToast('Não conseguimos salvar sua escolha. Tente de novo.'),
+    onError: () => setToast('Não foi possível salvar sua escolha. Tente de novo.'),
   });
 
   const current = preferences.data;
@@ -113,9 +113,8 @@ export default function AlertsScreen() {
         <AppHeader title="Avisos" onBack={() => goBack()} />
         <View style={styles.empty}>
           <Ionicons name="notifications-outline" size={layout.iconSize.lg} color={colors.muted} />
-          <AppText variant="sectionTitle" style={styles.center}>Entre para escolher seus avisos</AppText>
           <AppText color="muted" style={styles.center}>
-            Os avisos ficam ligados à sua conta, para os chamados que você salvar.
+            Entre para escolher quais avisos receber no celular.
           </AppText>
           <AppButton title="Entrar na conta" onPress={() => router.push('/LoginScreen')} />
         </View>
@@ -132,16 +131,16 @@ export default function AlertsScreen() {
           <InsetGroup>
             <ListRow
               icon={phoneActive ? 'notifications' : 'notifications-off-outline'}
-              title="Avisos no celular"
+              title="Notificações do app"
               subtitle={
                 !pushAvailable
                   ? 'Indisponível nesta versão do app'
                   : !user.municipality
-                    ? 'Confirme seu CEP residencial para ligar os avisos'
+                    ? 'CEP residencial pendente'
                     : phoneActive
                     ? 'Ligados'
                     : blocked
-                      ? 'Bloqueados nos ajustes do celular'
+                      ? 'Bloqueados pelo celular'
                       : 'Desligados'
               }
               trailing={
@@ -166,7 +165,7 @@ export default function AlertsScreen() {
           </InsetGroup>
           {blocked && !phoneActive && (
             <AppText variant="caption" color="muted" style={styles.footer}>
-              Você bloqueou os avisos do app. Libere em Ajustes › Notificações e volte aqui.
+              Toque em Abrir ajustes e permita as notificações deste app.
             </AppText>
           )}
           {pushError && !phoneActive && (
@@ -179,18 +178,18 @@ export default function AlertsScreen() {
         {!user.municipality ? (
           <View style={styles.section}>
             <AppText variant="sectionTitle" accessibilityRole="header">CEP residencial</AppText>
-            <AppText color="muted">Confirme seu CEP para configurar avisos do 1746 no Rio de Janeiro.</AppText>
+            <AppText color="muted">Informe seu CEP para configurar os avisos.</AppText>
             <AppButton title="Informar CEP" onPress={() => setCepOpen(true)} />
           </View>
         ) : preferences.isError ? (
           <View style={styles.section}>
-            <AppText color="risk" accessibilityRole="alert">Não conseguimos carregar suas escolhas.</AppText>
+            <AppText color="risk" accessibilityRole="alert">Não foi possível carregar suas escolhas.</AppText>
             <AppButton title="Tentar de novo" variant="secondary" onPress={() => { void preferences.refetch(); }} />
           </View>
         ) : (
           <>
             <View style={styles.section}>
-              <AppText variant="sectionTitle" accessibilityRole="header">Chamados salvos</AppText>
+              <AppText variant="sectionTitle" accessibilityRole="header">Situação dos chamados salvos</AppText>
               <View accessibilityRole="radiogroup">
                 <InsetGroup>
                   {SAVED_OPTIONS.map((option) => {
@@ -200,14 +199,13 @@ export default function AlertsScreen() {
                         key={option.value}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: selected, disabled: busy }}
-                        accessibilityLabel={`${option.title}. ${option.subtitle}`}
+                        accessibilityLabel={option.title}
                         disabled={busy}
                         onPress={() => { if (!selected) update({ savedCalls: option.value }); }}
                         style={({ pressed }) => [styles.option, pressed && styles.pressed]}
                       >
                         <View style={styles.optionText}>
                           <AppText variant="label">{option.title}</AppText>
-                          <AppText variant="meta" color="muted">{option.subtitle}</AppText>
                         </View>
                         <Ionicons
                           name={selected ? 'radio-button-on' : 'radio-button-off'}
@@ -225,8 +223,8 @@ export default function AlertsScreen() {
               <AppText variant="sectionTitle" accessibilityRole="header">Outros avisos</AppText>
               <InsetGroup>
                 <ToggleRow
-                  title="Prazo estimado dos salvos"
-                  subtitle="3 dias antes de vencer e quando vencer"
+                  title="Prazo estimado dos chamados salvos"
+                  subtitle="Até 3 dias antes e até 2 dias depois do vencimento"
                   value={Boolean(current?.deadline)}
                   disabled={busy}
                   onChange={(deadline) => update({ deadline })}
@@ -239,7 +237,7 @@ export default function AlertsScreen() {
                 />
               </InsetGroup>
               <AppText variant="caption" color="muted" style={styles.footer}>
-                Os avisos são verificados diariamente, por volta das 8h, após a atualização dos dados do 1746.
+                O app verifica se há novidades todos os dias, por volta das 8h, após a atualização dos dados do 1746.
               </AppText>
             </View>
           </>
@@ -300,8 +298,8 @@ function NeighborhoodRow({ preferences, disabled, onChange, onAddPostalCode }: {
     return (
       <View style={styles.option}>
         <View style={styles.optionText}>
-          <AppText variant="label">Novos no meu bairro</AppText>
-          <AppText variant="meta" color="muted">Informe seu CEP para saber qual é o seu bairro</AppText>
+          <AppText variant="label">Novos chamados no meu bairro</AppText>
+          <AppText variant="meta" color="muted">O app usa seu CEP para identificar o bairro</AppText>
         </View>
         <AppButton title="Informar CEP" variant="secondary" onPress={onAddPostalCode} />
       </View>
@@ -309,8 +307,8 @@ function NeighborhoodRow({ preferences, disabled, onChange, onAddPostalCode }: {
   }
   return (
     <ToggleRow
-      title="Novos no meu bairro"
-      subtitle={neighborhood ? `Resumo diário de chamados novos em ${neighborhood}` : 'Resumo diário de chamados novos'}
+      title="Novos chamados no meu bairro"
+      subtitle={neighborhood ? `Resumo diário de ${neighborhood}` : 'Resumo diário'}
       value={Boolean(preferences?.neighborhoodDigest)}
       disabled={disabled}
       onChange={onChange}

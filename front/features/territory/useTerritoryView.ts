@@ -215,7 +215,7 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const summaryLabel =
     offline
-      ? 'Sem conexão'
+      ? 'Sem internet'
       : q.searchPending
       ? 'Atualizando resultados…'
       : officialCalls.isLoading
@@ -226,7 +226,7 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const summarySubLabel =
     officialCalls.error && listed.length === 0
-      ? 'Abra a lista para tentar novamente.'
+      ? 'Abra a lista para tentar de novo.'
       : unlocated.length > 0
       ? `+${unlocated.length} sem ponto no mapa`
       : '';
@@ -255,16 +255,16 @@ export function useTerritoryView(q: TerritoryQueries) {
     summaryLabel,
     summarySubLabel: offline
       ? listed.length > 0 || Boolean(q.spatialMap.data?.visibleTotal)
-        ? 'Mostrando dados carregados anteriormente.'
-        : 'A busca recomeça quando a conexão voltar.'
+        ? 'Mostrando os últimos chamados carregados.'
+        : 'Vamos buscar de novo quando a internet voltar.'
       : q.searchPending
-      ? 'Buscando pelo texto digitado'
+      ? 'Buscando chamados…'
       : layers.includes('official')
-      ? q.spatialPending ? 'Atualizando os pontos do mapa…'
-        : q.spatialMap.isError ? 'Os pontos do mapa não carregaram.'
+      ? q.spatialPending ? 'Atualizando o mapa…'
+        : q.spatialMap.isError ? 'Não conseguimos carregar o mapa.'
         : q.spatialMap.data
           ? totalCalls === 0 && q.spatialMap.data.visibleTotal === 0 && q.spatialMap.data.unlocatedTotal === 0
-            ? 'Tente outro termo, área ou filtro.'
+            ? 'Busque outra palavra, mude de área ou limpe os filtros.'
             : `${q.spatialMap.data.visibleTotal.toLocaleString('pt-BR')} no mapa · ${q.spatialMap.data.unlocatedTotal.toLocaleString('pt-BR')} sem ponto no mapa`
         : 'Carregando pontos do mapa…'
       : summarySubLabel,

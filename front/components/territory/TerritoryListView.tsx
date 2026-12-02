@@ -121,17 +121,17 @@ function TerritoryListViewComponent({
     <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
       {offline ? (
         <View accessibilityLiveRegion="polite" style={{ gap: spacing.xs, paddingVertical: spacing.md }}>
-          <AppText variant="label">Sem conexão</AppText>
+          <AppText variant="label">Sem internet</AppText>
           <AppText color="muted">
-            {listed.length ? 'Mostrando dados carregados anteriormente.' : 'A busca recomeça quando a conexão voltar.'}
+            {listed.length ? 'Mostrando os últimos chamados carregados.' : 'Vamos buscar de novo quando a internet voltar.'}
           </AppText>
         </View>
       ) : layers.includes('official') && officialQuery.error ? (
         <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
           <AppText variant="label" color="risk">
-            {listed.length ? 'Mostrando os chamados carregados anteriormente.' : 'Os chamados não carregaram.'}
+            {listed.length ? 'Não conseguimos atualizar a lista.' : 'Não conseguimos carregar a lista.'}
           </AppText>
-          <AppButton title="Tentar novamente" variant="secondary" onPress={officialQuery.refetch} />
+          <AppButton title="Tentar de novo" variant="secondary" onPress={officialQuery.refetch} />
         </View>
       ) : layers.includes('official') && officialQuery.isLoading ? (
         <ScreenState loading />
@@ -171,8 +171,7 @@ function TerritoryListViewComponent({
         layers[0] === 'official' && (
           <AppEmptyState
             icon="search-outline"
-            title="Nenhum chamado por aqui"
-            description="Não achamos chamados com esses filtros. Tente limpar os filtros."
+            title="Nenhum chamado com estes filtros"
             action={{
               title: 'Limpar filtros',
               onPress: onResetFilters,

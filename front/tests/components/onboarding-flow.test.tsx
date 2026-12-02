@@ -12,8 +12,8 @@ it('avança, volta e conclui a apresentação apenas por ação explícita', asy
   const finish = jest.fn();
   await render(<OnboardingFlow onFinish={finish} />);
   expect(screen.getByText('Etapa 1 de 3')).toBeTruthy();
-  expect(screen.getByRole('header', { name: 'Conheça melhor seu bairro' })).toBeTruthy();
-  expect(screen.getByText(/Chamados de zeladoria do 1746/)).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Encontre chamados no mapa' })).toBeTruthy();
+  expect(screen.getByText(/iluminação, limpeza e outros serviços/)).toBeTruthy();
   expect(finish).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
   expect(screen.getByText('Etapa 2 de 3')).toBeTruthy();
@@ -35,7 +35,7 @@ it('replay oferece voltar ao app ao final', async () => {
   expect(screen.queryByRole('button', { name: 'Fechar apresentação' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
-  expect(screen.getByRole('header', { name: 'Salve e acompanhe chamados' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Acompanhe um chamado' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao app' }));
   expect(finish).toHaveBeenCalledTimes(1);
 });

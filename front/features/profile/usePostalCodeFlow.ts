@@ -39,7 +39,7 @@ export function usePostalCodeFlow(initial = '') {
         setError(
           caught instanceof Error
             ? caught.message
-            : 'Não conseguimos buscar o CEP. Verifique os dígitos e tente de novo.',
+            : 'Não foi possível consultar o CEP. Tente de novo.',
         );
     } finally {
       if (current === version.current) setBusy(false);
@@ -59,7 +59,7 @@ export function usePostalCodeFlow(initial = '') {
       setError(
         caught instanceof Error
           ? caught.message
-          : 'Não conseguimos confirmar. Tente salvar o CEP novamente.',
+          : 'Não foi possível salvar o CEP. Tente de novo.',
       );
       return false;
     } finally {

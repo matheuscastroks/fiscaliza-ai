@@ -19,7 +19,7 @@ export const OFFICIAL_PHONE_URL = 'tel:1746';
 
 export function OfficialChannel({
   url = OFFICIAL_PORTAL,
-  title = 'Acessar atendimento oficial',
+  title = 'Abrir portal do 1746',
   variant = 'secondary',
   icon,
 }: {
@@ -58,8 +58,7 @@ export function OfficialChannel({
       {failed && (
         <>
           <AppText color="risk" accessibilityRole="alert">
-            Não conseguimos abrir o atendimento. Tente de novo ou copie o
-            endereço abaixo.
+            Não foi possível abrir o link. Tente de novo ou copie o endereço abaixo.
           </AppText>
           <AppText selectable variant="caption">
             {url}

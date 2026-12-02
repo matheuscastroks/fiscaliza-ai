@@ -2,6 +2,8 @@
 
 Público: moradores do Rio de Janeiro, de todas as idades e níveis de escolaridade, usando o celular na rua, muitas vezes com pressa. A linguagem precisa ser simples, direta e sem termo técnico. Isto é um guia de redação com base em práticas de linguagem simples (conteúdo para serviços públicos) e de UX Writing; não substitui teste de compreensão com moradores.
 
+O [guia de comunicação do Material Design](https://codelabs.developers.google.com/codelabs/material-communication-guidance) orienta as escolhas de linguagem. Use palavras que as pessoas conhecem, dê nomes claros às ações e explique como recuperar uma tarefa quando algo falhar.
+
 ## Princípios
 
 1. **Fale como uma pessoa, em português do Brasil.** Trate por "você". Tom acolhedor e objetivo, sem gíria forçada e sem formalidade de ofício.
@@ -14,6 +16,7 @@ Público: moradores do Rio de Janeiro, de todas as idades e níveis de escolarid
 8. **Consistência.** Um nome para cada coisa, em todas as telas (glossário abaixo).
 9. **Números, datas e horas no formato brasileiro** (dd/mm/aaaa, 14h30, "há 3 dias").
 10. **Acessibilidade.** Rótulos para leitor de tela completos e naturais, sem abreviação; o texto visível e o rótulo dizem a mesma coisa.
+11. **Mostre a informação onde ela ajuda.** Mantenha as contagens junto aos filtros. Explique o efeito de uma ação no painel de confirmação e coloque as ações no rodapé.
 
 ## Glossário (evitar → usar)
 

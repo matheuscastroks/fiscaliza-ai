@@ -61,7 +61,7 @@ export default function OfficialServicesScreen() {
   const handleOpenLink = (url: string) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     void openExternal(url).then((ok) => {
-      if (!ok) setLinkError('Não conseguimos abrir o canal. Tente de novo.');
+      if (!ok) setLinkError('Não foi possível abrir esse canal. Tente de novo ou escolha outro.');
     });
   };
 

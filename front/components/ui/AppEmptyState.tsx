@@ -7,7 +7,7 @@ import { spacing } from '@/theme';
 
 export function AppEmptyState({ title, description, icon = 'file-tray-outline', action }: {
   title?: string;
-  description: string;
+  description?: string;
   icon?: IconName;
   action?: { title: string; onPress: () => void };
 }) {
@@ -18,7 +18,7 @@ export function AppEmptyState({ title, description, icon = 'file-tray-outline', 
       </View>
       <View style={styles.text}>
         {title && <AppText variant="sectionTitle" accessibilityRole="header">{title}</AppText>}
-        <AppText color="muted">{description}</AppText>
+        {description && <AppText color="muted">{description}</AppText>}
       </View>
       {action && <AppButton variant="secondary" title={action.title} onPress={action.onPress} />}
     </View>

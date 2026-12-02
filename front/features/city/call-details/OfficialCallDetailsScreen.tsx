@@ -53,8 +53,6 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
 
   const { data, isLoading, isError, error, refetch, isRefetching } =
     useOfficialCall(id);
-  // Sem rede é diferente de chamado inexistente: um pede para tentar de novo, o outro não.
-  const offline = error?.name === 'NetworkError';
   const savedCalls = useFollowStore((s) => s.savedCalls);
   const toggleSavedCall = useFollowStore((s) => s.toggleSavedCall);
   const { busy, hydrated, persistenceError, updateSnapshots } = useFollowStore(useShallow((s) => ({ busy: s.busy, hydrated: s.hydrated, persistenceError: s.persistenceError, updateSnapshots: s.updateSnapshots })));
@@ -85,20 +83,18 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
         <AppHeader title="Chamado" onBack={() => goBack()} />
         <View style={styles.centerContainer}>
           <Ionicons
-            name={offline ? 'cloud-offline-outline' : 'alert-circle-outline'}
+            name={error?.name === 'NetworkError' ? 'cloud-offline-outline' : 'alert-circle-outline'}
             size={layout.iconSize.lg}
-            color={offline ? colors.muted : colors.risk}
+            color={colors.risk}
           />
           <AppText variant="sectionTitle" accessibilityRole="header" style={{ textAlign: 'center' }}>
-            {offline ? 'Sem internet no momento' : 'Chamado indisponível'}
+            Chamado indisponível
           </AppText>
           <AppText variant="body" color="muted" style={{ textAlign: 'center' }}>
-            {offline
-              ? 'Confira sua conexão e tente de novo.'
-              : 'Não achamos este chamado nos dados da Prefeitura.'}
+            {error?.message || 'Não foi possível carregar este chamado.'}
           </AppText>
           <AppButton
-            title="Tentar novamente"
+            title="Tentar de novo"
             variant="primary"
             onPress={() => refetch()}
           />
@@ -167,7 +163,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
   const handleReopen = async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (!(await openExternal(OFFICIAL_WHATSAPP_URL)))
-      setToast('Não conseguimos abrir o WhatsApp. Ligue para o 1746.');
+      setToast('Não foi possível abrir o WhatsApp. Ligue para o 1746.');
   };
 
   // Com ponto publicado, o mapa ocupa o topo (até atrás da barra de status) e os dados
@@ -234,12 +230,13 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
         <View style={hasPoint ? styles.sheet : styles.sheetless}>
         {isError ? (
           <AppText color="risk">
-            {offline ? 'Sem internet. ' : 'Não conseguimos atualizar. '}
-            Mostrando a última versão salva.
+            Não foi possível atualizar. {data
+              ? 'Você está vendo os dados da última consulta.'
+              : 'Você está vendo a versão salva neste aparelho.'}
           </AppText>
         ) : !data && item ? (
           <AppText variant="caption" color="muted">
-            Versão salva neste celular.
+            Versão salva neste aparelho.
           </AppText>
         ) : null}
         {/* Cabeçalho editorial do chamado (sem card aninhado) */}
@@ -377,7 +374,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
 
           {isClosed && (
             <AppText color="muted" variant="caption">
-              “Encerrado” não garante que o problema foi resolvido.
+              A Prefeitura encerrou o chamado. O problema ainda pode estar sem solução.
             </AppText>
           )}
 
@@ -395,11 +392,10 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
           {isClosed && (
             <View style={styles.reopen}>
               <AppButton
-                title="O problema continua"
+                title="Abrir WhatsApp do 1746"
                 variant="secondary"
                 icon={<Ionicons name="logo-whatsapp" size={layout.iconSize.md} color={colors.ink} />}
                 onPress={() => { void handleReopen(); }}
-                accessibilityHint="Abre o WhatsApp do 1746"
               />
             </View>
           )}
@@ -413,7 +409,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
           <OfficialCallTimeline call={item} />
         </View>
 
-        <OfficialCallDates item={item} slaLabel={slaLabel} deadlineInfo={deadlineInfo} />
+        <OfficialCallDates item={item} slaLabel={slaLabel} />
 
         {/* Seção: Localização */}
         <View style={styles.sectionCard}>
@@ -446,7 +442,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
               color="muted"
               style={{ marginTop: spacing.sm }}
             >
-              A Prefeitura não informou o ponto exato.
+              Este chamado não tem ponto no mapa.
             </AppText>
           )}
         </View>
@@ -457,7 +453,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             Fonte
           </AppText>
           <AppText variant="caption" color="muted" style={{ lineHeight: 18 }}>
-            Prefeitura do Rio (Data.Rio). O Fiscaliza aí é independente.
+            Central 1746 da Prefeitura do Rio, via Data.Rio.
           </AppText>
           {sourceDate && (
             <AppText variant="caption" color="muted">Dados de {sourceDate} no Data.Rio</AppText>
@@ -505,7 +501,7 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             accessibilityLiveRegion="polite"
           >
             {persistenceError ||
-              'Não conseguimos salvar. Tente de novo.'}
+              'Não foi possível atualizar seus chamados salvos. Tente de novo.'}
           </AppText>
         )}
         {/* Atendimento oficial ocupa a linha; salvar fica à direita, só com o ícone. */}

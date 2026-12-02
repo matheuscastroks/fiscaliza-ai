@@ -53,8 +53,8 @@ export default function LoginScreen() {
 
   return (
     <AuthScreenLayout
-      title="Acesse sua conta"
-      description="Entre para guardar seus chamados e lugares."
+      title="Entrar na conta"
+      description="Acesse seus chamados salvos e configure avisos."
       expandPhoto
     >
       <View style={styles.form}>
@@ -80,7 +80,7 @@ export default function LoginScreen() {
           }}
         />
         {error && (
-          <AppErrorMessage title="Não conseguimos entrar" message={error} />
+          <AppErrorMessage title="Falha ao entrar" message={error} />
         )}
         <View style={styles.actions}>
           <AppButton

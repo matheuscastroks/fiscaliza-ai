@@ -60,19 +60,19 @@ export function TerritoryClusterList({ entries, offline, total, loading, loading
         contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: insets.bottom + spacing.lg }}
         ListEmptyComponent={offline ? undefined : error || loading ? (
           <AppText color="muted" accessibilityLiveRegion="polite">
-            {error ? 'Não foi possível carregar os resultados deste ponto.' : 'Carregando resultados…'}
+            {error ? 'Não conseguimos carregar os chamados.' : 'Carregando chamados…'}
           </AppText>
-        ) : !onLoadMore && !loadingMore ? <AppText color="muted">Nenhum resultado neste ponto.</AppText> : undefined}
+        ) : !onLoadMore && !loadingMore ? <AppText color="muted">Nenhum chamado neste ponto.</AppText> : undefined}
         ListFooterComponent={
           offline ? (
             <AppText color="muted" accessibilityLiveRegion="polite">
-              {entries.length ? 'Sem conexão. Mostrando dados carregados anteriormente.' : 'Sem conexão. A busca recomeça quando a conexão voltar.'}
+              {entries.length ? 'Sem internet. Mostrando os últimos chamados carregados.' : 'Sem internet. Vamos tentar quando ela voltar.'}
             </AppText>
-          ) : error ? <AppButton title="Tentar novamente" onPress={onRetry} /> :
+          ) : error ? <AppButton title="Tentar de novo" onPress={onRetry} /> :
           entries.length > 0 || loadingMore || onLoadMore ? (
             <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
               <AppText color="muted" variant="caption" accessibilityLiveRegion="polite">
-                {loadingMore ? 'Carregando mais resultados…' : `${entries.length} de ${total} resultados`}
+                {loadingMore ? 'Carregando mais chamados…' : `${entries.length} de ${total} chamados`}
               </AppText>
               {onLoadMore && <AppButton title="Carregar mais" variant="secondary" onPress={onLoadMore} />}
             </View>

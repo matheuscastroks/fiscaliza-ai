@@ -13,42 +13,42 @@ const answers: { question: string; answer: string }[] = [
   {
     question: 'Como vejo os chamados perto de mim?',
     answer:
-      'Na aba Explorar, toque no nome do lugar no topo. Escolha "Minha localização", um bairro ou um lugar que você salvou. Você não precisa de conta.',
+      'Em Explorar, abra Filtros, toque em Área e escolha Perto de mim. Toque em Ver chamados e permita o acesso à localização se o celular pedir. Você também pode escolher um bairro em Área.',
   },
   {
-    question: 'Como escolho o bairro que abre primeiro?',
+    question: 'Como busco no mapa?',
     answer:
-      'Em Preferências, escolha o seu bairro. Na aba Explorar você pode ver outros bairros sem mudar essa escolha.',
+      'Toque na lupa na barra inferior para buscar por assunto ou pelo número completo do protocolo. Para ver os chamados de outra região, mova o mapa e toque em Buscar nesta área no topo.',
   },
   {
-    question: 'Que chamados aparecem no Explorar?',
+    question: 'Que chamados aparecem em Explorar?',
     answer:
-      'Os de zeladoria da rua: buracos, calçadas, iluminação, limpeza, drenagem, árvores, praças e sinalização. Atendimentos individuais, como Cadastro Único ou IPTU, ficam de fora. Um chamado salvo ou buscado em Agir > "Buscar protocolo", pelo número completo, aparece mesmo assim. A lista mostra também os chamados sem ponto no mapa.',
+      'Você encontra chamados do 1746 sobre serviços nas ruas e nos espaços públicos, como conserto de buracos, iluminação e limpeza. Alguns chamados aparecem só na lista, porque o 1746 não publicou um ponto no mapa.',
   },
   {
     question: 'Como peço um serviço, como tapar um buraco?',
     answer:
-      'Na aba Agir, toque em “Pedir um serviço no 1746” e escolha o canal oficial: telefone 1746, WhatsApp ou portal. O pedido é feito lá, não no Fiscaliza aí. Salvar um chamado aqui não envia nada à Prefeitura.',
+      'Em Perfil, toque em Solicitar serviço para abrir o WhatsApp oficial do 1746 e fazer seu pedido. Para ligar ou usar o portal, toque em Canais do 1746.',
   },
   {
     question: 'Como acompanho um chamado?',
     answer:
-      'Toque em Salvar no chamado para encontrá-lo em Salvos. Com a mesma conta, você pode ver seus salvos em outros aparelhos. Arraste a tela para baixo para atualizar. Sem internet, você continua vendo o que já salvou.',
+      'No detalhe do chamado, toque em Salvar chamado. Para voltar a ele, abra Salvos. Entre na mesma conta em outro aparelho para acessar seus chamados salvos.',
   },
   {
-    question: 'O que quer dizer "encerrado"?',
+    question: 'O que significa “encerrado”?',
     answer:
-      'É a situação que a Prefeitura informou. Encerrado não garante que o problema foi resolvido. Se continuar, confira o protocolo ou faça um novo pedido pela aba Agir.',
+      'A Prefeitura encerrou o chamado, mas o problema pode continuar. Se isso acontecer, abra o WhatsApp do 1746 no detalhe do chamado ou use Solicitar serviço em Perfil.',
   },
   {
     question: 'Por que não achei chamados na minha rua?',
     answer:
-      'Os dados são atualizados de tempos em tempos e nem todo chamado tem local no mapa. Não achar aqui não quer dizer que não exista. Veja também a lista e os canais oficiais.',
+      'O app pode receber os dados com atraso. Limpe os filtros e confira a lista. Para consultar um protocolo que não aparece aqui, use Canais do 1746 em Perfil.',
   },
   {
-    question: 'O app funciona com leitor de tela e letra grande?',
+    question: 'Como navego com um leitor de tela?',
     answer:
-      'O app acompanha o tamanho de texto do celular. Se você usa um leitor de tela, escolha Ver lista em Explorar para navegar pelos chamados e serviços.',
+      'Em Explorar, escolha Ver lista para navegar pelos chamados. O app acompanha o tamanho de texto escolhido no celular.',
   },
 ];
 
@@ -67,7 +67,6 @@ export default function HelpScreen() {
             <ListRow
               icon="book-outline"
               title="Rever a apresentação"
-              subtitle="Entenda o 1746 e como usar o app"
               onPress={() => router.push('/OnboardingScreen')}
             />
           </InsetGroup>

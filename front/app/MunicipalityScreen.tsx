@@ -47,10 +47,10 @@ export default function MunicipalityScreen() {
         <View style={{ gap: spacing.lg }}>
           <View style={{ gap: spacing.xs }}>
             <AppText variant="screenTitle" accessibilityRole="header">
-              {linked ? 'Atualizar meu CEP' : 'Informe seu CEP residencial'}
+              {linked ? 'Alterar CEP' : 'Onde você mora?'}
             </AppText>
             <AppText color="muted">
-              O Fiscaliza aí cobre a capital do Rio de Janeiro. Use seu CEP para identificar seu bairro.
+              Usamos seu CEP para identificar seu bairro na cidade do Rio de Janeiro.
             </AppText>
           </View>
           <AppInput
@@ -103,7 +103,7 @@ export default function MunicipalityScreen() {
         style={{ backgroundColor: colors.canvas, paddingHorizontal: spacing.contentPadding, paddingVertical: spacing.sm }}
       >
         <AppButton
-          title={lookup ? 'Confirmar CEP' : 'Buscar CEP'}
+          title={lookup ? 'Salvar CEP' : 'Consultar CEP'}
           loading={busy || saving}
           disabled={digits.length !== 8}
           onPress={lookup ? () => void confirm() : search}

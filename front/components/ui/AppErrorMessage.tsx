@@ -38,7 +38,7 @@ export function AppErrorMessage({
       </View>
       {onRetry && (
         <AppButton
-          title="Tentar novamente"
+          title="Tentar de novo"
           variant="secondary"
           onPress={onRetry}
         />

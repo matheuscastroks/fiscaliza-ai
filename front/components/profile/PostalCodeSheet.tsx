@@ -73,7 +73,7 @@ export function PostalCodeSheet({
       onClose={() => {
         if (!busy && !saving) onClose();
       }}
-      title="Meu CEP"
+      title="CEP residencial"
       snapPoints={[sheetHeight]}
       onHeaderHeightChange={setHeaderHeight}
       keyboardBehavior="fillParent"
@@ -92,11 +92,11 @@ export function PostalCodeSheet({
           <View style={styles.guestCard}>
             <View style={{ gap: 4 }}>
               <AppText variant="body" color="muted">
-                Entre na sua conta para guardar seu CEP no perfil.
+                Entre na sua conta para salvar o CEP no perfil.
               </AppText>
             </View>
             <AppButton
-              title="Entrar ou criar conta"
+              title="Entrar na conta"
               onPress={() => {
                 onClose();
                 router.push('/LoginScreen');
@@ -108,7 +108,7 @@ export function PostalCodeSheet({
           <View style={{ gap: spacing.md }}>
             <View style={styles.headerInfo}>
               <AppText variant="caption" color="muted">
-                Digite o CEP de onde você mora:
+                Usamos seu CEP para identificar seu bairro na cidade do Rio de Janeiro.
               </AppText>
             </View>
 
@@ -127,7 +127,7 @@ export function PostalCodeSheet({
                 accessibilityLabel="CEP residencial"
                 autoComplete="postal-code"
                 value={postalCode}
-                placeholder="Digite seu CEP (00000-000)"
+                placeholder="00000-000"
                 placeholderTextColor={colors.subtle}
                 keyboardType="number-pad"
                 keyboardAppearance={mode}
@@ -219,7 +219,7 @@ export function PostalCodeSheet({
 
                 <View style={styles.resultActions}>
                   <AppButton
-                    title="Confirmar este CEP"
+                    title="Salvar CEP"
                     variant="primary"
                     loading={saving}
                     disabled={busy}
@@ -284,9 +284,9 @@ const createStyles = (colors: ThemeColors, _elevation?: ElevationTokens) =>
       flexDirection: 'row',
       alignItems: 'center',
       borderRadius: layout.radius.sm,
-      paddingHorizontal: 14,
+      paddingHorizontal: spacing.lg,
       minHeight: 52,
-      gap: 10,
+      gap: spacing.sm,
     },
     textInput: {
       flex: 1,

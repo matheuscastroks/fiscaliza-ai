@@ -44,7 +44,7 @@ export default function RegisterScreen() {
   return (
     <AuthScreenLayout
       title="Criar conta"
-      description="Crie sua conta para guardar seus chamados e lugares."
+      description="Acesse seus chamados salvos em outros aparelhos e receba avisos no celular."
     >
       <View style={styles.form}>
         <AppInput
@@ -77,7 +77,7 @@ export default function RegisterScreen() {
           editable={!isLoading}
         />
         <AppInput
-          placeholder="Confirmar senha"
+          placeholder="Repita a senha"
           value={confirmation}
           onChangeText={setConfirmation}
           secureTextEntry

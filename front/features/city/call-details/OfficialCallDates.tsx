@@ -3,12 +3,11 @@ import { View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { useThemedStyles } from '@/theme/useTheme';
 import { formatCallDateTime } from '@/features/city/formatDates';
-import { resolveOfficialCallDeadline } from '@/features/city/officialCallStatus';
 import type { OfficialCall } from '@/shared/contracts';
 import { createStyles } from './styles';
 
-type Props = { item: OfficialCall; slaLabel: string | null; deadlineInfo: ReturnType<typeof resolveOfficialCallDeadline> };
-export function OfficialCallDates({ item, slaLabel, deadlineInfo }: Props) {
+type Props = { item: OfficialCall; slaLabel: string | null };
+export function OfficialCallDates({ item, slaLabel }: Props) {
   const styles = useThemedStyles(createStyles);
   return (
         <View style={styles.sectionCard}>
@@ -79,19 +78,6 @@ export function OfficialCallDates({ item, slaLabel, deadlineInfo }: Props) {
               </View>
             ) : null}
 
-            {deadlineInfo ? (
-              <View style={styles.gridItem}>
-                <AppText variant="caption" color="muted">
-                  Situação do prazo
-                </AppText>
-                <AppText
-                  variant="label"
-                  color={deadlineInfo.isOverdue ? 'risk' : 'ink'}
-                >
-                  {deadlineInfo.label}
-                </AppText>
-              </View>
-            ) : null}
           </View>
         </View>
 

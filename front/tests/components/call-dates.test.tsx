@@ -5,7 +5,7 @@ import type { OfficialCall } from '@/shared/contracts';
 
 it('mostra datas publicadas e omite diagnóstico e encerramento ausentes', async () => {
   const item = { openedAt: '2026-10-01T10:00:00Z', targetDate: null, closedAt: null, diagnosisTargetDate: null } as OfficialCall;
-  await render(<OfficialCallDates item={item} slaLabel={null} deadlineInfo={null} />);
+  await render(<OfficialCallDates item={item} slaLabel={null} />);
   expect(screen.getByText('Aberto em')).toBeTruthy();
   expect(screen.getByText('Prazo estimado')).toBeTruthy();
   expect(screen.queryByText('Previsão de diagnóstico')).toBeNull();
@@ -16,6 +16,6 @@ it('mostra datas publicadas e omite diagnóstico e encerramento ausentes', async
 
 it('mostra a data real do diagnóstico quando a fonte publica', async () => {
   const item = { openedAt: '2026-10-01T10:00:00Z', targetDate: null, closedAt: null, diagnosisTargetDate: null, diagnosedAt: '2026-10-03T14:00:00Z' } as OfficialCall;
-  await render(<OfficialCallDates item={item} slaLabel={null} deadlineInfo={null} />);
+  await render(<OfficialCallDates item={item} slaLabel={null} />);
   expect(screen.getByText('Diagnóstico realizado')).toBeTruthy();
 });

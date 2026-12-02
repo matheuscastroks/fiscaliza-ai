@@ -63,14 +63,14 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
         {error || offline ? (
           <>
             <AppText color="muted">
-              {offline ? 'Sem conexão. Os chamados deste ponto aparecem quando a conexão voltar.' : 'Não foi possível carregar os chamados deste ponto.'}
+              {offline ? 'Sem internet. Vamos tentar quando ela voltar.' : 'Não conseguimos carregar este ponto.'}
             </AppText>
-            {!offline && <AppButton title="Tentar novamente" variant="secondary" onPress={onRetry} />}
+            {!offline && <AppButton title="Tentar de novo" variant="secondary" onPress={onRetry} />}
           </>
         ) : (
           <View style={styles.loadingRow}>
             {loading && <ActivityIndicator size="small" color={colors.muted} />}
-            <AppText color="muted">{loading ? 'Carregando chamados deste ponto…' : 'Nenhum resultado neste ponto.'}</AppText>
+            <AppText color="muted">{loading ? single ? 'Carregando chamado…' : 'Carregando chamados…' : 'Nenhum chamado neste ponto.'}</AppText>
           </View>
         )}
       </View>

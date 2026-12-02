@@ -344,7 +344,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       alignItems: 'center',
       marginHorizontal: spacing.lg,
       marginVertical: spacing.xs,
-      paddingHorizontal: spacing.md,
+      paddingHorizontal: spacing.lg,
       height: 44,
       borderRadius: layout.radius.control,
       gap: spacing.xs,

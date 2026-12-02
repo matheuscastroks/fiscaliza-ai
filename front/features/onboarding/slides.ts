@@ -8,20 +8,20 @@ export interface OnboardingSlide {
 export const slides: OnboardingSlide[] = [
   {
     id: 'territory',
-    title: 'Conheça melhor seu bairro',
-    description: 'Chamados de zeladoria do 1746 no mapa do seu bairro.',
+    title: 'Encontre chamados no mapa',
+    description: 'Veja pedidos de iluminação, limpeza e outros serviços nas ruas e nos espaços públicos do Rio.',
     image: require('@/assets/images/onboarding-territory.webp'),
   },
   {
     id: 'central-1746',
     title: 'O que é o 1746?',
-    description: 'É a central da Prefeitura do Rio para pedir serviços. Aqui você vê os chamados que ela divulga.',
+    description: 'O 1746 é a central de atendimento da Prefeitura do Rio. Em Perfil, toque em Solicitar serviço para abrir o WhatsApp oficial.',
     image: require('@/assets/images/auth-backdrop.jpg'),
   },
   {
     id: 'save',
-    title: 'Salve e acompanhe chamados',
-    description: 'Guarde os chamados que importam e encontre os canais oficiais para pedir um serviço.',
+    title: 'Acompanhe um chamado',
+    description: 'Salve um chamado para voltar a ele em Salvos. Com uma conta, você também pode receber avisos no celular.',
     image: require('@/assets/images/onboarding-follow.webp'),
   },
 ];

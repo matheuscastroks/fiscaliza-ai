@@ -107,7 +107,8 @@ const styles = StyleSheet.create({
   input: {
     minHeight: layout.touchTarget.minHeight,
     borderRadius: layout.radius.control,
-    paddingHorizontal: spacing.md,
+    paddingStart: spacing.lg,
+    paddingEnd: spacing.lg,
     fontFamily: fontFamilies.regular,
     fontSize: fontSizes.label,
   },

@@ -11,14 +11,14 @@ export function MapAreaSearchControl({ feedback, onSearch, onRetry }: {
   onRetry: () => void;
 }) {
   const { colors, elevation } = useTheme();
-  const message = feedback === 'offline' ? 'Sem conexão para buscar no mapa'
-    : feedback === 'retry' ? 'Os chamados do mapa não carregaram'
-    : feedback === 'empty' ? 'Nenhum chamado visível no mapa' : null;
+  const message = feedback === 'offline' ? 'Sem internet'
+    : feedback === 'retry' ? 'Não conseguimos carregar os chamados'
+    : feedback === 'empty' ? 'Nenhum chamado nesta parte do mapa' : null;
   return (
     <View pointerEvents="box-none" style={styles.position}>
       {feedback !== 'offline' && (
         <AppButton
-          title={feedback === 'retry' ? 'Tentar novamente' : 'Buscar nesta área'}
+          title={feedback === 'retry' ? 'Tentar de novo' : 'Buscar nesta área'}
           variant="secondary"
           style={[styles.button, elevation.floating, { backgroundColor: colors.surfaceFloating }]}
           icon={<Ionicons name={feedback === 'retry' ? 'refresh' : 'search'} size={layout.iconSize.sm} color={colors.ink} />}

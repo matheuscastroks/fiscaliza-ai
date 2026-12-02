@@ -66,7 +66,11 @@ export function CitySearch({ expanded, height, value, filtersOpen, onToggle, onC
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   lens: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minWidth: 0, minHeight: layout.touchTarget.minHeight, fontFamily: fontFamilies.regular, fontSize: fontSizes.label },
+  input: {
+    flex: 1, minWidth: 0, minHeight: layout.touchTarget.minHeight,
+    paddingStart: spacing.xxs, paddingEnd: spacing.xs,
+    fontFamily: fontFamilies.regular, fontSize: fontSizes.label,
+  },
   clear: { width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, alignItems: 'center', justifyContent: 'center' },
   filter: {
     flexShrink: 0, marginRight: spacing.xxs, width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight,

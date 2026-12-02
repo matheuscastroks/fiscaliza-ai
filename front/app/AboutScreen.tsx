@@ -26,17 +26,17 @@ export default function AboutScreen() {
           <View style={{ gap: spacing.xs }}>
             <AppText variant="sectionTitle" accessibilityRole="header">Para que serve</AppText>
             <AppText>
-              Chamados de zeladoria do 1746 perto de você, como buracos,
-              iluminação e limpeza, com o que a Prefeitura divulgou. Salve os chamados que importam e encontre o
-              canal oficial para pedir um serviço.
+              Consulte no mapa os chamados que a Prefeitura do Rio publica sobre
+              buracos, iluminação, limpeza e outros serviços. Salve um chamado
+              para acompanhar seu andamento.
             </AppText>
           </View>
 
           <View style={{ gap: spacing.xs }}>
-            <AppText variant="sectionTitle" accessibilityRole="header">O app não é da Prefeitura</AppText>
+            <AppText variant="sectionTitle" accessibilityRole="header">Projeto independente</AppText>
             <AppText>
-              O Fiscaliza aí é independente da Prefeitura do Rio e não abre
-              chamados. Salvar um chamado aqui não envia nada à Prefeitura.
+              O Fiscaliza aí é independente da Prefeitura do Rio. Pedidos de
+              serviço são feitos nos canais oficiais do 1746.
             </AppText>
           </View>
 
@@ -44,26 +44,24 @@ export default function AboutScreen() {
             <AppText variant="sectionTitle" accessibilityRole="header">De onde vêm as informações</AppText>
             <AppText>
               Os chamados vêm da Central 1746, pelo portal Data.Rio da Prefeitura.
-              Escolas, postos de saúde, praças e limites de bairros vêm do
-              Instituto Pereira Passos (IPP) e da Prefeitura do Rio, com licença
-              CC BY 4.0. O mapa é do Mapbox.
+              Os limites dos bairros vêm do Instituto Pereira Passos (IPP) e
+              da Prefeitura do Rio, com licença CC BY 4.0. O mapa é do Mapbox.
             </AppText>
           </View>
 
           <View style={{ gap: spacing.xs }}>
-            <AppText variant="sectionTitle" accessibilityRole="header">O que os números não mostram</AppText>
+            <AppText variant="sectionTitle" accessibilityRole="header">Limites dos dados</AppText>
             <AppText>
-              Os dados chegam com atraso e podem estar desatualizados. Muitos
-              chamados ou serviços numa área não dizem se o atendimento é bom ou
-              ruim.
+              Os dados podem chegar com atraso. A quantidade de chamados não
+              mede a qualidade do atendimento.
             </AppText>
           </View>
 
           <View style={{ gap: spacing.xs }}>
             <AppText variant="sectionTitle" accessibilityRole="header">Seus dados</AppText>
             <AppText>
-              Dá para usar sem conta. Com conta, seus salvos aparecem em qualquer
-              aparelho. Você pode informar seu CEP residencial no Perfil.
+              Sem conta, seus chamados salvos ficam neste aparelho. Com conta,
+              você pode acessá-los em outros aparelhos e configurar avisos.
             </AppText>
           </View>
 
