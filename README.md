@@ -19,6 +19,7 @@ A partir da versão 1.0.1, o APK usa uma chave de produção. Se você instalou 
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura técnica consolidada, fluxo de dados e endpoints |
 | [docs/fontes-de-dados.md](docs/fontes-de-dados.md) | Contratos, licenças e restrições do DATA.RIO (1746) e SIURB/IPP |
 | [docs/decisoes.md](docs/decisoes.md) | Decisões de engenharia, trade-offs e infraestrutura |
+| [Fluxo de trabalho com agentes](docs/fluxo-com-agentes.md) | Da ficha de mudança à validação e ao deploy |
 | [docs/backlog/pendencias.md](docs/backlog/pendencias.md) | Pendências operacionais e melhorias técnicas futuras |
 | [docs/artigo/README.md](docs/artigo/README.md) | Índice de evidências técnicas e métricas para publicação |
 | [docs/historico/README.md](docs/historico/README.md) | Planos, especificações, relatórios e evidências históricas |
