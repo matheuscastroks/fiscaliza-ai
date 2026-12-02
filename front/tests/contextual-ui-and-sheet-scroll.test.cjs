@@ -16,8 +16,9 @@ test('territory filter modal: bottom sheet enables smooth scrolling without nest
     'Must render modalFooter for filter actions',
   );
   assert.ok(
-    content.includes('<BottomSheetFooter') && content.includes('footerComponent={renderFooter}'),
-    'Filter actions must stay reachable in the native footer',
+    content.indexOf('</BottomSheetScrollView>') < content.indexOf('style={[styles.modalFooter') &&
+      !content.includes('footerComponent='),
+    'The footer must follow the scroll view in the layout so it cannot cover filter options',
   );
 });
 
@@ -50,7 +51,7 @@ test('territory screen: applies the visible area from filters and preserves the 
     'Must dock map positioning and framing buttons into a clean vertical right dock',
   );
   assert.ok(
-    content.includes('onUseViewport={selectVisibleArea}') && !content.includes('contextualAreaPillContainer'),
+    content.includes("nextArea.kind === 'viewport'") && !content.includes('contextualAreaPillContainer'),
     'Visible-area search belongs to the filters sheet',
   );
 });

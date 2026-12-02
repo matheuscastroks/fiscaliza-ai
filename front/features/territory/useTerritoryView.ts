@@ -50,11 +50,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     search,
     status,
     selection,
-    setServiceType,
-    setMacroTheme,
-    setPeriod,
-    setSearch,
-    setStatus,
     officialSource,
     officialCalls,
     selectedId,
@@ -154,18 +149,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     [q.setSpatialViewport, viewportRef, setHasMovedCamera],
   );
 
-  const resetFilters = useCallback(() => {
-    setSearch('');
-    setMacroTheme('all');
-    setServiceType('all');
-    setPeriod('all');
-    router.setParams({ startDate: undefined, endDate: undefined });
-    setSelectedId(null);
-    setSelectedCluster(null);
-    setStatus('all');
-  }, [setSearch, setMacroTheme, setServiceType, setPeriod, setStatus]);
-
-  const locate = async (applyFilter = true) => {
+  const locate = async () => {
     setHasMovedCamera(false);
     if (capturedLocation && Number.isFinite(capturedLocation.latitude)) {
       updateCameraRegion({
@@ -184,15 +168,8 @@ export function useTerritoryView(q: TerritoryQueries) {
         zoom: 15.5,
       });
     }
-    const location = await captureLocation(applyFilter);
+    const location = await captureLocation(false);
     if (!location) return false;
-    if (applyFilter) {
-      router.setParams({ neighborhoodId: undefined, layer: undefined, lat: undefined, lng: undefined, focusId: undefined });
-      setAreaOnly(false);
-      setAppliedBounds(null);
-      setSelectedId(null);
-      setSelectedCluster(null);
-    }
     updateCameraRegion({
       latitude: location.latitude,
       longitude: location.longitude,
@@ -268,7 +245,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     handleClusterClick,
     handleMapClick,
     handleRegionChange,
-    resetFilters,
     locate,
     refreshing,
     refreshAll,

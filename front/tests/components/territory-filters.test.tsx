@@ -1,11 +1,18 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { TerritoryFilterModal, type TerritoryFilterModalProps } from '@/components/territory/TerritoryFilterModal';
+import { clearedFilters, type FilterArea, type FilterLocation } from '@/features/territory/filterDraft';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-native-gesture-handler', () => ({ ScrollView: jest.requireActual<typeof import('react-native')>('react-native').ScrollView }));
 jest.mock('@/components/ui/AppBottomSheetModal', () => ({
-  AppBottomSheetModal: ({ children }: { children: React.ReactNode }) => children,
+  AppBottomSheetModal: ({ children, onClose }: {
+    children: React.ReactNode; onClose: () => void;
+  }) => {
+    const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
+    return <><Pressable accessibilityRole="button" accessibilityLabel="Fechar painel" onPress={onClose} />
+      {children}</>;
+  },
   BottomSheetScrollView: jest.requireActual<typeof import('react-native')>('react-native').ScrollView,
 }));
 // O seletor é uma fronteira independente; aqui verificamos as opções e os efeitos do filtro.
@@ -18,36 +25,65 @@ jest.mock('@/components/ui/AppSelect', () => ({ AppSelect: ({ label, options, on
     <Text>{option.label}</Text></Pressable>)}</View>;
 } }));
 
+jest.mock('@/features/location/MapAreaFilterFields', () => ({
+  MapAreaFilterFields: ({ onChange }: { onChange: (area: FilterArea) => void }) => {
+    const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
+    return <>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tijuca"
+        onPress={() => onChange({ kind: 'neighborhood', name: 'Tijuca' })} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Perto de mim"
+        onPress={() => onChange({ kind: 'radius', radiusMeters: 1000 })} />
+    </>;
+  },
+}));
+
 const props = (): TerritoryFilterModalProps => ({
-  visible: true, onClose: jest.fn(), onReset: jest.fn(), macroTheme: 'all', onMacroThemeChange: jest.fn(),
-  serviceType: 'Tapa-buraco', serviceTypeOptions: [{ value: 'all', label: 'Todos os serviços' },
+  initial: { ...clearedFilters, serviceType: 'Tapa-buraco' },
+  canUseViewport: true, onClose: jest.fn(), onApply: jest.fn(), onLocate: jest.fn(async () => null), locationError: null,
+  serviceTypeOptions: [{ value: 'all', label: 'Todos os serviços' },
     { value: 'Tapa-buraco', label: 'Tapa-buraco' }, { value: 'Iluminação Pública', label: 'Iluminação Pública' }],
-  onServiceTypeChange: jest.fn(), status: 'all', onStatusChange: jest.fn(), period: 'all',
-  periodOptions: [{ value: 'all', label: 'Todo o período' }, { value: '7d', label: 'Últimos 7 dias' }],
-  onPeriodChange: jest.fn(),
+  periodOptions: [{ value: 'all', label: 'Todo o período' }, { value: '30', label: '30 dias da base' }],
 });
 
-it('selecionar um tema limpa somente o subtipo incompatível', async () => {
+it('mantém área, categoria e período no rascunho até confirmar', async () => {
   const p = props();
   await render(<TerritoryFilterModal {...p} />);
+  expect(screen.queryByText('Período de abertura')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Área. Rio de Janeiro inteiro' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Tijuca' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Categoria: Iluminação' }));
-  expect(p.onMacroThemeChange).toHaveBeenCalledWith('lighting');
-  expect(p.onServiceTypeChange).toHaveBeenCalledWith('all');
-});
-
-it('um tema preserva subtipo compatível e oferece só seus serviços', async () => {
-  const p = { ...props(), macroTheme: 'lighting', serviceType: 'Iluminação Pública' };
-  await render(<TerritoryFilterModal {...p} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Mais filtros' }));
   expect(screen.queryByRole('button', { name: 'Tipo de serviço 1746: Tapa-buraco' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Tipo de serviço 1746: Iluminação Pública' })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Categoria: Iluminação' }));
-  expect(p.onServiceTypeChange).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: '30 dias da base' }));
+  expect(p.onApply).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver chamados' }));
+  expect(p.onApply).toHaveBeenCalledWith({
+    ...clearedFilters, area: { kind: 'neighborhood', name: 'Tijuca' }, macroTheme: 'lighting', period: '30',
+  });
 });
 
-it('as pills de período indicam a seleção e aplicam a opção tocada', async () => {
+it('limpar age no rascunho e fechar descarta as escolhas', async () => {
   const p = props();
   await render(<TerritoryFilterModal {...p} />);
-  expect(screen.getByRole('button', { name: 'Todo o período' }).props.accessibilityState.selected).toBe(true);
-  await fireEvent.press(screen.getByRole('button', { name: 'Últimos 7 dias' }));
-  expect(p.onPeriodChange).toHaveBeenCalledWith('7d');
+  await fireEvent.press(screen.getByRole('button', { name: 'Em aberto' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Limpar todos os filtros' }));
+  expect(screen.getByRole('button', { name: 'Todos' }).props.accessibilityState.selected).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }));
+  expect(p.onClose).toHaveBeenCalledTimes(1);
+  expect(p.onApply).not.toHaveBeenCalled();
+});
+
+it('ignora uma posição que chega depois de fechar o painel', async () => {
+  const p = props();
+  let resolveLocation!: (location: FilterLocation) => void;
+  p.onLocate = () => new Promise((resolve) => { resolveLocation = resolve; });
+  await render(<TerritoryFilterModal {...p} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Área. Rio de Janeiro inteiro' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Perto de mim' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver chamados' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Fechar painel' }));
+  await act(async () => {
+    resolveLocation({ latitude: -22.9, longitude: -43.2, capturedAt: 1, accuracyMeters: 10, neighborhood: null });
+  });
+  expect(p.onApply).not.toHaveBeenCalled();
 });

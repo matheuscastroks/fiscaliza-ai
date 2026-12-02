@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNeighborhoods } from '@/features/territory/usePublicData';
-import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { BottomSheetTextInput } from '@/components/ui/AppBottomSheetModal';
 import { InsetGroup, ListRow } from '@/components/ui/ListRow';
@@ -73,33 +72,14 @@ export function NeighborhoodPicker({ options, value, onChange }: {
   onChange: (value: string) => void;
 }) {
   const { colors } = useTheme();
-  const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState('');
   const { currentValue, selectOptions } = useNeighborhoodChoices(options, value);
   const term = normalizeNeighborhood(query);
   const matching = selectOptions.filter((option) => option.value && normalizeNeighborhood(option.label).includes(term));
-  const close = () => {
-    Keyboard.dismiss();
-    setEditing(false);
-    setQuery('');
-  };
-
-  if (!editing) {
-    return (
-      <AppButton
-        title={currentValue || 'Buscar bairro'}
-        accessibilityLabel={currentValue ? `Trocar bairro. Atual: ${currentValue}` : 'Buscar bairro'}
-        variant="secondary"
-        onPress={() => setEditing(true)}
-      />
-    );
-  }
-
   return (
     <View style={styles.container}>
       <BottomSheetTextInput
         accessibilityLabel="Nome do bairro"
-        autoFocus
         value={query}
         onChangeText={setQuery}
         placeholder="Digite o nome do bairro"
@@ -109,17 +89,15 @@ export function NeighborhoodPicker({ options, value, onChange }: {
       {matching.length ? (
         <InsetGroup>
           {matching.slice(0, 8).map((option) => (
-            <ListRow key={option.value} title={option.label} onPress={() => {
-              close();
-              onChange(option.value);
-            }} />
+            <ListRow key={option.value} title={option.label}
+              subtitle={currentValue === option.value ? 'Área selecionada' : undefined}
+              onPress={() => onChange(option.value)} />
           ))}
         </InsetGroup>
       ) : (
         <AppText variant="caption" color="muted">Nenhum bairro encontrado.</AppText>
       )}
       {matching.length > 8 && <AppText variant="caption" color="muted">Digite para encontrar mais bairros.</AppText>}
-      <AppButton title="Cancelar escolha do bairro" variant="quiet" onPress={close} />
     </View>
   );
 }

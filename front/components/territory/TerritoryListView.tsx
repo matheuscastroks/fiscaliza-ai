@@ -28,6 +28,7 @@ function TerritoryRowSeparator() {
 
 export interface TerritoryListViewProps {
   visible?: boolean;
+  appliedFilters?: React.ReactNode;
   offline?: boolean;
   onRetryMap?: () => void;
   onBackToMap?: () => void;
@@ -60,6 +61,7 @@ export interface TerritoryListViewProps {
 
 function TerritoryListViewComponent({
   visible = true,
+  appliedFilters,
   offline = false,
   onRetryMap,
   onBackToMap,
@@ -213,6 +215,7 @@ function TerritoryListViewComponent({
           <AppButton title="Voltar ao mapa" variant="quiet" onPress={onBackToMap} />
         </View>
       ) : null}
+      {appliedFilters}
       {onRetryMap && (
         <View style={{ paddingHorizontal: spacing.contentPadding }}>
           <AppButton title="Tentar carregar o mapa" variant="secondary" onPress={onRetryMap} />

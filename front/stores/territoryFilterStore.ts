@@ -21,10 +21,12 @@ export const initialTerritoryFilters: TerritoryFilters = {
 export const useTerritoryFilterStore = create<
   TerritoryFilters & {
     setFilter: <K extends keyof TerritoryFilters>(key: K, value: TerritoryFilters[K]) => void;
+    applyFilters: (filters: Omit<TerritoryFilters, 'search'>) => void;
     reset: () => void;
   }
 >((set) => ({
   ...initialTerritoryFilters,
   setFilter: (key, value) => set({ [key]: value }),
+  applyFilters: (filters) => set(filters),
   reset: () => set({ ...initialTerritoryFilters }),
 }));

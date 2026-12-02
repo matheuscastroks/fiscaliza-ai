@@ -12,7 +12,7 @@ interface MapAreaState {
   selectNeighborhood: (name: string, id?: string) => void;
   setRadius: (radiusMeters: RadiusMeters) => void;
   recordDeviceLocation: (point: CapturedDeviceLocation) => void;
-  setCurrentLocation: (point: CapturedDeviceLocation, neighborhood: Neighborhood | null) => void;
+  setCurrentLocation: (point: CapturedDeviceLocation, neighborhood: Neighborhood | null, radiusMeters?: RadiusMeters) => void;
 }
 
 export const useMapAreaStore = create<MapAreaState>((set, get) => ({
@@ -32,9 +32,9 @@ export const useMapAreaStore = create<MapAreaState>((set, get) => ({
     if (selection.kind === 'radius') set({ selection: { ...selection, radiusMeters } });
   },
   recordDeviceLocation: (point) => set({ deviceLocation: point }),
-  setCurrentLocation: (point, neighborhood) => {
+  setCurrentLocation: (point, neighborhood, radius) => {
     const { selection } = get();
-    const radiusMeters = selection.kind === 'radius' ? selection.radiusMeters : 1000;
+    const radiusMeters = radius ?? (selection.kind === 'radius' ? selection.radiusMeters : 1000);
     set({ deviceLocation: point, selection: { kind: 'radius', ...point, radiusMeters, neighborhood } });
   },
 }));

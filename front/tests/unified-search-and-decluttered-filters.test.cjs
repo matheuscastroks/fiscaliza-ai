@@ -28,7 +28,7 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
     content.includes('filterFormContainer'),
     'Filter modal must use frameless filterFormContainer instead of nested cards',
   );
-  assert.ok(content.includes('{area &&'), 'The filters sheet renders its area section with the other filters');
+  assert.ok(content.includes('filterAreaLabel(area)') && content.includes('<MapAreaFilterFields'), 'Area details stay in the same filter panel');
   assert.ok(
     !content.includes('Abrangência territorial'),
     'Must NOT duplicate Todo o Rio vs Área no mapa inside filter modal',

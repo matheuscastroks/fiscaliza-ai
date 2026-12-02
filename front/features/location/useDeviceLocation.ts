@@ -11,7 +11,7 @@ export function useDeviceLocation() {
   const controller = useRef<AbortController | null>(null);
   const scope = useMapAreaStore((s) => `${s.userId}:${s.municipalityId}`);
   useEffect(() => () => { controller.current?.abort(); controller.current = null; }, [scope]);
-  const captureLocation = async (adopt = true) => {
+  const captureLocation = async (adopt = true, record = true) => {
     if (controller.current) return null;
     const abort = new AbortController(); controller.current = abort;
     const initial = useMapAreaStore.getState();
@@ -24,7 +24,7 @@ export function useDeviceLocation() {
       }, abort.signal);
       const capturedScope = useMapAreaStore.getState();
       if (abort.signal.aborted || capturedScope.userId !== initial.userId || capturedScope.municipalityId !== initial.municipalityId) return null;
-      capturedScope.recordDeviceLocation(point);
+      if (record) capturedScope.recordDeviceLocation(point);
       if (adopt && capturedScope.selection !== initial.selection) return null;
       const territory = await fetchTerritoryLocation(point, abort.signal);
       const current = useMapAreaStore.getState();

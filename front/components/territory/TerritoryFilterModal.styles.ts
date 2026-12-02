@@ -10,7 +10,14 @@ export const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =
       paddingHorizontal: spacing.contentPadding,
       paddingTop: spacing.xs,
     },
-    filterFormContainer: { gap: spacing.lg },
+    filterFormContainer: { gap: spacing.md },
+    disclosureRow: {
+      flexDirection: 'row', alignItems: 'center', minHeight: layout.touchTarget.minHeight,
+      borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider,
+      borderRadius: layout.radius.control, paddingHorizontal: spacing.md, gap: spacing.xs,
+    },
+    disclosureLabel: { flex: 1 },
+    areaValue: { flex: 1, textAlign: 'right' },
     filterSection: { gap: spacing.xs },
     segmentContainer: {
       flexDirection: 'row',
