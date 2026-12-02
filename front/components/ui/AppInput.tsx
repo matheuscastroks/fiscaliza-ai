@@ -69,7 +69,13 @@ export const AppInput: React.FC<AppInputProps> = ({
           {label}
         </AppText>
       ) : null}
-      <View style={styles.inputWrapper}>
+      <View style={[
+        styles.inputWrapper,
+        rest.multiline && styles.multilineWrapper,
+        isFocused && styles.inputFocused,
+        Boolean(error) && styles.inputError,
+        !editable && styles.inputDisabled,
+      ]}>
         <Input
           keyboardAppearance={mode}
           accessibilityLabel={effectiveAccessibilityLabel}
@@ -78,13 +84,12 @@ export const AppInput: React.FC<AppInputProps> = ({
           style={[
             styles.input,
             rest.multiline && styles.multiline,
-            isFocused && styles.inputFocused,
-            Boolean(error) && styles.inputError,
-            !editable && styles.inputDisabled,
+            !editable && styles.textDisabled,
             style,
             secureTextEntry && styles.passwordInput,
           ]}
           placeholderTextColor={colors.subtle}
+          underlineColorAndroid="transparent"
           scrollEnabled={rest.multiline ? true : undefined}
           editable={editable}
           onFocus={handleFocus}
@@ -141,12 +146,20 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     label: {
       marginBottom: spacing.xs,
     },
-    inputWrapper: { position: 'relative' },
-    passwordInput: { paddingRight: layout.touchTarget.minWidth + spacing.sm },
+    inputWrapper: {
+      position: 'relative',
+      backgroundColor: colors.surfaceRecessed,
+      ...elevation?.recessed,
+      borderRadius: layout.radius.button,
+      borderWidth: layout.borderWidth.focus,
+      borderColor: 'transparent',
+    },
+    multilineWrapper: { borderRadius: layout.radius.card },
+    passwordInput: { paddingEnd: layout.touchTarget.minWidth + spacing.sm },
     passwordToggle: {
       position: 'absolute',
-      right: spacing.xxs,
-      top: spacing.xxs,
+      end: spacing.xxs,
+      top: spacing.xxs / 2,
       minWidth: layout.touchTarget.minWidth,
       minHeight: layout.touchTarget.minHeight,
       borderRadius: layout.radius.control,
@@ -154,12 +167,10 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       justifyContent: 'center',
     },
     input: {
-      minHeight: 56,
-      paddingHorizontal: spacing.md,
+      minHeight: 56 - layout.borderWidth.focus * 2,
+      paddingStart: spacing.lg - layout.borderWidth.focus,
+      paddingEnd: spacing.lg - layout.borderWidth.focus,
       paddingVertical: spacing.sm,
-      backgroundColor: colors.surfaceRecessed,
-      ...elevation?.recessed,
-      borderRadius: layout.radius.button,
       color: colors.ink,
       fontSize: fontSizes.body,
       fontFamily: fontFamilies.regular,
@@ -167,26 +178,22 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     multiline: {
       minHeight: 80,
       maxHeight: 192,
-      borderRadius: layout.radius.card,
       textAlignVertical: 'top',
       paddingTop: spacing.sm + 4,
-      paddingHorizontal: spacing.md,
       paddingBottom: spacing.sm + 4,
     },
     inputFocused: {
       backgroundColor: colors.surface,
-      borderWidth: layout.borderWidth.focus,
       borderColor: colors.borderActive,
     },
     inputError: {
-      borderWidth: layout.borderWidth.focus,
       borderColor: colors.risk,
     },
     inputDisabled: {
       backgroundColor: colors.surfaceSubdued,
       ...elevation?.none,
-      color: colors.muted,
     },
+    textDisabled: { color: colors.muted },
     feedback: {
       marginTop: spacing.xxs,
     },

@@ -50,15 +50,12 @@ function setup() {
       if (name === '@/theme/useTheme')
         return {
           useTheme: () => ({ colors: {}, mode: 'light' }),
-          useThemedStyles: () => ({}),
+          useThemedStyles: (createStyles) => createStyles({}),
         };
       if (name === './AppText') return { AppText: 'AppText' };
       if (name === './KeyboardAwareScrollView')
         return { useKeyboardAwareInput: () => null };
-      if (name === '@/theme/spacing') return { spacing: {} };
-      if (name === '@/theme/layout')
-        return { layout: { radius: {}, borderWidth: {}, touchTarget: {}, iconSize: {} } };
-      if (name === '@/theme/typography') return { fontFamilies: {} };
+      if (name === '@/theme/spacing' || name === '@/theme/layout' || name === '@/theme/typography') return require(name);
       throw new Error(name);
     },
   });
@@ -117,4 +114,19 @@ test('ordinary inputs have no eye and read-only password inputs disable the eye'
     ).props.disabled,
     true,
   );
+});
+
+test('text keeps the same leading inset on focus, with a password toggle and with multiple lines', () => {
+  const render = setup();
+  const field = (props) => find(render(props), 'TextInput');
+  const padding = (input) => Object.assign({}, ...input.props.style.filter(Boolean));
+  const normal = field({});
+  const start = padding(normal).paddingStart;
+  assert.ok(start >= 16);
+  normal.props.onFocus({});
+  assert.equal(padding(field({})).paddingStart, start);
+  assert.equal(padding(field({ multiline: true })).paddingStart, start);
+  const password = padding(field({ secureTextEntry: true }));
+  assert.equal(password.paddingStart, start);
+  assert.ok(password.paddingEnd > start);
 });
