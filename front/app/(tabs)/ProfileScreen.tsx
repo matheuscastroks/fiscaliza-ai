@@ -1,10 +1,12 @@
+import { openExternal } from '@/services/openExternal';
+import { OFFICIAL_WHATSAPP_URL } from '@/features/city/OfficialChannel';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 
 
 import React, { useState } from 'react';
 
 
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 
 import * as Haptics from 'expo-haptics';
@@ -46,7 +48,6 @@ import { useAvatarStore } from '@/stores/avatarStore';
 import { useFollowStore } from '@/stores/followStore';
 
 
-import { usePlacesStore } from '@/stores/placesStore';
 
 
 import { PostalCodeSheet } from '@/components/profile/PostalCodeSheet';
@@ -72,7 +73,6 @@ export default function ProfileScreen() {
 
   const user = useAuthStore((s) => s.user);
   const savedCalls = useFollowStore((s) => s.savedCalls);
-  const places = usePlacesStore((s) => s.places);
 
   const [picking, setPicking] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -237,11 +237,7 @@ export default function ProfileScreen() {
             subtitle={`${savedCalls.length} no acompanhamento`}
             onPress={() => router.navigate('/(tabs)/FollowScreen')}
           />
-          <ListRow
-            title="Meus lugares"
-            subtitle={`${places.length} ${places.length === 1 ? 'lugar salvo' : 'lugares salvos'}`}
-            onPress={() => router.push('/PlacesScreen')}
-          />
+
         </InsetGroup>
 
         {/* Seção: Domicílio Cívico (Cadastro único de CEP Carioca) */}
@@ -294,17 +290,27 @@ export default function ProfileScreen() {
           <InsetGroup>
             <ListRow
               title="Preferências do aplicativo"
-              subtitle="Bairro e avisos"
+              subtitle="Notificações e dados salvos"
               onPress={() => router.push('/SettingsScreen')}
             />
             <ListRow
-              title="Dados do bairro"
-              subtitle="Chamados e prazos"
-              onPress={() => router.push('/ResultsScreen')}
+              title="Avisos"
+              subtitle="Escolher o que receber no celular"
+              onPress={() => router.push('/AlertsScreen')}
+            />
+            <ListRow
+              icon="logo-whatsapp"
+              title="Solicitar serviço"
+              subtitle="Abrir o WhatsApp oficial do 1746"
+              onPress={() => {
+                void openExternal(OFFICIAL_WHATSAPP_URL).then((ok) => {
+                  if (!ok) Alert.alert('Não conseguimos abrir o WhatsApp', 'Ligue para o 1746.');
+                });
+              }}
             />
             <ListRow
               title="Canais do 1746"
-              subtitle="Telefone, WhatsApp, portal e serviços"
+              subtitle="Telefone, WhatsApp e portal"
               onPress={() => router.push('/OfficialServicesScreen')}
             />
             <ListRow

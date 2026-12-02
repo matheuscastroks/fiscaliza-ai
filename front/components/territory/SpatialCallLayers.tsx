@@ -8,11 +8,12 @@ import { MAP_LAYER_GLOW, mapPalette } from '@/theme/map';
 
 const NO_ICONS: ReadonlyMap<string, string> = new Map();
 
-export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS, onSelect, onSelectionError }: {
+export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS, selectedId, onSelect, onSelectionError }: {
   Mapbox: Record<string, React.ComponentType<any>>; cells: OfficialMapCell[];
   isDark: boolean; onSelect: (cell: SpatialClusterSelection) => void;
   /** Ícone por id dos chamados já carregados, para células de um só registro. */
   knownIcons?: ReadonlyMap<string, string>;
+  selectedId?: string | null;
   onSelectionError?: () => void;
 }) {
   const source = useRef<ShapeSource>(null);
@@ -21,6 +22,7 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS
   const shape = useMemo(() => spatialFeatures(features, (cell) => spatialCellIcon(cell, knownIcons)), [features, knownIcons]);
   const cellsByKey = useMemo(() => new Map(features.map((cell) => [cell.key, cell])), [features]);
   const palette = mapPalette(isDark);
+  const visiblePoint = ['!=', ['get', 'id'], selectedId ?? ''];
   async function selectFeature(feature: Feature | undefined) {
     const request = ++selectionRequest.current;
     if (!feature || feature.geometry.type !== 'Point') return;
@@ -48,15 +50,15 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS
     }
   }
   return <Mapbox.ShapeSource ref={source} id="official-spatial-source" shape={shape}
-    cluster clusterRadius={64} clusterMaxZoomLevel={20} maxZoomLevel={21}
+    cluster clusterRadius={64} clusterMaxZoomLevel={17} maxZoomLevel={21}
     clusterMinPoints={MAP_CELL_POINTS_MAX + 1}
     clusterProperties={spatialClusterProperties}
     onPress={(event: { features?: Feature[] }) => { void selectFeature(event.features?.[0]); }}>
     {/* Grupos e pontos sem categoria conhecida continuam como círculos. */}
     <Mapbox.CircleLayer id="official-spatial-circles"
-      filter={['any', ['>', ['get', 'count'], 1], ['!', ['has', 'icon']]]} style={{ ...MAP_LAYER_GLOW.circle,
+      filter={['any', ['>', ['get', 'count'], 1], ['all', visiblePoint, ['!', ['has', 'icon']]]]} style={{ ...MAP_LAYER_GLOW.circle,
       circleColor: palette.cluster, circleStrokeColor: palette.clusterStroke, circleStrokeWidth: 2,
-      circleRadius: ['case', ['>', ['get', 'count'], 1], 23, 8],
+      circleRadius: ['step', ['get', 'count'], 8, 2, 14, MAP_CELL_POINTS_MAX + 1, 21, 20, 24],
     }} />
     <Mapbox.SymbolLayer id="official-spatial-counts" filter={['>', ['get', 'count'], 1]} style={{ ...MAP_LAYER_GLOW.symbol,
       textField: ['to-string', ['get', 'count']], textSize: 13, textColor: palette.clusterText,
@@ -64,7 +66,7 @@ export function SpatialCallLayers({ Mapbox, cells, isDark, knownIcons = NO_ICONS
     }} />
     {/* Chamado único: ícone da categoria geral do tipo. */}
     <Mapbox.SymbolLayer id="official-spatial-icons"
-      filter={['all', ['==', ['get', 'count'], 1], ['has', 'icon']]} style={{ ...MAP_LAYER_GLOW.symbol,
+      filter={['all', ['==', ['get', 'count'], 1], visiblePoint, ['has', 'icon']]} style={{ ...MAP_LAYER_GLOW.symbol,
       iconImage: ['get', 'icon'], iconAllowOverlap: true, iconIgnorePlacement: true,
     }} />
   </Mapbox.ShapeSource>;

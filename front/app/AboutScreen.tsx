@@ -63,14 +63,7 @@ export default function AboutScreen() {
             <AppText variant="sectionTitle" accessibilityRole="header">Seus dados</AppText>
             <AppText>
               Dá para usar sem conta. Com conta, seus salvos aparecem em qualquer
-              aparelho. O bairro preferido fica só neste celular.
-            </AppText>
-          </View>
-
-          <View style={{ gap: spacing.xs }}>
-            <AppText variant="sectionTitle" accessibilityRole="header">Ilustrações</AppText>
-            <AppText>
-              Pacote Notion Resources Freebie.
+              aparelho. Você pode informar seu CEP residencial no Perfil.
             </AppText>
           </View>
 

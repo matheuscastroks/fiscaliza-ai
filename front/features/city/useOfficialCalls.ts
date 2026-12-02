@@ -9,9 +9,7 @@ import {
   fetchOfficialCalls,
   fetchOfficialCall,
   fetchOfficialFilters,
-  fetchOfficialOverview,
   fetchSyncStatus,
-  type OfficialOverviewQueryParams,
 } from '@/services/officialCalls';
 import type { OfficialCallsQueryParams } from '@/shared/contracts';
 import { mapPerformanceEvent, mapTraceId } from '@/features/territory/mapPerformance';
@@ -139,37 +137,6 @@ export function useOfficialFilters(enabled = true) {
     enabled,
     staleTime: 5 * 60 * 1000,
   });
-}
-
-export function useOfficialOverview(
-  params?: string | OfficialOverviewQueryParams,
-  enabled = true,
-) {
-  const client = useQueryClient();
-  const key = JSON.stringify(params || '');
-  const query = useQuery({
-    queryKey: ['officialCallsOverview', params || ''],
-    queryFn: ({ signal }) => fetchOfficialOverview(params, signal),
-    enabled,
-    staleTime: 30 * 1000,
-  });
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) return;
-      const filters = JSON.parse(key);
-      void client
-        .fetchQuery({
-          queryKey: ['officialCallsOverview', filters],
-          queryFn: ({ signal }) =>
-            fetchOfficialOverview(filters || undefined, signal),
-          staleTime: 30_000,
-        })
-        .catch(() => {
-          /* Query exposes errors to its consumer. */
-        });
-    }, [client, key, enabled]),
-  );
-  return query;
 }
 
 export function useSyncStatus(enabled = true) {

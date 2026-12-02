@@ -11,7 +11,7 @@ import * as Haptics from 'expo-haptics';
 
 import { router } from 'expo-router';
 
-import { usePlacesStore } from '@/stores/placesStore';
+import { useMapAreaStore } from '@/stores/mapAreaStore';
 
 import { type MapRegionChange } from '@/components/ui/MapboxMapView';
 
@@ -94,7 +94,7 @@ export function useTerritoryView(q: TerritoryQueries) {
   const lastFittedNeighborhoodRef = useRef<string | null>(null);
   useEffect(() => {
     // Enquadra os pontos do bairro (ou da cidade, sem bairro) quando chegam pela primeira vez.
-    if (areaOnly || focusId || activeSelection.kind === 'radius' || activeSelection.kind === 'pending-current') return;
+    if (areaOnly || focusId || activeSelection.kind === 'radius') return;
     if (layers.includes('official') && !q.spatialMap.data) return;
     const fitKey = neighborhood || '__city__';
     if (lastFittedNeighborhoodRef.current === fitKey) return;
@@ -252,7 +252,7 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const filterBarProps: TerritoryFilterBarProps = useMemo(() => ({
     radiusMeters: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? selection.radiusMeters : undefined,
-    onRadiusChange: (value) => { void usePlacesStore.getState().setRadius(value); },
+    onRadiusChange: (value) => { void useMapAreaStore.getState().setRadius(value); },
     radiusLabel: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? 'Entorno 1746' : undefined,
     areaOnly,
     onClearAreaOnly: handleClearAreaOnly,
@@ -303,25 +303,19 @@ export function useTerritoryView(q: TerritoryQueries) {
     macroTheme, setMacroTheme, resetFilters,
   ]);
 
-  const waitingForLocation = activeSelection.kind === 'pending-current';
-
   const summaryLabel =
     offline
       ? 'Sem conexão'
       : q.searchPending
       ? 'Atualizando resultados…'
-      : activeSelection.kind === 'pending-current'
-        ? 'Aguardando sua localização'
-        : officialCalls.isLoading
+      : officialCalls.isLoading
         ? 'Buscando chamados…'
         : officialCalls.error && listed.length === 0
           ? 'Não conseguimos carregar os chamados'
           : `${totalCalls.toLocaleString('pt-BR')} ${totalCalls === 1 ? 'chamado' : 'chamados'}`;
 
   const summarySubLabel =
-    activeSelection.kind === 'pending-current'
-      ? 'Use sua localização ou escolha um bairro'
-      : officialCalls.error && listed.length === 0
+    officialCalls.error && listed.length === 0
       ? 'Abra a lista para tentar novamente.'
       : unlocated.length > 0
       ? `+${unlocated.length} sem ponto no mapa`
@@ -348,7 +342,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     refreshing,
     refreshAll,
     filterBarProps,
-    waitingForLocation,
     offline,
     summaryLabel,
     summarySubLabel: offline

@@ -27,17 +27,6 @@ test('public facilities (schools, health and squares) are no longer part of the 
   }
 });
 
-test('places screen: renders structured cards with icons, radius badges and map action', () => {
-  const placesPath = path.join(ROOT_DIR, 'app', 'PlacesScreen.tsx');
-  assert.ok(fs.existsSync(placesPath), 'PlacesScreen.tsx must exist');
-
-  const content = fs.readFileSync(placesPath, 'utf8');
-  assert.ok(content.includes('getPlaceIcon'), 'Must map place category icons');
-  assert.ok(content.includes('formatRadius'), 'Must format radius in meters or km');
-  assert.ok(content.includes('Ver chamados perto daqui'), 'Must provide direct map query CTA');
-  assert.ok(content.includes('styles.placeCard'), 'Must wrap places in structured card containers');
-});
-
 test('official call details: provides quick protocol share/copy pill', () => {
   const detailsPath = path.join(ROOT_DIR, 'features', 'city', 'call-details', 'OfficialCallDetailsScreen.tsx');
   assert.ok(fs.existsSync(detailsPath), 'OfficialCallDetailsScreen.tsx must exist');
@@ -56,5 +45,5 @@ test('vocabulary alignment: removes legacy Home references from help and setting
 
   assert.ok(!settingsContent.includes('na Home'), 'SettingsScreen must not refer to Home');
   assert.ok(!helpContent.includes('na Home'), 'HelpScreen must not refer to Home');
-  assert.ok(settingsContent.includes('o mapa já abrir nele'), 'SettingsScreen must refer to map focus');
+  assert.ok(!settingsContent.includes('Bairro inicial do mapa'), 'SettingsScreen must not change the map startup scope');
 });

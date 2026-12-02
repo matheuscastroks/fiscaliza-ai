@@ -19,7 +19,7 @@ import { AppBottomSheetModal, BottomSheetScrollView } from '@/components/ui/AppB
 
 import { spacing } from '@/theme';
 
-import type { RadiusMeters } from '@/features/places/types';
+import type { RadiusMeters } from '@/features/location/types';
 
 import { CIVIC_MACRO_THEMES, matchesMacroTheme } from '@/features/city/officialCategoryThemes';
 

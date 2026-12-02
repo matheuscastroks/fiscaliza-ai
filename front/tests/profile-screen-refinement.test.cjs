@@ -12,17 +12,18 @@ test('profile screen: lean identity, metrics, domicile and a short menu; account
   const content = profile + styles;
 
   assert.ok(content.includes('UserAvatar') && content.includes('useAuthStore'), 'identity bound to the session');
-  assert.ok(content.includes('useFollowStore') && content.includes('usePlacesStore'), 'metrics bound to saved calls and places');
-  assert.ok(profile.includes('title="Chamados salvos"') && profile.includes('title="Meus lugares"') && content.includes('savedCalls.length') && content.includes('places.length'), 'saved calls and places have direct navigation rows');
+  assert.ok(content.includes('useFollowStore'), 'metric bound to saved calls');
+  assert.ok(profile.includes('title="Chamados salvos"') && content.includes('savedCalls.length'), 'saved calls have a direct navigation row');
   assert.ok(content.includes('Domicílio') && content.includes('Informar meu CEP') && content.includes('<PostalCodeSheet'), 'single CEP registration in a sheet');
-  assert.ok(content.includes("'/PlacesScreen'") && !content.includes('PlacesSheet'), 'places have a single screen');
+  assert.ok(!content.includes('Meus lugares'), 'no saved places');
   assert.ok(!content.includes('Município e Bairro'), 'no redundant municipality selector');
 
   // Menu curto com componentes compartilhados
   assert.ok(profile.includes('InsetGroup') && profile.includes('ListRow'), 'menu uses shared InsetGroup/ListRow');
-  for (const path_ of ['/SettingsScreen', '/ResultsScreen', '/HelpScreen', '/AboutScreen', '/AccountScreen']) {
+  for (const path_ of ['/SettingsScreen', '/AlertsScreen', '/HelpScreen', '/AboutScreen', '/AccountScreen']) {
     assert.ok(profile.includes(path_), `menu links to ${path_}`);
   }
+  assert.ok(profile.includes('title="Solicitar serviço"') && profile.includes('OFFICIAL_WHATSAPP_URL'), 'service request opens the official WhatsApp');
   assert.ok(!profile.includes('OfficialCallRow'), 'saved calls live in the Salvos tab, not in the profile');
   assert.ok(!profile.includes('deleteAccount'), 'destructive account actions are not on the profile');
 

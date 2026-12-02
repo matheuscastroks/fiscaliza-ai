@@ -30,6 +30,8 @@ export const MAP_LAYER_GLOW = {
   fill: { fillEmissiveStrength: 1 },
 } as const;
 
+export const SELECTED_MAP_PIN = { width: 40, height: 46, faceHeight: 38, radius: 12, tip: 13 } as const;
+
 export interface MapPalette {
   styleUrl: string;
   /** Fundo enquanto os blocos do mapa carregam. */

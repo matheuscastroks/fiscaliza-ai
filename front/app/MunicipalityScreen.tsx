@@ -37,7 +37,7 @@ export default function MunicipalityScreen() {
   return (
     <AppScreen edges={['top', 'left', 'right', 'bottom']}>
       <AppHeader
-        title={linked ? 'Minha cidade' : 'Sua cidade'}
+        title="CEP residencial"
         onBack={linked ? () => goBack() : undefined}
       />
       <KeyboardAwareScrollView
@@ -47,17 +47,12 @@ export default function MunicipalityScreen() {
         <View style={{ gap: spacing.lg }}>
           <View style={{ gap: spacing.xs }}>
             <AppText variant="screenTitle" accessibilityRole="header">
-              {linked ? 'Atualizar meu CEP' : 'Onde você mora?'}
+              {linked ? 'Atualizar meu CEP' : 'Informe seu CEP residencial'}
             </AppText>
             <AppText color="muted">
-              Digite seu CEP para encontrarmos sua cidade.
+              O Fiscaliza aí cobre a capital do Rio de Janeiro. Use seu CEP para identificar seu bairro.
             </AppText>
           </View>
-          {linked && (
-            <AppText>
-              Sua cidade: {linked.name} · {linked.state}
-            </AppText>
-          )}
           <AppInput
             label="CEP residencial"
             showLabel
@@ -80,14 +75,6 @@ export default function MunicipalityScreen() {
               )}
               {Boolean(lookup.street) && (
                 <AppText color="muted">{lookup.street}</AppText>
-              )}
-              <AppText color="muted">
-                Você verá os chamados desta cidade.
-              </AppText>
-              {linked && linked.id !== lookup.municipality.id && (
-                <AppText>
-                  Seu histórico em {linked.name} será preservado.
-                </AppText>
               )}
               <AppButton
                 title="Corrigir CEP"
@@ -116,7 +103,7 @@ export default function MunicipalityScreen() {
         style={{ backgroundColor: colors.canvas, paddingHorizontal: spacing.contentPadding, paddingVertical: spacing.sm }}
       >
         <AppButton
-          title={lookup ? 'Confirmar cidade' : 'Buscar minha cidade'}
+          title={lookup ? 'Confirmar CEP' : 'Buscar CEP'}
           loading={busy || saving}
           disabled={digits.length !== 8}
           onPress={lookup ? () => void confirm() : search}

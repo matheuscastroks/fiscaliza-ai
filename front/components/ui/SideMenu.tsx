@@ -13,7 +13,6 @@ import { useTheme, useThemedStyles, spacing, layout } from '@/theme';
 import type { ThemeColors } from '@/theme/colors';
 import type { ElevationTokens } from '@/theme/elevation';
 import { useAuthStore } from '@/stores/authStore';
-import { useTerritoryStore } from '@/stores/territoryStore';
 import { useFollowStore } from '@/stores/followStore';
 
 export const useMenu = create<{
@@ -37,15 +36,9 @@ export const citizenNavigationSections: {
   items: Destination[];
 }[] = [
   {
-    title: 'Seu bairro',
-    items: [
-      { label: 'Dados do bairro', hint: 'Chamados por período e por tema', icon: 'stats-chart-outline', path: '/ResultsScreen' },
-    ],
-  },
-  {
     title: 'Aplicativo',
     items: [
-      { label: 'Preferências', hint: 'Bairro, avisos e aparência', icon: 'settings-outline', path: '/SettingsScreen' },
+      { label: 'Preferências', hint: 'Avisos e dados salvos', icon: 'settings-outline', path: '/SettingsScreen' },
       { label: 'Ajuda', hint: 'Dúvidas sobre os dados e o app', icon: 'help-circle-outline', path: '/HelpScreen' },
       { label: 'Sobre o app', hint: 'Fontes, limites e como funciona', icon: 'information-circle-outline', path: '/AboutScreen' },
     ],
@@ -67,7 +60,6 @@ export function SideMenu({
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
   const authenticated = useAuthStore((s) => s.isAuthenticated);
-  const preferred = useTerritoryStore((s) => s.preferredNeighborhood);
   const savedCount = useFollowStore((s) => s.savedCalls.length);
   const navigate = (path: Href) => onClose(() => router.push(path));
   return (
@@ -124,7 +116,7 @@ export function SideMenu({
               {user?.municipality
                 ? user.municipality.name + ' · ' + user.municipality.state
                 : authenticated
-                  ? 'Definir cidade'
+                  ? 'Informe seu CEP no Perfil'
                   : 'Seus salvos em qualquer aparelho'}
             </AppText>
             {authenticated && (
@@ -151,13 +143,12 @@ export function SideMenu({
             <View style={styles.group}>
             {section.items.map((item, index) => {
               const selected = pathname === String(item.path);
-              const hint = item.path === '/ResultsScreen' && preferred ? `Bairro preferido · ${preferred}` : item.hint;
               return (
                 <Pressable
                   key={item.label}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  accessibilityHint={hint}
+                  accessibilityHint={item.hint}
                   disabled={!visible}
                   onPress={() => navigate(item.path)}
                   style={({ pressed }) => [
@@ -172,7 +163,7 @@ export function SideMenu({
                   </View>
                   <View style={styles.flex}>
                     <AppText variant="label">{item.label}</AppText>
-                    <AppText variant="caption" color="muted" numberOfLines={1}>{hint}</AppText>
+                    <AppText variant="caption" color="muted" numberOfLines={1}>{item.hint}</AppText>
                   </View>
                   <Ionicons name="chevron-forward" size={layout.iconSize.sm} color={colors.muted} />
                 </Pressable>

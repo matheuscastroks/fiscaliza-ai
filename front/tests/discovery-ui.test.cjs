@@ -85,13 +85,16 @@ function component(file, mocks = {}) {
           CallSummary: 'CallSummary',
           CallPreview: 'CallPreview',
           callDeadlineText: () => null,
+          timelineToneColor: () => '#000',
           describeCall: (call) => ({
+            timeline: { headline: 'Faltam 3 dias', tone: 'ok' },
             title: call.serviceSubtype || call.serviceType,
             locationText: 'Rua · Bairro',
             openedLabel: 'Aberto em 01/01/2026',
             status: { label: call.officialSituation || 'Aberto', color: '#000' },
           }),
         };
+      if (name.endsWith('/CategoryIconBadge')) return { CategoryIconBadge: 'CategoryIconBadge' };
       if (name.endsWith('/AppButton')) return { AppButton: 'AppButton' };
       if (name.endsWith('/AppBrandGlyph'))
         return {
@@ -229,24 +232,21 @@ test('sidebar groups destinations, marks the current tab and closes before navig
   const visits = [];
   const ui = component('components/ui/SideMenu.tsx', {
     'expo-router': {
-      usePathname: () => '/ResultsScreen',
+      usePathname: () => '/SettingsScreen',
       router: { push: (path) => visits.push(path) },
     },
     '@/stores/authStore': {
       useAuthStore: (select) => select({ user: null, isAuthenticated: false }),
-    },
-    '@/stores/territoryStore': {
-      useTerritoryStore: (select) => select({ preferredNeighborhood: '' }),
     },
     '@/stores/followStore': {
       useFollowStore: (select) => select({ savedCalls: [] }),
     },
   });
   // Só o que não está na barra de abas, sem repetir destinos, cada um com ícone.
-  assert.equal(ui.exports.citizenDestinations.length, 4);
+  assert.equal(ui.exports.citizenDestinations.length, 3);
   assert.equal(
     new Set(ui.exports.citizenDestinations.map((x) => x.path)).size,
-    4,
+    3,
   );
   for (const tab of ['/(tabs)/TerritoryScreen', '/(tabs)/FollowScreen', '/(tabs)/ParticipateScreen', '/(tabs)/ProfileScreen']) {
     assert.ok(!ui.exports.citizenDestinations.some((x) => x.path === tab), tab + ' já está na barra de abas');
@@ -262,15 +262,15 @@ test('sidebar groups destinations, marks the current tab and closes before navig
   const explore = nodes(tree).find(
     (n) =>
       n.type === 'Pressable' &&
-      nodes(n).some((child) => child.props?.children === 'Dados do bairro'),
+      nodes(n).some((child) => child.props?.children === 'Preferências'),
   );
   assert.equal(explore.props.accessibilityState.selected, true);
-  assert.ok(ui.exports.citizenNavigationSections[0].items.some((item) => item.path === '/ResultsScreen'));
+  assert.ok(ui.exports.citizenNavigationSections[0].items.some((item) => item.path === '/SettingsScreen'));
   assert.equal(nodes(tree).filter((n) => n.props?.children === 'Entrar na conta').length, 1);
   explore.props.onPress();
   assert.equal(visits.length, 0);
   afterClose();
-  assert.equal(visits[0], '/ResultsScreen');
+  assert.equal(visits[0], '/SettingsScreen');
   const hidden = ui.render('SideMenu', { visible: false, onClose() {} });
   assert.equal(
     nodes(hidden).find((n) => n.props?.accessibilityLabel === 'Menu de navegação')?.props.accessibilityElementsHidden,

@@ -36,13 +36,13 @@ import { router, useLocalSearchParams, useIsFocused, useFocusEffect } from 'expo
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
-import { useDeviceLocation } from '@/features/places/useDeviceLocation';
+import { useDeviceLocation } from '@/features/location/useDeviceLocation';
 
 
-import { useTerritoryFilters } from '@/features/places/useTerritoryFilters';
+import { useTerritoryFilters } from '@/features/location/useTerritoryFilters';
 
 
-import { usePlacesStore } from '@/stores/placesStore';
+import { useMapAreaStore } from '@/stores/mapAreaStore';
 
 
 import { mapOverlayContext } from '@/features/territory/mapArea';
@@ -138,7 +138,7 @@ export function useTerritoryQueries() {
     north: number; south: number; east: number; west: number;
   } | null>(null);
   const [hasMovedCamera, setHasMovedCamera] = useState(false);
-  const activeSelection = usePlacesStore((s) => s.selection);
+  const activeSelection = useMapAreaStore((s) => s.selection);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAreaOnly(false);
@@ -258,7 +258,7 @@ export function useTerritoryQueries() {
     router.setParams({ lookup: undefined, lookupRequest: undefined });
   }, [lookup, lookupRequest, setFiltersOpen]));
   const { captureLocation, busy: locating, error: locationError } = useDeviceLocation();
-  const capturedLocation = usePlacesStore((s) => s.deviceLocation);
+  const capturedLocation = useMapAreaStore((s) => s.deviceLocation);
   const mapOverlay = useMemo(() => mapOverlayContext(selection, capturedLocation, areaOnly || Boolean(routeNeighborhoodId)),
     [selection, capturedLocation, areaOnly, routeNeighborhoodId]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);

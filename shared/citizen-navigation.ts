@@ -1,20 +1,16 @@
 const PUBLIC = new Set([
   'calls',
-  'neighborhoods',
   'LoginScreen',
   'RegisterScreen',
   'AboutScreen',
   'HelpScreen',
   'OnboardingScreen',
   'SettingsScreen',
-  'PlacesScreen',
+  'AlertsScreen',
   'OfficialServicesScreen',
   'OfficialCallDetailsScreen',
-  'NeighborhoodScreen',
-  'ResultsScreen',
   '+not-found',
   'AccountScreen',
-  'NeighborhoodVolumeScreen',
 ]);
 export function isPublicCitizenRoute(segments: readonly string[]): boolean {
   if (!segments[0]) return true;

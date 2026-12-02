@@ -22,7 +22,6 @@ test('territorial discovery and local places remain accessible without authentic
   );
   for (const segments of [
     ['calls', '[id]'],
-    ['neighborhoods', '[id]'],
     ['LoginScreen'],
     ['RegisterScreen'],
     ['AboutScreen'],
@@ -36,9 +35,8 @@ test('territorial discovery and local places remain accessible without authentic
     ['(tabs)', 'ProfileScreen'],
     ['+not-found'],
     ['SettingsScreen'],
-    ['PlacesScreen'],
+    ['AlertsScreen'],
     ['OfficialCallDetailsScreen'],
-    ['NeighborhoodScreen'],
   ])
     assert.equal(publicRoute(segments), true);
   for (const segments of [

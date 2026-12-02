@@ -2,7 +2,7 @@
 // poucos viram cartões lado a lado, uma quantidade média abre a lista e
 // grupos grandes aproximam o mapa, que é o que a pessoa costuma querer.
 
-export const CLUSTER_CAROUSEL_MAX = 20;
+export const CLUSTER_CAROUSEL_MAX = 19;
 export const CLUSTER_LIST_MAX = 30;
 export const CLUSTER_ZOOM_STEP = 2;
 /** Acima deste zoom os pontos quase coincidem: aproximar mais não separa o grupo. */

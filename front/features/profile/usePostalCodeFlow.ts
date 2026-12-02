@@ -59,7 +59,7 @@ export function usePostalCodeFlow(initial = '') {
       setError(
         caught instanceof Error
           ? caught.message
-          : 'Não conseguimos confirmar. Sua cidade não foi alterada.',
+          : 'Não conseguimos confirmar. Tente salvar o CEP novamente.',
       );
       return false;
     } finally {

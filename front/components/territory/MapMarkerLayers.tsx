@@ -3,6 +3,8 @@ import { MAP_LAYER_GLOW, mapPalette } from '@/theme/map';
 import { MAP_CELL_POINTS_MAX } from '@/shared/official-map';
 import type { buildMarkersFeatureCollection } from '@/features/territory/mapboxGeometry';
 
+const EMPTY_MARKERS = { type: 'FeatureCollection', features: [] };
+
 type Props = {
   Mapbox: Record<string, React.ComponentType<any>>;
   shapeSourceRef: React.Ref<any>;
@@ -13,6 +15,7 @@ type Props = {
 };
 export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selectedMarkerShape, handleShapePress, isDark }: Props) {
   const palette = mapPalette(isDark);
+  const visiblePoint = ['!=', ['get', 'id'], selectedMarkerShape?.features[0]?.properties.id ?? ''];
   return <>
         <Mapbox.ShapeSource
           ref={shapeSourceRef}
@@ -55,7 +58,7 @@ export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selected
           />
           <Mapbox.CircleLayer
             id="unclustered-point"
-            filter={['all', ['!', ['has', 'point_count']], ['!', ['has', 'icon']]]}
+            filter={['all', ['!', ['has', 'point_count']], visiblePoint, ['!', ['has', 'icon']]]}
             style={{ ...MAP_LAYER_GLOW.circle,
               circleColor: ['get', 'color'],
               circleRadius: 8,
@@ -66,34 +69,23 @@ export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selected
           {/* Ponto com categoria: ícone da categoria geral do tipo. */}
           <Mapbox.SymbolLayer
             id="unclustered-icon"
-            filter={['all', ['!', ['has', 'point_count']], ['has', 'icon']]}
+            filter={['all', ['!', ['has', 'point_count']], visiblePoint, ['has', 'icon']]}
             style={{ ...MAP_LAYER_GLOW.symbol, iconImage: ['get', 'icon'], iconAllowOverlap: true, iconIgnorePlacement: true }}
           />
         </Mapbox.ShapeSource>
 
-        {selectedMarkerShape && (
-          <Mapbox.ShapeSource
-            id="selected-marker-source"
-            shape={selectedMarkerShape}
-          >
-            <Mapbox.CircleLayer
-              id="selected-marker-halo"
-              style={{ ...MAP_LAYER_GLOW.circle,
-                circleColor: ['get', 'color'],
-                circleOpacity: ['case', ['has', 'icon'], 0.3, 1],
-                circleRadius: ['case', ['has', 'icon'], 24, 13],
-                circleStrokeWidth: 3.5,
-                circleStrokeColor: palette.markerStroke,
-              }}
-            />
-            {/* O selecionado repete o ícone, maior, acima do halo. */}
-            <Mapbox.SymbolLayer
-              id="selected-marker-icon"
-              filter={['has', 'icon']}
-              style={{ ...MAP_LAYER_GLOW.symbol, iconImage: ['get', 'icon'], iconSize: 1.25, iconAllowOverlap: true, iconIgnorePlacement: true }}
-            />
-          </Mapbox.ShapeSource>
-        )}
+        <Mapbox.ShapeSource id="selected-marker-source" shape={selectedMarkerShape ?? EMPTY_MARKERS}>
+          <Mapbox.SymbolLayer
+            id="selected-marker-pin"
+            style={{
+              ...MAP_LAYER_GLOW.symbol,
+              iconImage: ['concat', 'selected-', ['coalesce', ['get', 'icon'], 'call-theme-general']],
+              iconAnchor: 'bottom',
+              iconAllowOverlap: true,
+              iconIgnorePlacement: true,
+            }}
+          />
+        </Mapbox.ShapeSource>
 
   </>;
 }

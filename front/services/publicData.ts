@@ -3,7 +3,6 @@ import type { TerritoryLocationResolution,
   PublicSource,
   NeighborhoodSummary,
   NeighborhoodBoundary,
-  NeighborhoodOverview,
 } from '@/shared/public-data';
 
 export function fetchTerritoryLocation(point: { latitude: number; longitude: number }, signal?: AbortSignal) {
@@ -26,14 +25,3 @@ export const fetchNeighborhoodBoundary = (id: string, signal?: AbortSignal) =>
   );
 export const fetchPublicSources = (signal?: AbortSignal) =>
   request<PublicSource[]>('/data-sources', 'GET', undefined, signal);
-export const fetchNeighborhoodOverview = (
-  id: string,
-  dates: { startDate: string; endDate: string },
-  signal?: AbortSignal,
-) =>
-  request<NeighborhoodOverview>(
-    `/neighborhoods/${encodeURIComponent(id)}/overview?${new URLSearchParams(dates)}`,
-    'GET',
-    undefined,
-    signal,
-  );

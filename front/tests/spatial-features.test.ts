@@ -11,7 +11,7 @@ test('células com até 5 chamados viram pontos com tipo; as maiores seguem como
   const big = { key: '2:2', id: null, count: 40, latitude: -22.95, longitude: -43.1, ...box, points: null };
   const legacy = { key: '3:3', id: null, count: 3, latitude: -22.96, longitude: -43.15, ...box };
   const cells = expandSmallCells([small, big, legacy]);
-  assert.deepEqual(cells.map((c) => [c.key, c.id, c.count]), [['1:1:a', 'a', 1], ['1:1:b', 'b', 1], ['2:2', null, 40], ['3:3', null, 3]]);
+  assert.deepEqual(cells.map((c) => [c.key, c.id, c.count]), [['call:a', 'a', 1], ['call:b', 'b', 1], ['2:2', null, 40], ['3:3', null, 3]]);
   assert.equal(cells[0].serviceType, 'Iluminação Pública');
   assert.deepEqual([cells[1].latitude, cells[1].north, cells[1].south], [-22.92, -22.92, -22.92]);
   const shape = spatialFeatures(cells);
@@ -64,4 +64,18 @@ test('only singleton cells with a known category get an icon; groups stay circle
   assert.equal(shape.features[0].properties.icon, 'call-theme-lighting');
   assert.equal('icon' in shape.features[1].properties, false);
   assert.equal('icon' in shape.features[2].properties, false);
+});
+
+test('coincident calls have one selectable count while nearby points keep their identity', () => {
+  const shared = { latitude: -22.91, longitude: -43.21, serviceType: 'Iluminação', serviceSubtype: 'Lâmpada' };
+  const cell = {
+    key: 'old-grid', id: null, count: 3, latitude: shared.latitude, longitude: shared.longitude,
+    north: -22.9, south: -23, east: -43.2, west: -43.3,
+    points: [{ ...shared, id: 'a' }, { ...shared, id: 'b' }, { ...shared, id: 'c', latitude: -22.9101 }],
+  };
+  const features = expandSmallCells([cell]);
+  assert.deepEqual(features.map(({ key, id, count }) => [key, id, count]), [
+    ['coordinate:-43.21:-22.91', null, 2], ['call:c', 'c', 1],
+  ]);
+  assert.deepEqual(expandSmallCells([{ ...cell, key: 'new-grid' }]), features);
 });

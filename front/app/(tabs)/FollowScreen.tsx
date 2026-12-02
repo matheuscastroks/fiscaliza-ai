@@ -17,7 +17,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { SlidingTabs } from '@/components/ui/SlidingTabs';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { OfficialCallRow } from '@/components/official/OfficialCallRow';
-import { IllustratedEmptyState } from '@/features/onboarding/IllustratedEmptyState';
+import { AppEmptyState } from '@/components/ui/AppEmptyState';
 import { useAuthStore } from '@/stores/authStore';
 import { hasPendingSavedChanges, useFollowStore, type FollowStatusFilter } from '@/stores/followStore';
 import { useSavedRefresh } from '@/features/city/useSavedRefresh';
@@ -202,8 +202,8 @@ export default function FollowScreen() {
         }
         ListEmptyComponent={
           hydrated ? (
-            <IllustratedEmptyState
-              kind="territory"
+            <AppEmptyState
+              icon="bookmark-outline"
               title={
                 savedCalls.length
                   ? 'Nenhum chamado neste filtro'

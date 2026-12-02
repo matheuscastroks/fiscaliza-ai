@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { useNeighborhoods } from '@/features/territory/usePublicData';
-import { useTerritoryStore } from '@/stores/territoryStore';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { normalizeNeighborhood } from '@/shared/neighborhood';
 import { useOfficialFilters } from '@/features/city/useOfficialCalls';
@@ -22,7 +21,6 @@ export function NeighborhoodPicker({
   triggerLabel?: string;
 }) {
   const boundaries = useNeighborhoods();
-  const home = useTerritoryStore((s) => s.preferredNeighborhood);
   const boundaryNames = boundaries.data;
   const boundaryLabels = useMemo(() => boundaryNames?.map(x => x.name), [boundaryNames]);
   // Nem todo bairro tem limite cadastrado; os nomes dos filtros do 1746 completam a lista.
@@ -41,8 +39,6 @@ export function NeighborhoodPicker({
   }, [boundaryLabels, officialNames, fallbackOptions]);
 
   const { currentValue, selectOptions } = useMemo(() => {
-    const normalizedHome = normalizeNeighborhood(home || '');
-
     // Pre-calculate normalized names to avoid thousands of repetitive regex operations during sort
     const normMap = new Map<string, string>();
     const getNorm = (name: string) => {
@@ -54,13 +50,7 @@ export function NeighborhoodPicker({
       return n;
     };
 
-    const sorted = [...canonical].sort((a, b) => {
-      const normA = getNorm(a);
-      const normB = getNorm(b);
-      if (normA === normalizedHome) return -1;
-      if (normB === normalizedHome) return 1;
-      return neighborhoodCollator.compare(a, b);
-    });
+    const sorted = [...canonical].sort(neighborhoodCollator.compare);
 
     const normValue = normalizeNeighborhood(value || '');
     const hasValue = value && sorted.some((opt) => getNorm(opt) === normValue);
@@ -78,7 +68,7 @@ export function NeighborhoodPicker({
       currentValue: matched,
       selectOptions: selectOpts,
     };
-  }, [canonical, home, value]);
+  }, [canonical, value]);
 
   return (
     <AppSelect

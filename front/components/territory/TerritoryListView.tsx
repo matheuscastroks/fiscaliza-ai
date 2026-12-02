@@ -18,7 +18,7 @@ import {
 } from '@/components/territory/TerritoryFilterBar';
 import { createCityStyles } from '@/features/city/CityUI';
 import { ScreenState } from '@/components/ui/ScreenState';
-import { IllustratedEmptyState } from '@/features/onboarding/IllustratedEmptyState';
+import { AppEmptyState } from '@/components/ui/AppEmptyState';
 import type { TerritoryLayer } from '@/features/territory/selectors';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import { spacing } from '@/theme/spacing';
@@ -36,7 +36,6 @@ export interface TerritoryListViewProps {
   onRetryMap?: () => void;
   onBackToMap?: () => void;
   /** Recorte "localização atual" sem posição: explica e oferece capturar ou escolher um bairro. */
-  locationPrompt?: { onUseLocation: () => void };
   listRef: React.RefObject<FlatList<Entry> | null>;
   listOffsetRef: React.MutableRefObject<number>;
   restoreListOffsetRef: React.MutableRefObject<boolean>;
@@ -69,7 +68,6 @@ function TerritoryListViewComponent({
   offline = false,
   onRetryMap,
   onBackToMap,
-  locationPrompt,
   listRef,
   listOffsetRef,
   restoreListOffsetRef,
@@ -120,9 +118,7 @@ function TerritoryListViewComponent({
     [listed.length, totalCalls],
   );
 
-  const sectionHeading = locationPrompt
-    ? 'Aguardando localização'
-    : `${countLabel} ${areaOnly ? 'na área visível' : 'nesta área'}`;
+  const sectionHeading = `${countLabel} ${areaOnly ? 'na área visível' : 'nesta área'}`;
 
   const headerNotice = (
     <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
@@ -158,15 +154,6 @@ function TerritoryListViewComponent({
 
   const footerContent = (
     <View style={{ gap: spacing.md, marginTop: spacing.md }}>
-      {locationPrompt && (
-        <IllustratedEmptyState
-          kind="territory"
-          height={96}
-          title="Aguardando sua localização"
-          description="Para ver chamados perto de você, permita a localização. Ou escolha um bairro."
-          action={{ title: 'Usar minha localização', onPress: locationPrompt.onUseLocation }}
-        />
-      )}
       {!offline && layers.includes('official') && hasMoreCalls && (
         <AppButton
           title={officialQuery.isFetchingNextPage
@@ -185,8 +172,8 @@ function TerritoryListViewComponent({
         listed.length === 0 &&
         layers.length === 1 &&
         layers[0] === 'official' && (
-          <IllustratedEmptyState
-            kind="territory"
+          <AppEmptyState
+            icon="search-outline"
             title="Nenhum chamado por aqui"
             description="Não achamos chamados com esses filtros. Tente limpar os filtros."
             action={{

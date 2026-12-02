@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 function load() {
   const mod = { exports: {} };
-  const source = ts.transpileModule(fs.readFileSync('features/places/deviceLocation.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const source = ts.transpileModule(fs.readFileSync('features/location/deviceLocation.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   vm.runInThisContext('(function(module,exports){' + source + '\n})')(mod, mod.exports);
   return mod.exports.captureDeviceLocation;
 }

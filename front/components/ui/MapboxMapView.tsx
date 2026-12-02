@@ -13,7 +13,7 @@ import Constants from 'expo-constants';
 import { mapPerformanceEvent } from '@/features/territory/mapPerformance';
 import { circleFeature, pointFeature, type MapSearchArea } from '@/features/territory/mapArea';
 import { useMapCamera, type CameraBounds, type CameraPadding } from '@/features/territory/useMapCamera';
-import type { CapturedDeviceLocation } from '@/features/places/types';
+import type { CapturedDeviceLocation } from '@/features/location/types';
 import { MapAreaLayers, MapPositionLayers } from '@/components/territory/MapAreaLayers';
 import { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection, zoomToFitBounds } from '@/features/territory/mapboxGeometry';
 import { CallMarkerImages } from '@/components/territory/CallMarkerImages';
@@ -138,6 +138,7 @@ export function isMapboxAvailable(): boolean {
 
 const memoComponent = memo || ((c: any) => c);
 /** Níveis de zoom além do encaixe exato do município permitidos ao afastar. */
+const EMPTY_MARKERS_SHAPE = { type: 'FeatureCollection' as const, features: [] };
 const MUNICIPALITY_ZOOM_OUT_MARGIN = 1;
 
 export const MapboxMapView = memoComponent(function MapboxMapView({
@@ -254,7 +255,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   const centerPoint = useMemo(() => {
     if (!searchArea || !searchCircle) return null;
     const matchesDevice = deviceLocation?.latitude === searchArea.latitude && deviceLocation?.longitude === searchArea.longitude;
-    return searchArea.source === 'place' || !matchesDevice ? pointFeature(searchArea) : null;
+    return !matchesDevice ? pointFeature(searchArea) : null;
   }, [searchArea, searchCircle, deviceLocation]);
 
   useMapCamera(cameraRef, { latitude: region.latitude, longitude: region.longitude, zoom, bounds: region.bounds },
@@ -428,11 +429,11 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
 
         <MapAreaLayers Mapbox={Mapbox} searchCircle={searchCircle} accuracyCircle={accuracyCircle} isDark={isDark} />
 
-        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} isDark={isDark} knownIcons={knownIcons} onSelectionError={onSpatialSelectionError} onSelect={cell => {
+        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} isDark={isDark} knownIcons={knownIcons} selectedId={selectedId} onSelectionError={onSpatialSelectionError} onSelect={cell => {
           if (cell.id && cell.count === 1) onMarkerClick?.(cell.id);
           else onSpatialCellPress?.(cell);
         }} />}
-        <MapMarkerLayers Mapbox={Mapbox} shapeSourceRef={shapeSourceRef} markersShape={spatialCells ? { type: 'FeatureCollection', features: [] } : markersShape} selectedMarkerShape={selectedMarkerShape} handleShapePress={handleShapePress} isDark={isDark} />
+        <MapMarkerLayers Mapbox={Mapbox} shapeSourceRef={shapeSourceRef} markersShape={spatialCells ? EMPTY_MARKERS_SHAPE : markersShape} selectedMarkerShape={selectedMarkerShape} handleShapePress={handleShapePress} isDark={isDark} />
 
         <MapPositionLayers Mapbox={Mapbox} centerPoint={centerPoint} devicePoint={devicePoint} isDark={isDark} />
 

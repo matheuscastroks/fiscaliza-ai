@@ -32,9 +32,8 @@ import { AnimatedBrandSplash } from '@/components/ui/AnimatedBrandSplash';
 import { SignOutSheet } from '@/components/ui/SignOutSheet';
 import { useFollowStore, setSavedCallsAccountApi } from '@/stores/followStore';
 import { savedCallsAccountApi } from '@/services/savedCalls';
-import { useTerritoryStore } from '@/stores/territoryStore';
 import { useTerritoryFilterStore } from '@/stores/territoryFilterStore';
-import { usePlacesStore } from '@/stores/placesStore';
+import { useMapAreaStore } from '@/stores/mapAreaStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import * as Notifications from 'expo-notifications';
 
@@ -106,16 +105,12 @@ function RootLayout() {
       .getState()
       .setScope(userId, municipalityId)
       .then(() => useNotificationStore.getState().resync());
-    void usePlacesStore.getState().setScope(userId, municipalityId, user?.neighborhood || '');
-    void useTerritoryStore
-      .getState()
-      .setScope(userId, municipalityId, user?.neighborhood || '');
+    useMapAreaStore.getState().setScope(userId, municipalityId);
   }, [
     isReady,
     isAuthenticated,
     user?.id,
     user?.municipality?.id,
-    user?.neighborhood,
   ]);
   const appReady =
     onboardingReady && isReady && (fontsLoaded || Boolean(fontError));
@@ -128,9 +123,17 @@ function RootLayout() {
     const id = lastResponse.notification.request.identifier;
     if (handledResponse.current === id) return;
     handledResponse.current = id;
-    const callId = lastResponse.notification.request.content.data?.callId;
+    const data = lastResponse.notification.request.content.data;
+    const callId = data?.callId;
+    const neighborhoodId = data?.neighborhoodId;
     if (typeof callId === 'string' && callId)
       router.push({ pathname: '/calls/[id]', params: { id: callId } });
+    // Resumo do bairro: abre o mapa já no bairro.
+    else if (typeof neighborhoodId === 'string' && neighborhoodId)
+      router.navigate({
+        pathname: '/(tabs)/TerritoryScreen',
+        params: { neighborhoodId, layer: 'official', scopeRequest: String(Date.now()) },
+      });
   }, [appReady, lastResponse]);
   useEffect(() => {
     if (appReady) {

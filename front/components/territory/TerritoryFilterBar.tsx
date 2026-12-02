@@ -18,9 +18,9 @@ import { CitySearch } from '@/components/ui/CitySearch';
 
 import { layout, spacing } from '@/theme';
 
-import { PlaceSelector } from '@/features/places/PlaceSelector';
+import { MapAreaSelector } from '@/features/location/MapAreaSelector';
 
-import type { RadiusMeters } from '@/features/places/types';
+import type { RadiusMeters } from '@/features/location/types';
 
 import { fontSizes } from '@/theme/typography';
 
@@ -98,8 +98,7 @@ function TerritoryFilterBarComponent({
   const searchCollapsed = !searchOpen && !search && !requestedSearch;
 
   const locationTrigger = (
-    <PlaceSelector
-      prompt={false}
+    <MapAreaSelector
       areaOnly={areaOnly}
       onClearAreaOnly={onClearAreaOnly}
       renderTrigger={({ onPress, summary, shortSummary }) => (

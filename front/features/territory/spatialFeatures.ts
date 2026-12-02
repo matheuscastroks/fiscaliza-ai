@@ -3,14 +3,14 @@ import type { OfficialCall } from '@/shared/contracts';
 import type { TypedMapCell } from '@/features/territory/markerIcons';
 
 export type SpatialClusterSelection = OfficialMapCell & {
-  members?: readonly MapViewport[];
+  members?: readonly (MapViewport & { id?: string | null })[];
 };
 
-export function belongsToSpatialCluster(call: Pick<OfficialCall, 'latitude' | 'longitude'>, selection: SpatialClusterSelection) {
+export function belongsToSpatialCluster(call: Pick<OfficialCall, 'latitude' | 'longitude'> & { id?: string }, selection: SpatialClusterSelection) {
   if (!selection.members) return true;
   const { latitude, longitude } = call;
   return latitude != null && longitude != null && selection.members.some(
-    ({ south, north, west, east }) =>
+    ({ id, south, north, west, east }) => id && call.id ? id === call.id :
       latitude >= south && latitude <= north && longitude >= west && longitude <= east,
   );
 }
@@ -21,12 +21,26 @@ export function belongsToSpatialCluster(call: Pick<OfficialCall, 'latitude' | 'l
 export function expandSmallCells(cells: OfficialMapCell[]): TypedMapCell[] {
   return cells.flatMap((cell): TypedMapCell[] => {
     if (!cell.points?.length || cell.points.length !== cell.count) return [cell];
-    return cell.points.map((point) => ({
-      key: `${cell.key}:${point.id}`, id: point.id, count: 1,
-      latitude: point.latitude, longitude: point.longitude,
-      north: point.latitude, south: point.latitude, east: point.longitude, west: point.longitude,
-      serviceType: point.serviceType, serviceSubtype: point.serviceSubtype,
-    }));
+    const byCoordinate = new Map<string, typeof cell.points>();
+    for (const point of cell.points) {
+      const coordinate = `${point.longitude}:${point.latitude}`;
+      const group = byCoordinate.get(coordinate);
+      if (group) group.push(point);
+      else byCoordinate.set(coordinate, [point]);
+    }
+    return Array.from(byCoordinate, ([coordinate, group]) => {
+      const [point] = group;
+      const shared = group.length > 1;
+      return {
+        key: shared ? `coordinate:${coordinate}` : `call:${point.id}`,
+        id: shared ? null : point.id,
+        count: group.length,
+        latitude: point.latitude, longitude: point.longitude,
+        north: point.latitude, south: point.latitude, east: point.longitude, west: point.longitude,
+        serviceType: shared ? undefined : point.serviceType,
+        serviceSubtype: shared ? undefined : point.serviceSubtype,
+      };
+    });
   });
 }
 

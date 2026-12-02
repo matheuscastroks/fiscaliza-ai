@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clusterAction, clusterZoomTarget } from '../features/territory/clusterAction.ts';
 
-test('até 20 chamados viram cartões, de 21 a 30 abrem a lista e acima disso o mapa aproxima', () => {
+test('até 19 chamados viram cartões, de 21 a 30 abrem a lista e acima disso o mapa aproxima', () => {
   assert.equal(clusterAction(2, 13), 'carousel');
-  assert.equal(clusterAction(20, 13), 'carousel');
+  assert.equal(clusterAction(19, 13), 'carousel');
+  assert.equal(clusterAction(20, 13), 'list');
   assert.equal(clusterAction(21, 13), 'list');
   assert.equal(clusterAction(30, 13), 'list');
   assert.equal(clusterAction(31, 13), 'zoom');

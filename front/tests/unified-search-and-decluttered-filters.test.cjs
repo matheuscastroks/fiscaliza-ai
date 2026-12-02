@@ -5,18 +5,18 @@ const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-test('unified search: PlaceSelector supports custom renderTrigger for inline capsules', () => {
-  const placeSelectorPath = path.join(ROOT_DIR, 'features', 'places', 'PlaceSelector.tsx');
-  assert.ok(fs.existsSync(placeSelectorPath), 'PlaceSelector.tsx must exist');
+test('unified search: MapAreaSelector supports custom renderTrigger for inline capsules', () => {
+  const mapAreaSelectorPath = path.join(ROOT_DIR, 'features', 'location', 'MapAreaSelector.tsx');
+  assert.ok(fs.existsSync(mapAreaSelectorPath), 'MapAreaSelector.tsx must exist');
 
-  const content = fs.readFileSync(placeSelectorPath, 'utf8');
+  const content = fs.readFileSync(mapAreaSelectorPath, 'utf8');
   assert.ok(
     content.includes('renderTrigger'),
-    'PlaceSelector must accept renderTrigger prop',
+    'MapAreaSelector must accept renderTrigger prop',
   );
   assert.ok(
     content.includes('shortSummary'),
-    'PlaceSelector must compute shortSummary for compact inline pills',
+    'MapAreaSelector must compute shortSummary for compact inline pills',
   );
 });
 
@@ -101,15 +101,15 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
   );
 });
 
-test('place selector: prioritizes neighborhood search and groups secondary actions', () => {
-  const placeSelectorPath = path.join(ROOT_DIR, 'features', 'places', 'PlaceSelector.tsx');
-  const content = ['PlaceSelector.tsx', 'PlaceSelectorSheet.tsx', 'PlaceSelector.styles.ts']
-    .map((name) => fs.readFileSync(path.join(path.dirname(placeSelectorPath), name), 'utf8'))
+test('map area selector: prioritizes neighborhood search and groups secondary actions', () => {
+  const mapAreaSelectorPath = path.join(ROOT_DIR, 'features', 'location', 'MapAreaSelector.tsx');
+  const content = ['MapAreaSelector.tsx', 'MapAreaSheet.tsx']
+    .map((name) => fs.readFileSync(path.join(path.dirname(mapAreaSelectorPath), name), 'utf8'))
     .join(String.fromCharCode(10));
 
   assert.ok(
     content.includes('BottomSheetScrollView'),
-    'PlaceSelector bottom sheet must use BottomSheetScrollView for smooth scrolling',
+    'MapAreaSelector bottom sheet must use BottomSheetScrollView for smooth scrolling',
   );
   assert.ok(content.indexOf('triggerLabel="Buscar bairro"') < content.indexOf('title="Outras áreas"'));
   assert.ok(content.includes('Área em uso'));

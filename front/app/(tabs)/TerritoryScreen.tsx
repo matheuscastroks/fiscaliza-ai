@@ -30,8 +30,6 @@ import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
 
 import { AppToast } from '@/components/ui/AppToast';
-import { openExternal } from '@/services/openExternal';
-import { OFFICIAL_WHATSAPP_URL } from '@/features/city/OfficialChannel';
 
 import { spacing } from '@/theme/spacing';
 
@@ -39,7 +37,8 @@ import { MapboxMapView } from '@/components/ui/MapboxMapView';
 
 import { TerritoryCallSummary } from '@/components/territory/TerritoryCallSummary';
 import { TerritoryClusterList } from '@/components/territory/TerritoryClusterList';
-import { clusterAction, clusterZoomTarget } from '@/features/territory/clusterAction';
+import { TerritoryClusterCarousel } from '@/components/territory/TerritoryClusterCarousel';
+import { CLUSTER_CAROUSEL_MAX, clusterAction, clusterZoomTarget } from '@/features/territory/clusterAction';
 import type { Entry } from '@/components/territory/TerritoryPreviewCard';
 import { belongsToSpatialCluster } from '@/features/territory/spatialFeatures';
 
@@ -138,7 +137,6 @@ export function TerritoryContent() {
     filterBarProps,
     summaryLabel,
     offline,
-    waitingForLocation,
     summarySubLabel,
   } = useTerritoryController();
 
@@ -157,6 +155,7 @@ export function TerritoryContent() {
   const closeResults = useCallback(() => router.setParams({ territoryResults: undefined }), []);
   const showCluster = Boolean(clusterCell || selectedClusterEntries.length);
   const clusterTotal = clusterCell?.count ?? selectedCluster?.count ?? selectedClusterEntries.length;
+  const showCarousel = mapAvailable && !resultsOpen && showCluster && clusterTotal <= CLUSTER_CAROUSEL_MAX;
   const clusterKey = clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',');
   const pickedEntry = picked && picked.cluster === clusterKey ? picked.entry : null;
   const setPickedEntry = useCallback(
@@ -164,7 +163,7 @@ export function TerritoryContent() {
     [clusterKey],
   );
   const summaryEntry = showCluster ? pickedEntry : selectedEntry;
-  const sheetMode: 'call' | 'cluster' | null = !mapAvailable || resultsOpen ? null
+  const sheetMode: 'call' | 'cluster' | null = !mapAvailable || resultsOpen || showCarousel ? null
     : summaryEntry ? 'call' : showCluster ? 'cluster' : null;
   const handleMapClick = useCallback(() => {
     setPicked(null);
@@ -177,6 +176,13 @@ export function TerritoryContent() {
       .map((item) => ({ type: 'official', item }))
     : selectedClusterEntries, [clusterCell, clusterCalls.data?.calls, selectedClusterEntries]);
 
+  const { fetchNextPage: fetchMoreCluster, hasNextPage: clusterHasMore, isFetching: clusterFetching, isError: clusterError } = clusterCalls;
+  useEffect(() => {
+    if (showCarousel && clusterCell && !offline && clusterEntries.length < clusterTotal && clusterHasMore && !clusterFetching && !clusterError) {
+      void fetchMoreCluster();
+    }
+  }, [showCarousel, clusterCell, offline, clusterEntries.length, clusterTotal, clusterHasMore, clusterFetching, clusterError, fetchMoreCluster]);
+
   // O sheet sobe da base da tela por cima da barra de abas.
   const navigation = useNavigation();
   const hideTabBar = isFocused && sheetMode !== null;
@@ -185,7 +191,7 @@ export function TerritoryContent() {
   }, [navigation, hideTabBar]);
 
   useEffect(() => {
-    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !sheetMode)) return;
+    if (!isFocused || !mapAvailable || filtersOpen || (!resultsOpen && !sheetMode && !showCarousel)) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (resultsOpen) closeResults();
       else if (showCluster && pickedEntry) setPickedEntry(null);
@@ -193,7 +199,7 @@ export function TerritoryContent() {
       return true;
     });
     return () => subscription.remove();
-  }, [closeResults, isFocused, mapAvailable, filtersOpen, sheetMode, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
+  }, [closeResults, isFocused, mapAvailable, filtersOpen, sheetMode, showCarousel, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
 
   // Grupos grandes aproximam o mapa em vez de abrir uma lista enorme.
   const zoomIntoCluster = useCallback((point: { latitude: number; longitude: number; count: number }) => {
@@ -231,7 +237,6 @@ export function TerritoryContent() {
 
   const territoryList = (
     <TerritoryListView
-          locationPrompt={waitingForLocation ? { onUseLocation: () => { void locate(); } } : undefined}
           visible={isFocused}
           onBackToMap={resultsOpen ? closeResults : undefined}
           onRetryMap={mapFailed ? () => setMapFailed(false) : undefined}
@@ -347,7 +352,7 @@ export function TerritoryContent() {
       )}
 
       {/* Botão Contextual Flutuante: Buscar Nesta Área (só aparece se moveu a câmera ou se área estiver ativa) */}
-      {mapAvailable && !sheetMode && (hasMovedCamera || areaOnly) && (
+      {mapAvailable && !sheetMode && !showCarousel && (hasMovedCamera || areaOnly) && (
         <View style={[styles.contextualAreaPillContainer, { top: headerHeight + spacing.xs }]}>
           <Pressable
             accessibilityRole="button"
@@ -367,26 +372,8 @@ export function TerritoryContent() {
         </View>
       )}
 
-      {/* Solicitar serviço: o app só abre o WhatsApp do 1746, que registra o pedido. */}
-      {!keyboardVisible && !sheetMode && (
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Solicitar serviço no WhatsApp do 1746"
-          onPress={() => {
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            void openExternal(OFFICIAL_WHATSAPP_URL).then((ok) => {
-              if (!ok) setToastMessage('Não conseguimos abrir o WhatsApp. Ligue para o 1746.');
-            });
-          }}
-          style={({ pressed }) => [styles.reportButton, { bottom: floatBottom + spacing.sm }, pressed && styles.buttonPressed]}
-        >
-          <Ionicons name="logo-whatsapp" size={layout.iconSize.md} color={colors.onAccent} />
-          <AppText variant="label" style={{ color: colors.onAccent }}>Solicitar serviço</AppText>
-        </Pressable>
-      )}
-
       {/* Dock Vertical Direita: Controles Rápidos do Mapa (Posição e Enquadrar) */}
-      {mapAvailable && !keyboardVisible && !sheetMode && (
+      {mapAvailable && !keyboardVisible && !sheetMode && !showCarousel && (
         <View style={[styles.rightMapDock, { bottom: floatBottom + spacing.sm }]}>
           <Pressable
             accessibilityRole="button"
@@ -438,6 +425,20 @@ export function TerritoryContent() {
 
 
       {/* Ponto ou grupo escolhido: o sheet sobe por cima do mapa. Puxar para baixo fecha. */}
+      {showCarousel && (
+        <TerritoryClusterCarousel
+          key={clusterKey}
+          entries={clusterEntries}
+          total={clusterTotal}
+          loading={Boolean(clusterCell && clusterFetching)}
+          error={Boolean(clusterCell && clusterError)}
+          offline={offline}
+          bottomOffset={floatBottom + spacing.md}
+          onOpen={openEntry}
+          onClose={handleMapClick}
+          onRetry={() => { void clusterCalls.refetch(); }}
+        />
+      )}
       {sheetMode && (
         <BottomSheet
           key={sheetMode === 'call' ? `call:${summaryEntry?.item.id}` : `cluster:${clusterKey}`}
@@ -513,12 +514,6 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     },
     topFloatingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingHorizontal: spacing.md, gap: 8 },
     contextualAreaPillContainer: { position: 'absolute', alignSelf: 'center', zIndex: 45 },
-    reportButton: {
-      ...elevation?.floating,
-      position: 'absolute', left: spacing.md, zIndex: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-      minHeight: layout.touchTarget.minHeight, paddingHorizontal: spacing.md, borderRadius: layout.radius.pill,
-      backgroundColor: colors.accent,
-    },
     rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
     bottomFloatingContainer: { position: 'absolute', left: spacing.md, right: spacing.md, zIndex: 40, gap: 8 },
     dockCircleButton: {

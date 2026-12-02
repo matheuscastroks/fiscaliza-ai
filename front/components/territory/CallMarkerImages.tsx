@@ -5,7 +5,7 @@ import { OFFICIAL_CATEGORIES_THEMES } from '@/features/city/officialCategoryThem
 import { markerIconName } from '@/features/territory/markerIcons';
 import type { ServiceThemeId } from '@/shared/service-themes';
 import { layout } from '@/theme/layout';
-import { mapPalette } from '@/theme/map';
+import { mapPalette, SELECTED_MAP_PIN } from '@/theme/map';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -24,25 +24,49 @@ export function CallMarkerImages({ Mapbox, isDark }: {
   const palette = mapPalette(isDark);
   return (
     <Mapbox.Images>
-      {Object.values(OFFICIAL_CATEGORIES_THEMES).map((theme) => (
-        <Mapbox.Image key={theme.id} name={markerIconName(theme.id as ServiceThemeId)}>
+      {Object.values(OFFICIAL_CATEGORIES_THEMES).flatMap((theme) => {
+        const icon = markerIconName(theme.id as ServiceThemeId);
+        const glyph = theme.icon.replace(/-outline$/, '') as IconName;
+        const pinColor = { backgroundColor: palette.cluster, borderColor: palette.markerStroke };
+        return [
+          <Mapbox.Image key={icon} name={icon}>
           {/* O Mapbox exige uma única view filha: sem `collapsable`, o React Native
               achataria o círculo e entregaria o ícone como segunda filha. */}
           <View collapsable={false} style={[styles.marker, { backgroundColor: theme.color, borderColor: palette.markerStroke }]}>
             {/* Ícone preenchido da mesma família: o contorno some em 16 pt sobre a cor. */}
             <Ionicons
-              name={theme.icon.replace(/-outline$/, '') as IconName}
+              name={glyph}
               size={layout.iconSize.sm}
               color={palette.markerStroke}
             />
           </View>
-        </Mapbox.Image>
-      ))}
+          </Mapbox.Image>,
+          <Mapbox.Image key={`selected-${icon}`} name={`selected-${icon}`}>
+          <View collapsable={false} style={styles.pinCanvas}>
+            <View style={[styles.pinTail, pinColor]} />
+            <View style={[styles.pinFace, pinColor]}>
+              <Ionicons name={glyph} size={layout.iconSize.md} color={palette.clusterText} />
+            </View>
+          </View>
+          </Mapbox.Image>,
+        ];
+      })}
     </Mapbox.Images>
   );
 }
 
 const styles = StyleSheet.create({
+  pinCanvas: { width: SELECTED_MAP_PIN.width, height: SELECTED_MAP_PIN.height, alignItems: 'center' },
+  pinFace: {
+    width: SELECTED_MAP_PIN.width, height: SELECTED_MAP_PIN.faceHeight,
+    borderWidth: layout.borderWidth.focus, borderRadius: SELECTED_MAP_PIN.radius,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  pinTail: {
+    position: 'absolute', bottom: 3, width: SELECTED_MAP_PIN.tip, height: SELECTED_MAP_PIN.tip,
+    borderBottomWidth: layout.borderWidth.focus, borderRightWidth: layout.borderWidth.focus,
+    transform: [{ rotate: '45deg' }],
+  },
   marker: {
     width: CALL_MARKER_SIZE,
     height: CALL_MARKER_SIZE,

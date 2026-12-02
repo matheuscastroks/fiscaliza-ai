@@ -3,13 +3,13 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 import { spacing } from '@/theme/spacing';
 import { AppErrorMessage } from './AppErrorMessage';
-import { IllustratedEmptyState } from '@/features/onboarding/IllustratedEmptyState';
+import { AppEmptyState } from '@/components/ui/AppEmptyState';
 
 export interface ScreenStateProps {
   loading?: boolean;
   error?: Error | null;
   retry?: () => unknown;
-  /** Quando `empty` existe e não há loading/erro, mostra o vazio ilustrado com ação. */
+  /** Quando `empty` existe e não há loading/erro, mostra o estado vazio com ação. */
   empty?: { title?: string; description: string; action?: { title: string; onPress: () => void } };
   children?: React.ReactNode;
 }
@@ -37,7 +37,7 @@ export function ScreenState({ loading, error, retry, empty, children }: ScreenSt
   if (empty) {
     return (
       <View style={styles.box}>
-        <IllustratedEmptyState title={empty.title} description={empty.description} action={empty.action} />
+        <AppEmptyState title={empty.title} description={empty.description} action={empty.action} />
       </View>
     );
   }

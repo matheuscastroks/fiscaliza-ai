@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 
 import { Alert, View, StyleSheet } from 'react-native';
 
-import * as Haptics from 'expo-haptics';
-
 import { router } from 'expo-router';
 import { goBack } from '@/utils/navigation';
 
@@ -13,50 +11,24 @@ import { AppHeader } from '@/components/ui/AppHeader';
 
 import { AppText } from '@/components/ui/AppText';
 
-import { AppButton } from '@/components/ui/AppButton';
-
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 
-import { NeighborhoodPicker } from '@/features/city/NeighborhoodPicker';
 
-import { useTerritoryStore } from '@/stores/territoryStore';
-
-import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
 
 import { useFollowStore } from '@/stores/followStore';
 
-import { isPushConfigured } from '@/features/notifications/notificationService';
-
 import { InsetGroup, ListRow } from '@/components/ui/ListRow';
-
-import { useMunicipalityId } from '@/features/city/municipality';
 
 import { AppToast } from '@/components/ui/AppToast';
 
 import { spacing } from '@/theme';
 
 
-import { useShallow } from 'zustand/react/shallow';
-
 
 export default function SettingsScreen() {
-  const {
-    preferredNeighborhood,
-    setPreferredNeighborhood,
-    persistenceError: regionError,
-  } = useTerritoryStore(useShallow((s) => ({ preferredNeighborhood: s.preferredNeighborhood, setPreferredNeighborhood: s.setPreferredNeighborhood, persistenceError: s.persistenceError })));
-
-  const {
-    pushToken,
-    permissionGranted,
-    isLoading: notificationLoading,
-    error: notificationError,
-    requestPermissions,
-  } = useNotificationStore(useShallow((s) => ({ pushToken: s.pushToken, permissionGranted: s.permissionGranted, isLoading: s.isLoading, error: s.error, requestPermissions: s.requestPermissions })));
   const signedIn = useAuthStore((s) => Boolean(s.user));
 
-  const municipalityId = useMunicipalityId();
   const savedCount = useFollowStore((s) => s.savedCalls.length);
   const clearSavedCalls = useFollowStore((s) => s.clearSavedCalls);
   const confirmClearSaved = () => {
@@ -81,9 +53,6 @@ export default function SettingsScreen() {
   };
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const notificationsActive = permissionGranted && Boolean(pushToken);
-  const pushAvailable = isPushConfigured();
-
   return (
     <AppScreen>
       <AppHeader title="Preferências" onBack={() => goBack()} />
@@ -94,85 +63,15 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.sectionBlock}>
-          <AppText variant="sectionTitle" accessibilityRole="header">
-            Bairro inicial do mapa
-          </AppText>
-
-          <NeighborhoodPicker
-            options={[]}
-            value={preferredNeighborhood}
-            onChange={(name) => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              void setPreferredNeighborhood(name);
-            }}
-          />
-
-          <AppText variant="caption" color="muted" style={styles.sectionFooterText}>
-            Escolha um bairro para o mapa já abrir nele.
-          </AppText>
-
-          {regionError && (
-            <AppText color="risk" accessibilityRole="alert">
-              {regionError}
-            </AppText>
-          )}
-        </View>
-
-        {/* Seção 3: Notificações e Alertas do 1746 */}
-        <View style={styles.sectionBlock}>
-          <AppText variant="sectionTitle" accessibilityRole="header">
-            Notificações
-          </AppText>
-
+          <AppText variant="sectionTitle" accessibilityRole="header">Notificações</AppText>
           <InsetGroup>
             <ListRow
-              icon={notificationsActive ? 'notifications' : 'notifications-off-outline'}
-              title="Avisos no celular"
-              subtitle={
-                !pushAvailable
-                  ? 'Indisponível nesta versão'
-                  : !signedIn
-                    ? 'Entre na conta para receber avisos'
-                    : notificationsActive
-                    ? 'Ligados para seus salvos'
-                    : permissionGranted
-                      ? 'Toque para ligar'
-                      : 'Desligados neste celular'
-              }
-              trailing={
-                pushAvailable && !signedIn ? (
-                  <AppButton
-                    title="Entrar"
-                    variant="primary"
-                    onPress={() => router.push('/LoginScreen')}
-                  />
-                ) : pushAvailable ? (
-                  <AppButton
-                    title={notificationsActive ? 'Ligados' : permissionGranted ? 'Tentar de novo' : 'Ligar'}
-                    variant={notificationsActive ? 'secondary' : 'primary'}
-                    disabled={notificationLoading || notificationsActive}
-                    loading={notificationLoading}
-                    onPress={() => {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      void requestPermissions(municipalityId);
-                    }}
-                  />
-                ) : undefined
-              }
+              icon="notifications-outline"
+              title="Avisos"
+              subtitle="Escolher o que receber no celular"
+              onPress={() => router.push('/AlertsScreen')}
             />
           </InsetGroup>
-
-          {pushAvailable && signedIn && (
-            <AppText variant="caption" color="muted" style={styles.sectionFooterText}>
-              Avisamos quando um chamado salvo tiver novidade.
-            </AppText>
-          )}
-
-          {notificationError && (
-            <AppText color="risk" accessibilityRole="alert">
-              {notificationError}
-            </AppText>
-          )}
         </View>
 
         {/* Dados guardados: apagar chamados salvos (com confirmação) */}
@@ -215,9 +114,5 @@ const styles = StyleSheet.create({
   },
   sectionBlock: {
     gap: 8,
-  },
-  sectionFooterText: {
-    paddingHorizontal: 6,
-    lineHeight: 17,
   },
 });

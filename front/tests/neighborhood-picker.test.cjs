@@ -16,7 +16,6 @@ test('neighborhood picker merges boundary names with the names published by the 
     if (name === 'react/jsx-runtime') return { jsx: (_type, props) => props };
     if (name === '@/features/territory/usePublicData') return { useNeighborhoods: () => ({ data: boundaries }) };
     if (name === '@/features/city/useOfficialCalls') return { useOfficialFilters: () => ({ data: { bairros: official } }) };
-    if (name === '@/stores/territoryStore') return { useTerritoryStore: select => select({ preferredNeighborhood: 'Centro' }) };
     if (name === '@/components/ui/AppSelect') return { AppSelect: 'select' };
     if (name === '@/shared/neighborhood') return { normalizeNeighborhood: text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() };
     throw new Error(name);
@@ -29,6 +28,6 @@ test('neighborhood picker merges boundary names with the names published by the 
   boundaries = [{ id: 'canonical', name: 'São Cristóvão' }];
   official = ['Centro', 'Abolição', 'sao cristovao'];
   const merged = mod.exports.NeighborhoodPicker({ ...props, value: 'sao cristovao' });
-  assert.deepEqual(Array.from(merged.options, item => item.value), ['', 'Centro', 'Abolição', 'São Cristóvão', 'Tijuca']);
+  assert.deepEqual(Array.from(merged.options, item => item.value), ['', 'Abolição', 'Centro', 'São Cristóvão', 'Tijuca']);
   assert.equal(merged.value, 'São Cristóvão');
 });

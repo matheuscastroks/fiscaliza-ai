@@ -41,14 +41,14 @@ test('invalid coordinates never become a position marker or circle', () => {
 test('a saved place has its own center while the device point stays independent', () => {
   const { mapOverlayContext } = load();
   const location = { latitude: -22.95, longitude: -43.22, accuracyMeters: 35, capturedAt: 1 };
-  const selection = { kind: 'radius', source: 'place', placeId: 'home', latitude: -22.91, longitude: -43.18, radiusMeters: 2000, neighborhood: null };
+  const selection = { kind: 'radius', latitude: -22.91, longitude: -43.18, radiusMeters: 2000, neighborhood: null };
   const overlay = mapOverlayContext(selection, location, false);
   assert.equal(overlay.searchArea.latitude, -22.91);
   assert.equal(overlay.deviceLocation.latitude, -22.95);
   assert.equal(mapOverlayContext(selection, location, true).searchArea, null, 'bbox mode does not keep a misleading search circle');
   assert.equal(mapOverlayContext({ kind: 'neighborhood', name: 'Centro' }, location, false).searchArea, null);
   assert.equal(mapOverlayContext(selection, null, false).deviceLocation, null, 'a saved address never impersonates the device');
-  const current = { ...selection, source: 'current', capturedAt: 10 };
+  const current = { ...selection, capturedAt: 10 };
   assert.equal(mapOverlayContext(current, { ...location, capturedAt: 20 }, false).searchArea.capturedAt, 10,
     'only an adopted capture requests a camera refit; a rejected fix may still update the device dot');
 });

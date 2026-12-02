@@ -61,14 +61,10 @@ test('notifications: root layout initializes notifications and registers respons
   );
 });
 
-test('notifications: settings screen provides notification controls without a test relay', () => {
-  const settingsFile = path.join(ROOT_DIR, 'app', 'SettingsScreen.tsx');
-  const content = fs.readFileSync(settingsFile, 'utf8');
-
-  assert.ok(
-    content.includes('useNotificationStore') &&
-      content.includes('Avisos') &&
-      !content.includes('Testar notificação no celular'),
-    'SettingsScreen must render notifications status and no test push button',
-  );
+test('notifications: preferences link to the screen that owns device and account choices', () => {
+  const settings = fs.readFileSync(path.join(ROOT_DIR, 'app', 'SettingsScreen.tsx'), 'utf8');
+  const alerts = fs.readFileSync(path.join(ROOT_DIR, 'app', 'AlertsScreen.tsx'), 'utf8');
+  assert.ok(settings.includes('/AlertsScreen'));
+  assert.ok(alerts.includes('requestPermissions') && alerts.includes('notificationPreferencesApi'));
+  assert.ok(!(settings + alerts).includes('Testar notificação no celular'));
 });

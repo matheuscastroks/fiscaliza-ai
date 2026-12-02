@@ -21,9 +21,13 @@ export function useSpatialCalls(params: OfficialCallsQueryParams, enabled: boole
     };
     setViewport(previous => JSON.stringify(previous) === JSON.stringify(bounds) ? previous : bounds);
   }, []);
+  const filterKey = JSON.stringify(params);
   const query = useQuery({
-    queryKey: ['officialCallMap', scope, params, settled],
+    queryKey: ['officialCallMap', scope, filterKey, settled],
     queryFn: ({ signal }) => fetchOfficialMap({ ...params, viewNorth: settled.north, viewSouth: settled.south, viewEast: settled.east, viewWest: settled.west }, signal),
+    placeholderData: (previous, previousQuery) => (
+      previousQuery?.queryKey[1] === scope && previousQuery.queryKey[2] === filterKey ? previous : undefined
+    ),
     enabled, staleTime: 30_000,
   });
   return { spatialMap: query, setSpatialViewport };

@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import CallRedirect from '@/app/OfficialCallDetailsScreen';
-import NeighborhoodRedirect from '@/app/NeighborhoodScreen';
 let mockParams: Record<string, unknown> = {};
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
@@ -13,7 +12,6 @@ jest.mock('expo-router', () => ({
 
 it.each([
   [CallRedirect, 'id', '/calls/[id]'],
-  [NeighborhoodRedirect, 'neighborhoodId', '/neighborhoods/[id]'],
 ] as const)('redireciona rota legada preservando identificador', async (Component, param, pathname) => {
   mockParams = { [param]: 'record-123' };
   await render(<Component />);
@@ -24,10 +22,4 @@ it('não escolhe arbitrariamente entre parâmetros duplicados', async () => {
   mockParams = { id: ['first', 'second'] };
   await render(<CallRedirect />);
   expect(screen.getByText(JSON.stringify('/+not-found'))).toBeTruthy();
-});
-
-it('mantém a escolha de bairro quando o link antigo não contém id', async () => {
-  mockParams = {};
-  await render(<NeighborhoodRedirect />);
-  expect(screen.getByText(JSON.stringify('/neighborhoods'))).toBeTruthy();
 });

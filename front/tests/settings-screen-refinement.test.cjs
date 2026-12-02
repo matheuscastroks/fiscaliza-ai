@@ -18,9 +18,9 @@ test('settings screen: removes redundancies (places and saved calls) and adopts 
 
   // Apple Inset-Grouped containers and frameless form sections
   assert.ok(content.includes('sectionBlock'), 'Must use frameless section blocks');
-  for (const title of ['Bairro inicial do mapa', 'Notificações', "{signedIn ? 'Seus dados' : 'Dados neste celular'}"]) {
+  for (const title of ['Notificações', "{signedIn ? 'Seus dados' : 'Dados neste celular'}"]) {
     assert.ok(
-      content.includes(`accessibilityRole="header"> ${title} </AppText>`),
+      content.replace(/> +/g, '>').replace(/ +</g, '<').includes(`accessibilityRole="header">${title}</AppText>`),
       `${title} deve ser anunciado como cabeçalho`,
     );
   }
@@ -28,8 +28,7 @@ test('settings screen: removes redundancies (places and saved calls) and adopts 
 
   // Essential features preserved
   assert.ok(!content.includes('Aparência do aplicativo'), 'A aparência é definida pelo sistema');
-  assert.ok(content.includes('NeighborhoodPicker'), 'Must preserve neighborhood reference picker');
-  assert.ok(content.includes('o mapa já abrir nele'), 'Must retain map focus instructions');
-  assert.ok(content.includes('useNotificationStore'), 'Must retain notification store binding');
+  assert.ok(!content.includes('NeighborhoodPicker'), 'Map startup is municipality-wide');
+  assert.ok(content.includes('/AlertsScreen'), 'Notification settings open Avisos');
   assert.ok(!content.includes('Testar notificação no celular'), 'O envio de teste de push foi removido');
 });

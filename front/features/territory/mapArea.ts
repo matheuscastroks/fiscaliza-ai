@@ -1,6 +1,6 @@
-import type { CapturedDeviceLocation, Point, TerritorySelection } from '../places/types';
+import type { CapturedDeviceLocation, Point, TerritorySelection } from '../location/types';
 
-export type MapSearchArea = Point & { radiusMeters: number; source: 'current' | 'place'; capturedAt?: number };
+export type MapSearchArea = Point & { radiusMeters: number; capturedAt?: number };
 type GeographicCircle = Point & { radiusMeters: number };
 const EARTH_RADIUS_METERS = 6371000;
 const CIRCLE_SEGMENTS = 96;
@@ -42,7 +42,7 @@ export function circleBounds(shape: NonNullable<ReturnType<typeof circleFeature>
 
 export function mapOverlayContext(selection: TerritorySelection, location: CapturedDeviceLocation | null | undefined, areaDisabled: boolean) {
   const searchArea: MapSearchArea | null = selection.kind === 'radius' && !areaDisabled
-    ? { latitude: selection.latitude, longitude: selection.longitude, radiusMeters: selection.radiusMeters, source: selection.source, capturedAt: selection.source === 'current' ? selection.capturedAt : undefined } : null;
+    ? { latitude: selection.latitude, longitude: selection.longitude, radiusMeters: selection.radiusMeters, capturedAt: selection.capturedAt } : null;
   return { searchArea, deviceLocation: validPoint(location) ? location : null };
 }
 

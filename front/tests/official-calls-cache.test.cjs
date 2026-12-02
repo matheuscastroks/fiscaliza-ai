@@ -78,7 +78,6 @@ test('returning to a screen reuses fresh query data and fetches after invalidati
       if (name === '@/services/officialCalls')
         return {
           fetchOfficialCalls: async () => ({ calls: [], total: ++calls }),
-          fetchOfficialOverview: async () => ({ totalCalls: ++overviewCalls }),
         };
       throw Error(name);
     },
@@ -117,12 +116,6 @@ test('returning to a screen reuses fresh query data and fetches after invalidati
     mod.exports.useOfficialCalls({ centerLatitude: -22.9, centerLongitude: -43.2, radiusMeters: 1000 }, true, 'b:3304557');
     focus(); await flush();
     assert.equal(calls, 6, 'user scopes never share a list query');
-    mod.exports.useOfficialOverview();
-    focus();
-    await flush();
-    focus();
-    await flush();
-    assert.equal(overviewCalls, 1);
   } finally {
     client.clear();
   }
