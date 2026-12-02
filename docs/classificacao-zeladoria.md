@@ -78,7 +78,7 @@ node back/scripts/auditoria-zeladoria.mjs 2026-09-20 2026-09-20          # estim
 node back/scripts/auditoria-zeladoria.mjs 2026-09-14 2026-09-20 --run    # executa e grava o JSON
 ```
 
-Extração de 02/12/2026 (UTC), sobre o commit `ec15d58` com as mudanças desta classificação ainda não comitadas (o JSON registra isso em `codigo.alteracoesNaoComitadas`). Cada execução processa cerca de 450 MB; quase tudo é a contagem de tipos de todo o histórico.
+Extração de 02/12/2026 (UTC), sobre o commit `e123326`, sem alterações pendentes no critério (`codigo.alteracoesNaoComitadas: false` no JSON). Uma extração anterior no mesmo dia, antes do commit do critério, deu os mesmos números. Cada execução processa cerca de 450 MB; quase tudo é a contagem de tipos de todo o histórico.
 
 | Medida | Partição 20/09/2026 | 14 a 20/09/2026 |
 | --- | ---: | ---: |

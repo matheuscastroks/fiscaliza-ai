@@ -1,8 +1,8 @@
 {
-  "extraidoEm": "2026-12-02T00:16:05.384Z",
+  "extraidoEm": "2026-12-02T03:08:15.932Z",
   "codigo": {
-    "commit": "ec15d585c9e9f7246d35f600be08f24ab97a32bb",
-    "alteracoesNaoComitadas": true
+    "commit": "e12332664e0416d4aebd8a41f524deef9c595ebf",
+    "alteracoesNaoComitadas": false
   },
   "fonte": "datario.adm_central_atendimento_1746.chamado",
   "periodo": {
