@@ -14,7 +14,8 @@ test('profile screen: lean identity, metrics, domicile and a short menu; account
   assert.ok(content.includes('UserAvatar') && content.includes('useAuthStore'), 'identity bound to the session');
   assert.ok(content.includes('useFollowStore'), 'metric bound to saved calls');
   assert.ok(profile.includes('title="Chamados salvos"') && content.includes('savedCalls.length'), 'saved calls have a direct navigation row');
-  assert.ok(content.includes('Domicílio') && content.includes('Informar meu CEP') && content.includes('<PostalCodeSheet'), 'single CEP registration in a sheet');
+  assert.ok(content.includes('Informar meu CEP') && content.includes('<PostalCodeSheet'), 'single CEP registration in a sheet');
+  assert.doesNotMatch(content, /Conta ativa|statusPill|no acompanhamento|versionFooter/);
   assert.ok(!content.includes('Meus lugares'), 'no saved places');
   assert.ok(!content.includes('Município e Bairro'), 'no redundant municipality selector');
 
@@ -23,13 +24,17 @@ test('profile screen: lean identity, metrics, domicile and a short menu; account
   for (const path_ of ['/SettingsScreen', '/AlertsScreen', '/HelpScreen', '/AboutScreen', '/AccountScreen']) {
     assert.ok(profile.includes(path_), `menu links to ${path_}`);
   }
-  assert.ok(profile.includes('title="Solicitar serviço"') && profile.includes('OFFICIAL_WHATSAPP_URL'), 'service request opens the official WhatsApp');
+  const serviceAction = profile.indexOf('title="Solicitar serviço"');
+  const lastMenuGroup = profile.lastIndexOf('</InsetGroup>');
+  assert.ok(serviceAction > lastMenuGroup && profile.slice(lastMenuGroup, serviceAction).includes('<AppButton'),
+    'service request is a standalone button below the menu');
+  assert.ok(profile.slice(serviceAction).includes('OFFICIAL_WHATSAPP_URL'), 'service request opens the official WhatsApp');
   assert.ok(!profile.includes('OfficialCallRow'), 'saved calls live in the Salvos tab, not in the profile');
   assert.ok(!profile.includes('deleteAccount'), 'destructive account actions are not on the profile');
 
   // Conta e privacidade
   assert.ok(account.includes('deleteAccount') && account.includes('useSignOutSheet'), 'AccountScreen owns sign out and deletion');
-  assert.ok(account.includes('AppBottomSheetModal'), 'deletion is confirmed in a bottom sheet');
+  assert.ok(account.includes('<AppConfirmationSheet') && account.includes('openForAll()'), 'account actions use shared confirmation sheets');
   assert.ok(!(profile + account).includes('/activity'), 'no legacy /activity route');
 });
 

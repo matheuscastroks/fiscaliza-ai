@@ -50,21 +50,18 @@ export default function FollowScreen() {
   })));
   const canRetry = online && (accountSyncStatus === 'error' || accountSyncStatus === 'limit');
   const syncMessage = !online
-    ? 'Aguardando conexão para guardar as alterações na sua conta.'
+    ? 'Vamos atualizar seus salvos quando a internet voltar.'
     : accountSyncStatus === 'limit'
-      ? 'Sua conta atingiu o limite de salvos. Libere espaço para guardar na conta os chamados que ficaram neste celular.'
+      ? 'Sua conta atingiu o limite de salvos. Remova um chamado para liberar espaço.'
       : accountSyncStatus === 'error'
-        ? 'Não foi possível atualizar os salvos na sua conta.'
-        : 'Atualizando os salvos na sua conta…';
+        ? 'Não conseguimos atualizar os salvos na sua conta.'
+        : 'Atualizando seus salvos…';
 
   const openCount = useMemo(
     () => savedCalls.filter((c) => !isOfficialCallClosed(c)).length,
     [savedCalls],
   );
-  const closedCount = useMemo(
-    () => savedCalls.filter((c) => isOfficialCallClosed(c)).length,
-    [savedCalls],
-  );
+  const closedCount = savedCalls.length - openCount;
   const statusOptions = [
     { value: 'all', label: `Todos (${savedCalls.length})` },
     { value: 'open', label: `Em aberto (${openCount})` },
@@ -105,7 +102,7 @@ export default function FollowScreen() {
         <IconButton
           icon="refresh"
           variant="floating"
-          accessibilityLabel={refreshing ? 'Atualizando chamados salvos' : 'Atualizar situação dos chamados salvos'}
+          accessibilityLabel={refreshing ? 'Atualizando salvos' : 'Atualizar salvos'}
           disabled={refreshing || !hydrated || savedCalls.length === 0}
           onPress={() => {
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -143,7 +140,7 @@ export default function FollowScreen() {
                 <AppText variant="caption" accessibilityLiveRegion="polite">{syncMessage}</AppText>
                 {canRetry && (
                   <AppButton
-                    title="Tentar novamente"
+                    title="Tentar de novo"
                     variant="quiet"
                     style={styles.syncButton}
                     onPress={() => { void syncWithAccount(); }}
@@ -151,44 +148,13 @@ export default function FollowScreen() {
                 )}
               </View>
             )}
-            {hydrated && savedCalls.length > 0 && (
-              <View style={styles.summaryTopRow}>
-                <AppText variant="meta" color="muted" style={styles.flex} accessibilityLiveRegion="polite">
-                  {refreshing ? 'Atualizando… · ' : ''}
-                  {savedCalls.length}{' '}
-                  {savedCalls.length === 1 ? 'salvo' : 'salvos'} · {openCount}{' '}
-                  em aberto · {closedCount}{' '}
-                  {closedCount === 1 ? 'encerrado' : 'encerrados'}
-                </AppText>
-              </View>
-            )}
-
-            {savedCalls.length > 0 && (
-              <>
-                {compactFilters ? (
-                  <AppSelect
-                    label="Filtrar meus salvos"
-                    options={statusOptions}
-                    value={filterValue}
-                    onChange={changeFilter}
-                    clearable={false}
-                  />
-                ) : (
-                  <SlidingTabs
-                    label="Filtrar meus salvos"
-                    scroll={false}
-                    options={statusOptions}
-                    value={filterValue}
-                    onChange={changeFilter}
-                  />
-                )}
-
-                <AppText variant="caption" color="muted">
-                  “Encerrado” não garante que o problema foi resolvido.
-                </AppText>
-
-              </>
-            )}
+            {hydrated && savedCalls.length > 0 && (compactFilters ? (
+              <AppSelect label="Filtrar por situação" options={statusOptions} value={filterValue}
+                onChange={changeFilter} clearable={false} />
+            ) : (
+              <SlidingTabs label="Filtrar por situação" scroll={false} options={statusOptions} value={filterValue}
+                onChange={changeFilter} />
+            ))}
 
             {!hydrated && (
               <AppText color="muted">Carregando seus salvos…</AppText>
@@ -206,18 +172,13 @@ export default function FollowScreen() {
               icon="bookmark-outline"
               title={
                 savedCalls.length
-                  ? 'Nenhum chamado neste filtro'
+                  ? filterValue === 'resolved' ? 'Nenhum chamado encerrado' : 'Nenhum chamado em aberto'
                   : 'Nenhum chamado salvo'
-              }
-              description={
-                savedCalls.length
-                  ? 'Seus outros salvos estão em Todos.'
-                  : 'Os chamados que você salvar aparecem aqui.'
               }
               action={{
                 title: savedCalls.length
                   ? 'Ver todos os salvos'
-                  : 'Explorar chamados no mapa',
+                  : 'Explorar mapa',
                 onPress: () =>
                   savedCalls.length
                     ? setStatusFilter('all')
@@ -243,14 +204,5 @@ const styles = StyleSheet.create({
   },
   syncButton: {
     alignSelf: 'flex-start',
-  },
-  summaryTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.xs,
-  },
-  flex: {
-    flex: 1,
   },
 });

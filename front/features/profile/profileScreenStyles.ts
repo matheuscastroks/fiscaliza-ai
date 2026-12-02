@@ -1,28 +1,24 @@
 import type { ThemeColors } from '@/theme/colors';
 import { StyleSheet } from 'react-native';
 import { layout, spacing } from '@/theme';
-import { fontSizes } from '@/theme/typography';
 
 export const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     scrollContent: {
       paddingHorizontal: spacing.contentPadding,
       paddingTop: spacing.xs,
-      paddingBottom: 140,
       gap: spacing.lg,
     },
-    heroCard: {
+    identity: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: layout.radius.panel,
-      padding: spacing.md,
-      borderWidth: StyleSheet.hairlineWidth,
       gap: spacing.md,
+      paddingVertical: spacing.xs,
     },
     authActions: {
       gap: spacing.sm,
     },
-    avatarContainer: {
+    avatar: {
       position: 'relative',
     },
     cameraBadge: {
@@ -36,28 +32,10 @@ export const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
       borderWidth: 2,
     },
-    heroDetails: {
+    identityDetails: {
       flex: 1,
-      gap: 3,
-    },
-    heroName: {
-      fontSize: fontSizes.sectionTitle,
-      fontWeight: '600',
-      color: colors.ink,
-    },
-    statusPill: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      alignSelf: 'flex-start',
-      gap: 5,
-      paddingVertical: 3,
-      paddingHorizontal: 8,
-      borderRadius: layout.radius.compact,
-      marginTop: 4,
-    },
-    statusPillText: {
-      fontSize: fontSizes.caption,
-      fontWeight: '600',
+      minWidth: 0,
+      gap: spacing.xxs,
     },
     errorAlert: {
       flexDirection: 'row',
@@ -70,45 +48,8 @@ export const createStyles = (colors: ThemeColors) =>
       borderColor: colors.risk,
     },
 
-    sectionBlock: {
-      gap: 8,
-    },
-    sectionHeaderRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      paddingHorizontal: 4,
-    },
-    sectionHeaderText: {
-      fontSize: fontSizes.caption,
-      fontWeight: '600',
-      color: colors.muted,
-    },
-    insetTable: {
-      borderRadius: layout.radius.panel,
-      borderWidth: StyleSheet.hairlineWidth,
-      overflow: 'hidden',
-    },
-    tableRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      minHeight: 54,
-    },
-    tableRowContent: {
-      flex: 1,
-      gap: 2,
-    },
     flex: {
       flex: 1,
       minWidth: 0,
-    },
-    versionFooter: {
-      textAlign: 'center',
-      fontSize: fontSizes.caption,
-      marginTop: spacing.xs,
-      paddingBottom: spacing.md,
     },
   });
