@@ -31,7 +31,9 @@ export function useSpatialCalls(params: OfficialCallsQueryParams, enabled: boole
     placeholderData: (previous, previousQuery) => (
       previousQuery?.queryKey[1] === scope && previousQuery.queryKey[2] === filterKey ? previous : undefined
     ),
-    enabled, staleTime: 30_000,
+    // Se o filtro mudar durante o gesto, aguarde o novo recorte para não buscar duas caixas.
+    enabled: enabled && !viewportPending,
+    staleTime: 30_000,
   });
   return {
     spatialMap: query,

@@ -41,8 +41,6 @@ export function MapMarkerLayers({ Mapbox, shapeSourceRef, markersShape, selected
                 50,
                 26,
               ],
-              circleStrokeWidth: 2.5,
-              circleStrokeColor: palette.clusterStroke,
             }}
           />
           <Mapbox.SymbolLayer

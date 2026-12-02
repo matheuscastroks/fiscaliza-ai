@@ -16,6 +16,7 @@ import { useMapCamera, type CameraBounds, type CameraPadding } from '@/features/
 import type { CapturedDeviceLocation } from '@/features/location/types';
 import { MapAreaLayers, MapPositionLayers } from '@/components/territory/MapAreaLayers';
 import { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection, zoomToFitBounds } from '@/features/territory/mapboxGeometry';
+import { spatialZoomLevel } from '@/features/territory/spatialFeatures';
 import { CallMarkerImages } from '@/components/territory/CallMarkerImages';
 import { MAP_LAYER_GLOW, mapPalette, MAPBOX_STANDARD_NIGHT, MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT } from '@/theme/map';
 
@@ -191,6 +192,9 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   const cameraRef = useRef<any>(null);
   const shapeSourceRef = useRef<any>(null);
   const zoom = useMemo(() => computeMapboxZoom(region), [region]);
+  const hasSpatialCells = Boolean(spatialCells);
+  const [cameraSpatialZoom, setCameraSpatialZoom] = useState<number | null>(null);
+  const lastSpatialZoomRef = useRef<number | null>(null);
 
 
   const markersResult = useMemo(() => {
@@ -317,7 +321,14 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
       if (Array.isArray(center) && center.length >= 2) {
         const lat = Number(center[1]);
         const lng = Number(center[0]);
-        const z = typeof currentZoom === 'number' ? currentZoom : zoom;
+        const z = typeof currentZoom === 'number' && Number.isFinite(currentZoom) ? currentZoom : zoom;
+        if (hasSpatialCells) {
+          const spatialZoom = spatialZoomLevel(z);
+          if (lastSpatialZoomRef.current !== spatialZoom) {
+            lastSpatialZoomRef.current = spatialZoom;
+            setCameraSpatialZoom(spatialZoom);
+          }
+        }
         const last = lastEmittedCameraRef.current;
         if (
           Math.abs(lat - last.lat) < 0.00005 &&
@@ -344,7 +355,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
         });
       }
     },
-    [onRegionChange, zoom],
+    [hasSpatialCells, onRegionChange, zoom],
   );
 
   const containerStyle = [styles.container, { backgroundColor: palette.background }, style];
@@ -429,7 +440,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
 
         <MapAreaLayers Mapbox={Mapbox} searchCircle={searchCircle} accuracyCircle={accuracyCircle} isDark={isDark} />
 
-        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} isDark={isDark} knownIcons={knownIcons} selectedId={selectedId} onSelectionError={onSpatialSelectionError} onSelect={cell => {
+        {spatialCells && <SpatialCallLayers Mapbox={Mapbox} cells={spatialCells} zoom={cameraSpatialZoom ?? spatialZoomLevel(zoom)} isDark={isDark} knownIcons={knownIcons} selectedId={selectedId} onSelectionError={onSpatialSelectionError} onSelect={cell => {
           if (cell.id && cell.count === 1) onMarkerClick?.(cell.id);
           else onSpatialCellPress?.(cell);
         }} />}

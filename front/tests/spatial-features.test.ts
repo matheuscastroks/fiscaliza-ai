@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { belongsToSpatialCluster, expandSmallCells, spatialFeatures, spatialSelection } from '../features/territory/spatialFeatures.ts';
+import { belongsToSpatialCluster, clusterSpatialCells, expandSmallCells, spatialFeatures, spatialSelectionAtPress, spatialSelectionKey } from '../features/territory/spatialFeatures.ts';
 
 test('células com até 5 chamados viram pontos com tipo; as maiores seguem como grupo', () => {
   const box = { north: -22.8, south: -23, east: -43, west: -43.3 };
@@ -25,21 +25,66 @@ test('spatial cells preserve full counts instead of reclustering cells as indivi
 });
 
 
-test('a native cluster opens its combined extent and retains the call count, not point_count', () => {
-  const selection = spatialSelection({
-    geometry: { coordinates: [-43.2, -22.9] },
-    properties: { cluster: true, cluster_id: 8, count: 14205,
-      north: -22.7, south: -23.1, east: -43.1, west: -43.8 },
-  });
-  assert.deepEqual(selection, { key: 'cluster:8', id: null, count: 14205,
-    longitude: -43.2, latitude: -22.9, north: -22.7, south: -23.1, east: -43.1, west: -43.8 });
+function cellAt(id: string, longitude: number, count = 1, latitude = -22.9) {
+  return { key: id, id: count === 1 ? id : null, count, latitude, longitude,
+    north: latitude, south: latitude, east: longitude, west: longitude };
+}
+
+test('nearby occupied cells group even when there are fewer than six features', () => {
+  const first = cellAt('first', -43.200, 9);
+  const second = cellAt('second', -43.199, 8);
+  const sparse = cellAt('sparse', -43.191);
+  const clustered = clusterSpatialCells([first, second, sparse], 14, () => undefined);
+  assert.deepEqual(clustered.map(({ count, id }) => [count, id]), [[17, null], [1, 'sparse']]);
+  assert.equal(clustered[0].west, -43.200);
+  assert.equal(clustered[0].east, -43.199);
+  assert.deepEqual(clustered[0].members?.map(({ west }) => west), [first.west, second.west]);
+  assert.deepEqual(clusterSpatialCells([sparse, second, first], 14, () => undefined), clustered);
+  assert.ok(spatialFeatures(clustered).features.every((f) => !('members' in f.properties)));
 });
 
-test('singleton selection preserves the call id; empty map taps do nothing', () => {
-  const cell = { key: '1:1', id: 'call-outside-list', count: 1, latitude: -22.9, longitude: -43.2,
-    north: -22.9, south: -22.9, east: -43.2, west: -43.2 };
-  assert.deepEqual(spatialSelection({ properties: cell }), cell);
-  assert.equal(spatialSelection(undefined), null);
+test('groups split at closer zoom and singleton hits preserve the call id', () => {
+  const points = [cellAt('a', -43.200), cellAt('b', -43.1998)];
+  assert.deepEqual(clusterSpatialCells(points, 16, () => 'icon').map(({ count }) => count), [2]);
+  assert.deepEqual(clusterSpatialCells(points, 18, () => 'icon').map(({ id }) => id), ['a', 'b']);
+});
+
+test('when a group grows, its final circle does not overlap another marker', () => {
+  const degreesPerPixel = 360 / (512 * 2 ** 14);
+  const at = (id: string, pixels: number) => cellAt(id, -43.2 + pixels * degreesPerPixel);
+  // A and B start 24 points apart, so the 10-point circles do not overlap yet.
+  // C overlaps only A and the resulting group circle would overlap B.
+  const cells = [at('a', 0), at('b', 24), at('c', -18)];
+  const clustered = clusterSpatialCells(cells, 14, () => undefined);
+  assert.deepEqual(clustered.map(({ count }) => count), [3]);
+  assert.equal(clustered[0].members?.length, 3);
+});
+
+test('map presses use feature identity across native coordinate rounding and missing properties', () => {
+  const group = cellAt('group', -43.19234213, 10);
+  const hits = new Map([[spatialSelectionKey(group), group]]);
+  const [rendered] = spatialFeatures([group]).features;
+  const geometry = { type: 'Point' as const, coordinates: [-43.192343, -22.900001] };
+  for (const hit of [
+    { geometry, properties: rendered.properties },
+    { geometry, id: rendered.id, properties: null },
+    { geometry, properties: null },
+  ]) {
+    assert.equal(spatialSelectionAtPress({ features: [null, hit] }, hits, 14), group);
+  }
+});
+
+test('stale tile keys do not select a distant group after the viewport updates', () => {
+  const old = cellAt('reused-cell', -43.2, 8);
+  const moved = cellAt('reused-cell', -43.15, 8);
+  const nearby = cellAt('new-cell', -43.1999, 7);
+  const hits = new Map([moved, nearby].map((cell) => [spatialSelectionKey(cell), cell]));
+  const [oldFeature] = spatialFeatures([old]).features;
+  const coordinates = { longitude: old.longitude, latitude: old.latitude };
+  assert.equal(spatialSelectionAtPress({ features: [oldFeature], coordinates }, hits, 14), nearby);
+  assert.equal(spatialSelectionAtPress({ coordinates }, hits, 14), nearby);
+  assert.equal(spatialSelectionAtPress({ coordinates: { ...coordinates, longitude: -43.25 } }, hits, 14), null);
+  assert.equal(spatialSelectionAtPress({}, hits, 14), null);
 });
 
 test('a nearby call inside the envelope is excluded when it belongs to no selected cell', () => {
@@ -66,16 +111,17 @@ test('only singleton cells with a known category get an icon; groups stay circle
   assert.equal('icon' in shape.features[2].properties, false);
 });
 
-test('coincident calls have one selectable count while nearby points keep their identity', () => {
+test('coincident calls have one selectable count across server-cell boundaries', () => {
   const shared = { latitude: -22.91, longitude: -43.21, serviceType: 'Iluminação', serviceSubtype: 'Lâmpada' };
   const cell = {
     key: 'old-grid', id: null, count: 3, latitude: shared.latitude, longitude: shared.longitude,
     north: -22.9, south: -23, east: -43.2, west: -43.3,
     points: [{ ...shared, id: 'a' }, { ...shared, id: 'b' }, { ...shared, id: 'c', latitude: -22.9101 }],
   };
-  const features = expandSmallCells([cell]);
-  assert.deepEqual(features.map(({ key, id, count }) => [key, id, count]), [
-    ['coordinate:-43.21:-22.91', null, 2], ['call:c', 'c', 1],
-  ]);
-  assert.deepEqual(expandSmallCells([{ ...cell, key: 'new-grid' }]), features);
+  const separate = cell.points.map((point) => ({ ...cell, key: `grid-${point.id}`, id: point.id, count: 1, points: [point] }));
+  const features = clusterSpatialCells(expandSmallCells([cell]), 21, () => 'icon');
+  assert.deepEqual(features.map(({ id, count }) => [id, count]), [[null, 2], ['c', 1]]);
+  assert.equal(belongsToSpatialCluster({ ...shared, id: 'outside' }, features[0]), false);
+  assert.equal(belongsToSpatialCluster({ ...shared, id: 'b' }, features[0]), true);
+  assert.deepEqual(clusterSpatialCells(expandSmallCells(separate), 21, () => 'icon'), features);
 });
