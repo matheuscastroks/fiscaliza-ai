@@ -111,3 +111,24 @@ export function computeOverviewRegion<T extends { latitude: number; longitude: n
   };
 }
 
+
+/** Cantos da caixa de um polígono de bairro, para enquadrar a câmera no limite oficial. */
+export function geometryCorners(geometry: { type: string; coordinates: unknown } | null | undefined) {
+  if (!geometry || geometry.type === 'Point') return [];
+  let north = -Infinity, south = Infinity, east = -Infinity, west = Infinity;
+  const visit = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    if (typeof value[0] === 'number' && typeof value[1] === 'number') {
+      const [lng, lat] = value as [number, number];
+      if (lat > north) north = lat;
+      if (lat < south) south = lat;
+      if (lng > east) east = lng;
+      if (lng < west) west = lng;
+      return;
+    }
+    for (const item of value) visit(item);
+  };
+  visit(geometry.coordinates);
+  if (!Number.isFinite(north)) return [];
+  return [{ latitude: north, longitude: east }, { latitude: south, longitude: west }];
+}

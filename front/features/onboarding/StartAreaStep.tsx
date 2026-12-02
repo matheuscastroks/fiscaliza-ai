@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/ui/AppText';
 import { AppInput } from '@/components/ui/AppInput';
-import { IconTile } from '@/components/ui/IconTile';
-import type { IconName } from '@/components/ui/IconButton';
 import { InsetGroup, ListRow } from '@/components/ui/ListRow';
 import { useNeighborhoodChoices } from '@/features/city/NeighborhoodPicker';
 import { normalizeNeighborhood } from '@/shared/neighborhood';
@@ -13,10 +11,10 @@ import { styles as shared } from './onboardingStyles';
 
 export type StartArea = 'nearby' | 'neighborhood' | 'city';
 
-const OPTIONS: { value: StartArea; icon: IconName; title: string; text: string }[] = [
-  { value: 'nearby', icon: 'locate-outline', title: 'Perto de mim', text: 'Chamados a 1 km de onde você está. O celular vai pedir permissão para usar a localização.' },
-  { value: 'neighborhood', icon: 'map-outline', title: 'Escolher um bairro', text: 'Sem usar a localização.' },
-  { value: 'city', icon: 'business-outline', title: 'A cidade toda', text: 'Todo o Rio de Janeiro no mapa.' },
+const OPTIONS: { value: StartArea; title: string; text: string }[] = [
+  { value: 'nearby', title: 'Perto de mim', text: 'Chamados a 1 km de você. O celular vai pedir sua localização.' },
+  { value: 'neighborhood', title: 'Escolher um bairro', text: 'Sem usar a localização.' },
+  { value: 'city', title: 'A cidade toda', text: 'Todo o Rio de Janeiro no mapa.' },
 ];
 
 const NO_FALLBACK: string[] = [];
@@ -25,7 +23,7 @@ function NeighborhoodSearch({ value, onChange }: { value: string; onChange: (nam
   const [query, setQuery] = useState('');
   const { selectOptions } = useNeighborhoodChoices(NO_FALLBACK, value);
   const term = normalizeNeighborhood(query);
-  const matching = term ? selectOptions.filter((o) => o.value && normalizeNeighborhood(o.label).includes(term)).slice(0, 6) : [];
+  const matching = term ? selectOptions.filter((o) => o.value && normalizeNeighborhood(o.label).includes(term)).slice(0, 4) : [];
   return (
     <View style={styles.search}>
       <AppInput
@@ -44,7 +42,7 @@ function NeighborhoodSearch({ value, onChange }: { value: string; onChange: (nam
             <ListRow
               key={option.value}
               title={option.label}
-              onPress={() => { onChange(option.value); setQuery(''); }}
+              onPress={() => { Keyboard.dismiss(); onChange(option.value); setQuery(''); }}
             />
           ))}
         </InsetGroup>
@@ -84,7 +82,6 @@ export function StartAreaStep({ choice, onChoice, neighborhood, onNeighborhood, 
                 pressed && styles.pressed,
               ]}
             >
-              <IconTile icon={option.icon} tone={selected ? 'primary' : 'neutral'} />
               <View style={styles.optionText}>
                 <AppText variant="label">{option.title}</AppText>
                 <AppText variant="meta" color="muted">{subtitle}</AppText>

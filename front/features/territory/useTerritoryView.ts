@@ -1,5 +1,5 @@
 
-import { computeOverviewRegion } from '@/features/territory/selectors';
+import { computeOverviewRegion, geometryCorners } from '@/features/territory/selectors';
 
 import { useTerritoryEntries } from './useTerritoryEntries';
 
@@ -81,13 +81,22 @@ export function useTerritoryView(q: TerritoryQueries) {
       return;
     }
     if (areaOnly || focusId || activeSelection.kind === 'radius' || q.hasMovedCamera) return;
-    if (layers.includes('official') && !q.spatialMap.data) return;
     if (lastFittedNeighborhoodRef.current === neighborhood) return;
+    // O limite oficial do bairro vale mais que a extensão dos chamados, que
+    // pode incluir pontos publicados fora do lugar.
+    const corners = boundary.data?.id === neighborhoodId ? geometryCorners(boundary.data?.geometry) : [];
+    if (corners.length) {
+      lastFittedNeighborhoodRef.current = neighborhood;
+      updateCameraRegion(computeOverviewRegion(corners, INITIAL_REGION));
+      return;
+    }
+    if (neighborhoodId && boundary.isLoading) return;
+    if (layers.includes('official') && !q.spatialMap.data) return;
     if (q.spatialMap.data?.locatedTotal || entries.some((entry) => Boolean(entryLocation(entry)))) {
       lastFittedNeighborhoodRef.current = neighborhood;
       updateCameraRegion(municipalOverviewRegion);
     }
-  }, [neighborhood, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, layers, q.spatialMap.data, q.hasMovedCamera]);
+  }, [neighborhood, neighborhoodId, boundary.data, boundary.isLoading, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, layers, q.spatialMap.data, q.hasMovedCamera]);
 
   const openEntry = useCallback((entry: Entry) => {
     router.push({

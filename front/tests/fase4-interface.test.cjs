@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const dates = require('@/features/city/formatDates');
 const { describeOfficialPhase } = require('@/features/city/officialCallStatus');
-const { computeOverviewRegion } = require('@/features/territory/selectors');
+const { computeOverviewRegion, geometryCorners } = require('@/features/territory/selectors');
 const { lightColors, darkColors } = require('@/theme/colors');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -43,6 +43,13 @@ test('o enquadramento inicial cobre todos os pontos e não aproxima demais num p
   const single = computeOverviewRegion([points[0]], fallback).bounds;
   assert.ok(single.northEast[0] - single.southWest[0] >= 0.004 - 1e-9);
   assert.equal(computeOverviewRegion([], fallback), fallback);
+});
+
+test('o bairro se enquadra pelo limite oficial, inclusive multipolígono', () => {
+  const geometry = { type: 'MultiPolygon', coordinates: [[[[-43.25, -22.92], [-43.22, -22.93], [-43.24, -22.94]]], [[[-43.28, -22.91], [-43.27, -22.92], [-43.26, -22.93]]]] };
+  assert.deepEqual(geometryCorners(geometry), [{ latitude: -22.91, longitude: -43.22 }, { latitude: -22.94, longitude: -43.28 }]);
+  assert.deepEqual(geometryCorners({ type: 'Point', coordinates: [-43.2, -22.9] }), []);
+  assert.deepEqual(geometryCorners(null), []);
 });
 
 test('texto secundário (subtle) passa AA nos dois temas', () => {

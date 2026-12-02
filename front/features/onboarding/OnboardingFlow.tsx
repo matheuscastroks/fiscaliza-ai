@@ -105,10 +105,12 @@ export function OnboardingFlow({
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <AppBrandGlyph size={32} active />
-            <AppText variant="sectionTitle" style={styles.brandTitle}>
-              Fiscaliza{' '}
-              <AppText variant="sectionTitle" style={[styles.brandTitle, { color: colors.onSurfaceBrand }]}>aí</AppText>
-            </AppText>
+            <View style={styles.brandTextCol}>
+              <AppText variant="sectionTitle" style={styles.brandTitle}>
+                Fiscaliza{' '}
+                <AppText variant="sectionTitle" style={[styles.brandTitle, { color: colors.onSurfaceBrand }]}>aí</AppText>
+              </AppText>
+            </View>
           </View>
           <AppButton
             title={replay ? 'Fechar' : 'Pular'}
@@ -119,7 +121,7 @@ export function OnboardingFlow({
           />
         </View>
 
-        <KeyboardAwareScrollView ref={scroll} contentContainerStyle={styles.stepScroll}>
+        <KeyboardAwareScrollView ref={scroll} bottomOffset={layout.touchTarget.minHeight * 4} contentContainerStyle={styles.stepScroll}>
           <Animated.View style={[styles.stepFrame, { opacity: fade }]}>
             {step === 0 ? <PurposeStep height={height} /> : null}
             {step === 1 ? <HowItWorksStep /> : null}

@@ -7,9 +7,9 @@ import { layout, spacing, useTheme } from '@/theme';
 import { styles as shared } from './onboardingStyles';
 
 const PINS: { id: keyof typeof OFFICIAL_CATEGORIES_THEMES; top: DimensionValue; left: DimensionValue }[] = [
-  { id: 'road', top: '18%', left: '14%' },
-  { id: 'cleaning', top: '46%', left: '70%' },
-  { id: 'lighting', top: '12%', left: '52%' },
+  { id: 'road', top: '14%', left: '14%' },
+  { id: 'cleaning', top: '24%', left: '76%' },
+  { id: 'lighting', top: '6%', left: '50%' },
 ];
 
 /** Mapa ilustrado com um chamado de exemplo, montado com os mesmos elementos do app. */

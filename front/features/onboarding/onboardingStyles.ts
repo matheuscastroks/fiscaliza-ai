@@ -20,8 +20,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  brandTextCol: {
+    flex: 1,
+  },
   brandTitle: {
     fontWeight: '600',
+    lineHeight: 24,
   },
   stepScroll: {
     flexGrow: 1,
