@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="900" viewBox="0 0 1420 900" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="none" stroke="#000" stroke-width="1.6">
+  <defs>
+    <marker id="gen" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="16" markerHeight="16" orient="auto">
+      <path d="M1,1 L19,10 L1,19 Z" fill="#fff" stroke="#000" stroke-width="1.4"/>
+    </marker>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#000" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect width="1420" height="900" fill="#fff" stroke="none"/>
+
+  <!-- Fronteira do sistema -->
+  <rect x="330" y="40" width="760" height="820" fill="#fff"/>
+  <text x="710" y="72" text-anchor="middle" font-weight="bold" font-size="19" fill="#000" stroke="none">Fiscaliza Aí</text>
+
+  <!-- Casos do morador -->
+  <g fill="#fff">
+    <ellipse cx="540" cy="120" rx="180" ry="32"/>
+    <ellipse cx="540" cy="205" rx="180" ry="32"/>
+    <ellipse cx="540" cy="290" rx="180" ry="32"/>
+    <ellipse cx="540" cy="375" rx="180" ry="32"/>
+    <ellipse cx="540" cy="460" rx="180" ry="32"/>
+    <ellipse cx="540" cy="545" rx="180" ry="32"/>
+    <ellipse cx="540" cy="650" rx="180" ry="32"/>
+    <ellipse cx="540" cy="735" rx="180" ry="32"/>
+    <ellipse cx="540" cy="820" rx="180" ry="32"/>
+  </g>
+  <g fill="#000" stroke="none" text-anchor="middle">
+    <text x="540" y="126">Explorar chamados no mapa e na lista</text>
+    <text x="540" y="211">Filtrar por área, situação e período</text>
+    <text x="540" y="296">Buscar por assunto ou protocolo</text>
+    <text x="540" y="381">Consultar a ficha do chamado</text>
+    <text x="540" y="466">Salvar chamado</text>
+    <text x="540" y="551">Abrir canal oficial do 1746</text>
+    <text x="540" y="656">Sincronizar salvos na conta</text>
+    <text x="540" y="741">Configurar avisos e CEP</text>
+    <text x="540" y="826">Receber avisos no celular</text>
+  </g>
+
+  <!-- Casos do servidor -->
+  <g fill="#fff">
+    <ellipse cx="900" cy="200" rx="160" ry="32"/>
+    <ellipse cx="900" cy="320" rx="160" ry="32"/>
+    <ellipse cx="900" cy="440" rx="160" ry="32"/>
+  </g>
+  <g fill="#000" stroke="none" text-anchor="middle">
+    <text x="900" y="206">Sincronizar chamados e bairros</text>
+    <text x="900" y="326">Verificar mudanças e prazos</text>
+    <text x="900" y="446">Enviar avisos</text>
+  </g>
+  <line x1="900" y1="352" x2="900" y2="406" stroke-dasharray="6 5" marker-end="url(#open)"/>
+  <text x="910" y="385" fill="#000" stroke="none" font-size="14">«inclui»</text>
+
+  <!-- Ator: Morador -->
+  <g>
+    <circle cx="150" cy="244" r="16" fill="#fff"/>
+    <line x1="150" y1="260" x2="150" y2="306"/>
+    <line x1="124" y1="276" x2="176" y2="276"/>
+    <line x1="150" y1="306" x2="128" y2="342"/>
+    <line x1="150" y1="306" x2="172" y2="342"/>
+    <text x="150" y="368" text-anchor="middle" fill="#000" stroke="none">Morador</text>
+  </g>
+  <!-- Ator: Morador com conta -->
+  <g>
+    <circle cx="150" cy="684" r="16" fill="#fff"/>
+    <line x1="150" y1="700" x2="150" y2="746"/>
+    <line x1="124" y1="716" x2="176" y2="716"/>
+    <line x1="150" y1="746" x2="128" y2="782"/>
+    <line x1="150" y1="746" x2="172" y2="782"/>
+    <text x="150" y="808" text-anchor="middle" fill="#000" stroke="none">Morador com conta</text>
+  </g>
+  <line x1="150" y1="664" x2="150" y2="380" marker-end="url(#gen)"/>
+
+  <!-- Associações do morador -->
+  <g>
+    <line x1="182" y1="270" x2="362" y2="125"/>
+    <line x1="182" y1="274" x2="360" y2="207"/>
+    <line x1="182" y1="278" x2="360" y2="290"/>
+    <line x1="182" y1="282" x2="361" y2="372"/>
+    <line x1="182" y1="286" x2="365" y2="455"/>
+    <line x1="182" y1="290" x2="370" y2="538"/>
+    <line x1="182" y1="712" x2="361" y2="655"/>
+    <line x1="182" y1="716" x2="360" y2="735"/>
+    <line x1="182" y1="720" x2="365" y2="812"/>
+  </g>
+
+  <!-- Ator: Agendador -->
+  <g>
+    <circle cx="1270" cy="284" r="16" fill="#fff"/>
+    <line x1="1270" y1="300" x2="1270" y2="346"/>
+    <line x1="1244" y1="316" x2="1296" y2="316"/>
+    <line x1="1270" y1="346" x2="1248" y2="382"/>
+    <line x1="1270" y1="346" x2="1292" y2="382"/>
+    <text x="1270" y="408" text-anchor="middle" fill="#000" stroke="none">Agendador diário</text>
+  </g>
+  <line x1="1238" y1="306" x2="1058" y2="212"/>
+  <line x1="1238" y1="318" x2="1060" y2="320"/>
+
+  <!-- Sistemas externos -->
+  <g fill="#fff">
+    <rect x="1130" y="110" width="260" height="70"/>
+    <rect x="1130" y="440" width="260" height="70"/>
+    <rect x="1130" y="540" width="260" height="70"/>
+  </g>
+  <g fill="#000" stroke="none" text-anchor="middle" font-size="15">
+    <text x="1260" y="132">«sistema externo»</text>
+    <text x="1260" y="152">DATA.RIO (BigQuery)</text>
+    <text x="1260" y="171">e SIURB/IPP (ArcGIS)</text>
+    <text x="1260" y="466">«sistema externo»</text>
+    <text x="1260" y="490">Expo Push</text>
+    <text x="1260" y="562">«sistema externo»</text>
+    <text x="1260" y="582">Canais do 1746</text>
+    <text x="1260" y="601">(WhatsApp, telefone, portal)</text>
+  </g>
+  <line x1="1130" y1="160" x2="1052" y2="188"/>
+  <line x1="1130" y1="470" x2="1056" y2="446"/>
+  <line x1="1130" y1="575" x2="720" y2="547"/>
+</svg>
