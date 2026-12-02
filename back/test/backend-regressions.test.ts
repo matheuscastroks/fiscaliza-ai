@@ -178,19 +178,21 @@ test('regressão: repetir acompanhamento no limite preserva o aviso pendente e e
   assert.equal(stored.find((item) => item.callId === ids[0])?.lastNotifiedStatus, 'Estado anterior');
 });
 
-test('regressão: reiniciar o SIURB retoma somente as camadas não concluídas', integration, async (t) => {
+test('regressão: o SIURB só agenda os limites de bairro e retoma se não concluiu', integration, async (t) => {
   const { db, pool, cleanups } = await setup(t, 0);
   const now = new Date('2030-12-01T13:00:00Z'); // domingo, 10h de Brasília
-  const runIds = [randomUUID(), randomUUID(), randomUUID()];
+  const runIds = [randomUUID(), randomUUID()];
   cleanups.push(() => db.delete(sourceSyncRuns).where(inArray(sourceSyncRuns.id, runIds)));
-  await db.insert(sourceSyncRuns).values([
-    { id: runIds[0], sourceId: 'siurb-neighborhoods', status: 'success', coverage: 'complete', startedAt: now },
-    { id: runIds[1], sourceId: 'siurb-schools', status: 'failed', coverage: 'unknown', startedAt: now },
-    { id: runIds[2], sourceId: 'siurb-health', status: 'running', coverage: 'unknown', startedAt: now },
-  ]);
   const jobs = buildJobs(db, pool).filter((job) => job.name.startsWith('siurb'));
-  const pending = dueJobs(now, jobs, await initialLastRunDay(jobs, now));
-  assert.deepEqual(pending.map((job) => job.name), ['siurb-schools', 'siurb-health', 'siurb-squares']);
+  assert.deepEqual(jobs.map((job) => job.name), ['siurb-neighborhoods']);
+  await db.insert(sourceSyncRuns).values([
+    { id: runIds[0], sourceId: 'siurb-neighborhoods', status: 'failed', coverage: 'unknown', startedAt: now },
+  ]);
+  assert.deepEqual(dueJobs(now, jobs, await initialLastRunDay(jobs, now)).map((job) => job.name), ['siurb-neighborhoods']);
+  await db.insert(sourceSyncRuns).values([
+    { id: runIds[1], sourceId: 'siurb-neighborhoods', status: 'success', coverage: 'complete', startedAt: now },
+  ]);
+  assert.deepEqual(dueJobs(now, jobs, await initialLastRunDay(jobs, now)), []);
 });
 
 test('regressão: a tarefa real do 1746 sinaliza orçamento insuficiente ao monitor', integration, async (t) => {

@@ -2,7 +2,7 @@
 
 Aplicativo independente (Expo Android/iOS + API Fastify/PostgreSQL) que ajuda moradores do Rio de Janeiro (IBGE `3304557`) a **descobrir** chamados e serviços públicos próximos, **fiscalizar** prazos e situações publicadas pela prefeitura e **agir** pelos canais oficiais do 1746.
 
-O projeto consulta dados abertos oficiais da **Central 1746 / DATA.RIO** (Google BigQuery) e do **SIURB / Instituto Pereira Passos** (escolas, unidades de saúde, praças/espaços públicos e limites de bairros), com origem e limitações explícitas. Não representa a Prefeitura do Rio de Janeiro e não registra ou encaminha chamados ao 1746.
+O projeto consulta dados abertos oficiais da **Central 1746 / DATA.RIO** (Google BigQuery) e do **SIURB / Instituto Pereira Passos** (limites de bairros), com origem e limitações explícitas. Não representa a Prefeitura do Rio de Janeiro e não registra ou encaminha chamados ao 1746.
 
 ## Download (Android)
 
@@ -24,7 +24,7 @@ A partir da versão 1.0.1, o APK usa uma chave de produção. Se você instalou 
 | [docs/artigo/README.md](docs/artigo/README.md) | Índice de evidências técnicas e métricas para publicação |
 | [docs/historico/README.md](docs/historico/README.md) | Planos, especificações, relatórios e evidências históricas |
 
-No Explorar, escolha um bairro ou consulte chamados a 500 m, 1 km, 2 km ou 5 km de um ponto. A localização só é solicitada pelo botão correspondente; Casa, Trabalho e outros lugares ficam no aparelho, com endereço/referência e ponto confirmado no mapa ou por coordenadas. Não há autocomplete de endereços nessa versão. O raio é calculado na API antes da paginação; chamados sem coordenadas continuam acessíveis por bairro. No Território, a visualização divide-se entre dois domínios exclusivos: **Chamados 1746** (ocorrências de zeladoria) e **Serviços Públicos** (educação, saúde e praças/lazer), evitando sobreposição e garantindo filtros contextuais com rolagem interna suave. Implementação e validação em [evidências do entorno](docs/historico/evidencias/2026-11-06-home-entorno-configuravel.md).
+No Explorar, escolha um bairro ou consulte chamados a 500 m, 1 km, 2 km ou 5 km de um ponto. A localização só é solicitada pelo botão correspondente; Casa, Trabalho e outros lugares ficam no aparelho, com endereço/referência e ponto confirmado no mapa ou por coordenadas. Não há autocomplete de endereços nessa versão. O raio é calculado na API antes da paginação; chamados sem coordenadas continuam acessíveis por bairro. O Explorar mostra só chamados de zeladoria urbana; o critério está em [classificação de zeladoria](docs/classificacao-zeladoria.md). Escolas, saúde e praças saíram do app em 12/2026 ([decisões](docs/decisoes.md#5-funcionalidades-removidas)). Implementação e validação em [evidências do entorno](docs/historico/evidencias/2026-11-06-home-entorno-configuravel.md).
 
 CI, merge automático das suas branches e ativação das proteções: [.github/README.md](.github/README.md). A release publica somente a API; instruções de VPS em [deploy/README.md](deploy/README.md).
 
@@ -146,12 +146,12 @@ Use PostgreSQL UTF-8. Aplique migrações no banco escolhido antes de importar. 
 npm run probe:siurb --prefix back
 # Após definir DATABASE_URL explicitamente e aplicar migrações:
 npm run sync:siurb --prefix back -- all
-# all importa limites 18 antes de escolas 1, saúde 2 e espaços 16.
+# all importa os limites de bairro (camada 18), a única camada ativa.
 ```
 
 O probe lê metadados e amostras; não equivale à extração integral. A importação é administrativa e nunca ocorre como efeito do build ou navegação. Fontes ausentes, cadastros sem nome e bairros sem vínculo são apresentados como tal. Consulte [integração SIURB](back/src/integrations/siurb/README.md) para limites, codificação e recuperação e [evidência das fontes](docs/historico/evidencias/20-siurb-fontes.md) para licença e contagens reais.
 
-Leituras públicas: /api/data-sources, /api/public-facilities (paginado), /api/territorial-boundaries e seus detalhes, /api/neighborhoods/:id/overview?startDate=AAAA-MM-DD&endDate=AAAA-MM-DD. O OpenAPI gerado com npm run openapi --prefix back documenta os schemas e é publicado como artefato de validação no CI.
+Leituras públicas: /api/data-sources, /api/territorial-boundaries e seus detalhes, /api/neighborhoods/:id/overview?startDate=AAAA-MM-DD&endDate=AAAA-MM-DD. O OpenAPI gerado com npm run openapi --prefix back documenta os schemas e é publicado como artefato de validação no CI.
 
 ### Atualizar a API durante testes no Expo Go
 
@@ -159,8 +159,8 @@ O Metro atualiza o aplicativo Expo; ele não recompila a API que está em Docker
 
 ```powershell
 docker compose --env-file .env.compose up -d --build --no-deps api
-# Na primeira disponibilização dos cadastros:
+# Na primeira disponibilização dos limites de bairro:
 docker compose --env-file .env.compose exec api node dist/back/src/siurb-cli.js all
 ```
 
-A inicialização aplica migrações, sem criar contas ou dados de exemplo. Não use down -v para atualizar. GET /api/data-sources e as consultas /api/public-facilities devem responder sem login; HTTP 401 nessas rotas pode indicar um serviço antigo. Verifique pelo endereço de API configurado no aparelho, não somente pela API isolada de validação.
+A inicialização aplica migrações, sem criar contas ou dados de exemplo. Não use down -v para atualizar. GET /api/data-sources e /api/territorial-boundaries devem responder sem login; HTTP 401 nessas rotas pode indicar um serviço antigo. Verifique pelo endereço de API configurado no aparelho, não somente pela API isolada de validação.

@@ -9,7 +9,7 @@ export const slides: OnboardingSlide[] = [
   {
     id: 'territory',
     title: 'Conheça melhor seu bairro',
-    description: 'Chamados do 1746 e serviços públicos no mapa do seu bairro.',
+    description: 'Chamados de zeladoria do 1746 no mapa do seu bairro.',
     image: require('@/assets/images/onboarding-territory.webp'),
   },
   {

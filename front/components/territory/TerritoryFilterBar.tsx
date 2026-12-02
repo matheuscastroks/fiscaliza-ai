@@ -9,7 +9,7 @@ import type { ElevationTokens } from '@/theme/elevation';
 
 import { memo, useState } from 'react';
 
-import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -18,15 +18,11 @@ import { AppText } from '@/components/ui/AppText';
 
 import { CitySearch } from '@/components/ui/CitySearch';
 
-import { type FacilityCategory, type SourceCoverage } from '@/shared/public-data';
-
 import { layout, spacing } from '@/theme';
 
 import { PlaceSelector } from '@/features/places/PlaceSelector';
 
 import type { RadiusMeters } from '@/features/places/types';
-
-import { useTerritoryDomain } from '@/stores/territoryStore';
 
 import { fontSizes } from '@/theme/typography';
 
@@ -35,21 +31,6 @@ import type { TerritoryLayer } from '@/features/territory/selectors';
 
 
 export type { TerritoryLayer };
-
-export interface FacilityLayerQuerySummary {
-  isLoading: boolean;
-  error: unknown;
-  hasNextPage: boolean;
-  fetchNextPage: () => unknown;
-  refetch: () => unknown;
-  data?: {
-    pages: {
-      items: unknown[];
-      total: number | null;
-      sources: SourceCoverage[];
-    }[];
-  };
-}
 
 export interface TerritoryFilterBarProps {
   search: string;
@@ -84,8 +65,6 @@ export interface TerritoryFilterBarProps {
     territoryConfirmed?: boolean;
     sourceState?: string;
   };
-  facilityQueries: Record<FacilityCategory, FacilityLayerQuerySummary>;
-  facilitiesConfirmed: boolean;
   padded?: boolean;
   showMenu?: boolean;
   radiusMeters?: RadiusMeters;
@@ -113,10 +92,6 @@ function TerritoryFilterBarComponent({
 }: TerritoryFilterBarProps) {
   const { colors, isDark } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const {
-    territoryDomain,
-    setTerritoryDomain,
-  } = useTerritoryDomain();
 
   // A busca começa recolhida para o bairro caber inteiro; abre por toque ou com texto.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -184,8 +159,8 @@ function TerritoryFilterBarComponent({
           floating={!padded}
           key={searchFocusRequest}
           leftElement={locationTrigger}
-          searchLabel={territoryDomain === 'calls' ? 'Buscar chamado' : 'Buscar serviço público'}
-          searchPlaceholder={territoryDomain === 'calls' ? 'Assunto ou protocolo' : 'Nome do serviço'}
+          searchLabel="Buscar chamado"
+          searchPlaceholder="Assunto ou protocolo"
           value={search}
           onChangeText={onSearchChange}
           searchCollapsed={searchCollapsed}
@@ -206,77 +181,9 @@ function TerritoryFilterBarComponent({
         </View>
       </View>
 
-      {/* Linha 2: Carrossel Horizontal de Chips Rápidos de 1 Toque (Apple HIG Style) */}
-      {/* A faixa vai até a borda da tela e termina com recuo, para o último chip não ficar cortado. */}
-      <View style={padded ? undefined : styles.bleed}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.quickChipsTrack, styles.trackInset]}
-        >
-          {/* Alternador de Domínio: 1746 vs Serviços Públicos */}
-          <View style={styles.domainPillTrack}>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel="Exibir chamados 1746"
-              accessibilityState={{ selected: territoryDomain === 'calls' }}
-              onPress={() => {
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setTerritoryDomain('calls');
-              }}
-              hitSlop={DOMAIN_HIT_SLOP}
-              style={[
-                styles.domainPillButton,
-                territoryDomain === 'calls' && styles.domainPillButtonActive,
-              ]}
-            >
-              <AppText
-                variant="caption"
-                numberOfLines={1}
-                style={[
-                  styles.domainPillText,
-                  territoryDomain === 'calls' && styles.domainPillTextActive,
-                ]}
-              >
-                Chamados
-              </AppText>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel="Exibir serviços públicos"
-              accessibilityState={{ selected: territoryDomain === 'facilities' }}
-              onPress={() => {
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setTerritoryDomain('facilities');
-              }}
-              hitSlop={DOMAIN_HIT_SLOP}
-              style={[
-                styles.domainPillButton,
-                territoryDomain === 'facilities' && styles.domainPillButtonActive,
-              ]}
-            >
-              <AppText
-                variant="caption"
-                numberOfLines={1}
-                style={[
-                  styles.domainPillText,
-                  territoryDomain === 'facilities' && styles.domainPillTextActive,
-                ]}
-              >
-                Serviços
-              </AppText>
-            </Pressable>
-          </View>
-
-        </ScrollView>
-      </View>
     </View>
   );
 }
-
-// Chips de 36 (ou 32 + trilho) com folga vertical chegam a 48 de área de toque.
-const DOMAIN_HIT_SLOP = { top: 8, bottom: 8 };
 
 export const TerritoryFilterBar = memo(TerritoryFilterBarComponent);
 
@@ -320,74 +227,6 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       width: 1,
       height: 20,
       marginLeft: 'auto',
-    },
-    bleed: {
-      marginHorizontal: -spacing.md,
-    },
-    trackInset: {
-      paddingHorizontal: spacing.md,
-    },
-    quickChipsTrack: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.xs,
-      // Espaço para a folga de toque dos chips (o Android não aceita toque fora do pai).
-      paddingVertical: 6,
-    },
-    quickChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 5,
-      minHeight: 36,
-      paddingHorizontal: spacing.sm,
-      borderRadius: layout.radius.panel,
-      backgroundColor: colors.surface,
-      ...elevation?.subtle,
-    },
-    quickChipActive: {
-      backgroundColor: colors.surfaceSubdued,
-      ...elevation?.raised,
-    },
-    quickChipText: {
-      fontSize: fontSizes.caption,
-      color: colors.muted,
-      fontWeight: '500',
-    },
-    quickChipTextActive: {
-      color: colors.ink,
-      fontWeight: '600',
-    },
-    domainPillTrack: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flexShrink: 0,
-      backgroundColor: colors.surfaceRecessed,
-      ...elevation?.recessed,
-      borderRadius: layout.radius.control,
-      padding: 3,
-      gap: 3,
-    },
-    domainPillButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flexShrink: 0,
-      gap: 5,
-      minHeight: 32,
-      paddingHorizontal: spacing.sm,
-      borderRadius: layout.radius.compact,
-    },
-    domainPillButtonActive: {
-      backgroundColor: colors.accent,
-      ...elevation?.subtle,
-    },
-    domainPillText: {
-      fontSize: fontSizes.caption,
-      fontWeight: '600',
-      color: colors.ink,
-    },
-    domainPillTextActive: {
-      color: colors.onAccent,
-      fontWeight: '600',
     },
     activeFilterPill: {
       flexDirection: 'row',

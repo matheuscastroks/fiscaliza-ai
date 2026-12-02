@@ -111,7 +111,6 @@ test('package.json and app.json register @rnmapbox/maps and remove legacy map pa
 test('all map screens and components integrate MapboxMapView with zero legacy remnants', () => {
   for (const filePath of [
     'app/(tabs)/TerritoryScreen.tsx',
-    'components/territory/FacilityDetails.tsx',
     'components/ui/ItemLocationMap.tsx',
   ]) {
     const source = fs.readFileSync(filePath, 'utf8');

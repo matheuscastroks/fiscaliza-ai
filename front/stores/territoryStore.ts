@@ -21,8 +21,6 @@ export function regionStorageKey(
 let initialization: Promise<void> | undefined;
 const enqueueWrite = createWriteQueue();
 const scope = createScopeGeneration();
-export type TerritoryDomain = 'calls' | 'facilities';
-
 export const useTerritoryStore = create<{
   userId: string | null;
   municipalityId: string;
@@ -38,10 +36,6 @@ export const useTerritoryStore = create<{
   setPreferredNeighborhood: (name: string) => Promise<boolean>;
   layers: TerritoryLayer[];
   setLayers: (layers: TerritoryLayer[]) => void;
-  territoryDomain: TerritoryDomain;
-  savedFacilityLayers: TerritoryLayer[];
-  setTerritoryDomain: (domain: TerritoryDomain) => void;
-  setFacilityLayers: (layers: TerritoryLayer[]) => void;
   filtersOpen: boolean;
   setFiltersOpen: (value: boolean) => void;
 }>((set, get) => ({
@@ -51,8 +45,6 @@ export const useTerritoryStore = create<{
   persistenceError: null,
   preferredNeighborhood: '',
   layers: ['official'],
-  territoryDomain: 'calls',
-  savedFacilityLayers: ['school', 'health', 'square'],
   filtersOpen: false,
   initialize: () => {
     if (initialization) return initialization;
@@ -142,28 +134,6 @@ export const useTerritoryStore = create<{
     }).then(() => success);
   },
   setLayers: (layers) => set({ layers }),
-  setTerritoryDomain: (domain) => {
-    if (domain === 'calls') {
-      set({ territoryDomain: 'calls', layers: ['official'] });
-    } else {
-      const saved: TerritoryLayer[] =
-        get().savedFacilityLayers.length > 0
-          ? get().savedFacilityLayers
-          : ['school', 'health', 'square'];
-      set({ territoryDomain: 'facilities', layers: saved });
-    }
-  },
-  setFacilityLayers: (facilityLayers) => {
-    const sanitized = facilityLayers.filter(
-      (l): l is 'school' | 'health' | 'square' => l !== 'official',
-    );
-    const nextSaved: TerritoryLayer[] =
-      sanitized.length > 0 ? sanitized : ['school'];
-    set({
-      savedFacilityLayers: nextSaved,
-      ...(get().territoryDomain === 'facilities' ? { layers: nextSaved } : {}),
-    });
-  },
   setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
 }));
 export function useTerritorySelection() {
@@ -181,16 +151,4 @@ export function useTerritoryFiltersModal() {
   const filtersOpen = useTerritoryStore((s) => s.filtersOpen);
   const setFiltersOpen = useTerritoryStore((s) => s.setFiltersOpen);
   return { filtersOpen, setFiltersOpen };
-}
-export function useTerritoryDomain() {
-  const territoryDomain = useTerritoryStore((s) => s.territoryDomain);
-  const setTerritoryDomain = useTerritoryStore((s) => s.setTerritoryDomain);
-  const savedFacilityLayers = useTerritoryStore((s) => s.savedFacilityLayers);
-  const setFacilityLayers = useTerritoryStore((s) => s.setFacilityLayers);
-  return {
-    territoryDomain,
-    setTerritoryDomain,
-    savedFacilityLayers,
-    setFacilityLayers,
-  };
 }

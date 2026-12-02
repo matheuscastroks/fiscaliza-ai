@@ -5,7 +5,7 @@ const call = (id: string, located: boolean) => ({ id, externalId: id, latitude: 
 const fixture = (areaOnly = false) => ({
   layers: ['official'], neighborhood: '', neighborhoodId: undefined, areaOnly,
   officialCalls: { data: { calls: [call('visible', true), call('unlocated', false)], total: 2 }, hasNextPage: false },
-  schools: {}, health: {}, squares: {}, facilityQueries: {}, selectedId: 'focus', selectedCluster: null,
+  selectedId: 'focus', selectedCluster: null,
   focusedCallQuery: { data: call('focus', true) },
 }) as unknown as Parameters<typeof useTerritoryEntries>[0];
 

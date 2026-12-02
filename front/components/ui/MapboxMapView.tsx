@@ -20,7 +20,7 @@ import { mapPalette, MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT } from '@/theme/map';
 
 export { computeMapboxZoom, buildMarkersFeatureCollection, normalizeBoundaryFeatureCollection, mapboxStyleUrl } from '@/features/territory/mapboxGeometry';
 
-export type MarkerKind = 'official' | 'school' | 'health' | 'square';
+export type MarkerKind = 'official';
 
 export interface MapMarker {
   id: string;

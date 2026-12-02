@@ -114,3 +114,9 @@ export function getSiurbLayer(id: SiurbLayerId): SiurbLayerSpec {
   };
 }
 export const SIURB_LAYER_IDS: readonly SiurbLayerId[] = [1, 2, 16, 18];
+/**
+ * Camadas que o app usa e o agendador atualiza. Escolas, saúde e praças
+ * (1, 2, 16) saíram do produto; o mapeamento continua no catálogo, mas não é
+ * sincronizado nem servido.
+ */
+export const ACTIVE_SIURB_LAYER_IDS: readonly SiurbLayerId[] = [18];

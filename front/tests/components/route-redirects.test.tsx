@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import CallRedirect from '@/app/OfficialCallDetailsScreen';
-import FacilityRedirect from '@/app/FacilityDetailsScreen';
 import NeighborhoodRedirect from '@/app/NeighborhoodScreen';
 let mockParams: Record<string, unknown> = {};
 jest.mock('expo-router', () => ({
@@ -14,7 +13,6 @@ jest.mock('expo-router', () => ({
 
 it.each([
   [CallRedirect, 'id', '/calls/[id]'],
-  [FacilityRedirect, 'id', '/facilities/[id]'],
   [NeighborhoodRedirect, 'neighborhoodId', '/neighborhoods/[id]'],
 ] as const)('redireciona rota legada preservando identificador', async (Component, param, pathname) => {
   mockParams = { [param]: 'record-123' };

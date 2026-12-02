@@ -12,25 +12,6 @@ export const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =
     },
     filterFormContainer: { gap: spacing.lg },
     filterSection: { gap: spacing.xs },
-    facilityCardsContainer: {
-      gap: spacing.xxs,
-      padding: spacing.xxs,
-      borderRadius: layout.radius.card,
-      backgroundColor: colors.surfaceRecessed,
-      ...elevation?.recessed,
-    },
-    facilityCardRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      minHeight: layout.touchTarget.minHeight,
-      padding: spacing.sm,
-      borderRadius: layout.radius.panel,
-    },
-    facilityCardRowSelected: {
-      backgroundColor: colors.surfaceRaised,
-      ...elevation?.subtle,
-    },
     segmentContainer: {
       flexDirection: 'row',
       flexWrap: 'wrap',

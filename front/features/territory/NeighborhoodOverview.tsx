@@ -4,10 +4,8 @@ import { router } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppInput } from '@/components/ui/AppInput';
-import { InsetGroup, ListRow } from '@/components/ui/ListRow';
 import { spacing } from '@/theme/spacing';
 import type { NeighborhoodOverview as Overview } from '@/shared/public-data';
-import { facilityLabels } from './selectors';
 import {
   countLabel,
   coverageLabel,
@@ -15,12 +13,6 @@ import {
   periodLabel,
   dayLabel,
 } from './evidence';
-import { Provenance } from './Provenance';
-const serviceCategories = [
-  { category: 'school', sourceId: 'siurb-schools' },
-  { category: 'health', sourceId: 'siurb-health' },
-  { category: 'square', sourceId: 'siurb-squares' },
-] as const;
 export function NeighborhoodOverview({
   data,
   updatingPeriod,
@@ -30,7 +22,6 @@ export function NeighborhoodOverview({
   updatingPeriod: boolean;
   onDates: (dates: { startDate: string; endDate: string }) => void;
 }) {
-  const [showSources, setShowSources] = useState(false);
   const [startDate, setStart] = useState(data.calls.requestedStart);
   const [endDate, setEnd] = useState(data.calls.requestedEnd);
   const [dateError, setDateError] = useState('');
@@ -38,7 +29,7 @@ export function NeighborhoodOverview({
     startDate: data.calls.requestedStart,
     endDate: data.calls.requestedEnd,
   };
-  const open = (layer: 'official' | 'school' | 'health' | 'square') =>
+  const open = (layer: 'official') =>
     router.push({
       pathname: '/(tabs)/TerritoryScreen',
       params: {
@@ -49,44 +40,13 @@ export function NeighborhoodOverview({
   return (
     <View style={{ gap: spacing.xl }}>
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="sectionTitle" accessibilityRole="header">Serviços públicos</AppText>
-        <AppText variant="caption" color="muted">
-          Quantidade não indica vagas nem qualidade do atendimento.
-        </AppText>
-        <InsetGroup>
-          {serviceCategories.map(({ category }) => (
-            <ListRow
-              key={category}
-              title={facilityLabels[category]}
-              subtitle={countLabel(data.facilityCounts[category])}
-              onPress={() => open(category)}
-            />
-          ))}
-        </InsetGroup>
-        <AppButton
-          title={showSources ? 'Ocultar fontes dos serviços' : 'Ver fontes dos serviços'}
-          variant="quiet"
-          onPress={() => setShowSources((previous) => !previous)}
-        />
-        {showSources && serviceCategories.map(({ category, sourceId }) => {
-          const source = data.sources.find((item) => item.sourceId === sourceId);
-          if (!source) return null;
-          return (
-            <View key={category} style={{ gap: spacing.xxs }}>
-              <AppText variant="label">{facilityLabels[category]}</AppText>
-              <Provenance source={source} />
-            </View>
-          );
-        })}
-      </View>
-      <View style={{ gap: spacing.sm }}>
-        <AppText variant="sectionTitle" accessibilityRole="header">Chamados do 1746</AppText>
+        <AppText variant="sectionTitle" accessibilityRole="header">Chamados de zeladoria do 1746</AppText>
         <AppText variant="title">{countLabel(data.calls.total)}</AppText>
         <AppText variant="caption" color="muted">
           Período consultado: {periodLabel(dates)}
         </AppText>
         <AppText variant="caption" color="muted">
-          {coverageLabel(data.calls.coverage)}. Inclui chamados sem ponto no mapa.
+          {coverageLabel(data.calls.coverage)}. Inclui chamados sem ponto no mapa. Atendimentos individuais, como Cadastro Único e IPTU, não entram.
         </AppText>
         <AppText variant="caption" color="muted">
           {data.calls.availableStart && data.calls.availableEnd
@@ -144,7 +104,7 @@ export function NeighborhoodOverview({
         />
       </View>
       <AppText variant="caption" color="muted">
-        Fontes: IPP e Prefeitura do Rio (Data.Rio).
+        Fontes: limites de bairro do IPP e chamados da Prefeitura do Rio (Data.Rio).
       </AppText>
     </View>
   );

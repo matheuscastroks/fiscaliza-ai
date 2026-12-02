@@ -6,7 +6,7 @@ import { database, type Database } from './db.js';
 import { notifyPendingFollowers } from './notifications.js';
 import { runRio1746RangeSync } from './integrations/rio1746/sync.js';
 import { syncSiurbLayer } from './integrations/siurb/sync.js';
-import { getSiurbLayer } from './integrations/siurb/catalog.js';
+import { ACTIVE_SIURB_LAYER_IDS, getSiurbLayer } from './integrations/siurb/catalog.js';
 import { sessions } from './schema.js';
 import { uploadDirFrom } from './config.js';
 import { removeOrphanAttachments } from './orphans.js';
@@ -144,9 +144,8 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
         }
       },
     },
-    // Cada camada conserva sua conclusão e retoma separadamente. Os bairros
-    // vêm antes dos equipamentos, que dependem deles para resolver o vínculo.
-    ...([18, 1, 2, 16] as const).map((id): Job => ({
+    // Só os limites de bairro: escolas, saúde e praças saíram do produto.
+    ...ACTIVE_SIURB_LAYER_IDS.map((id): Job => ({
       name: getSiurbLayer(id).sourceId,
       hour: 5,
       minute: 0,

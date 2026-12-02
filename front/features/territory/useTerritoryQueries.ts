@@ -13,7 +13,7 @@ import { useMapPerformance } from '@/features/territory/useMapPerformance';
 
 
 
-import { usePublicSources, usePublicFacilities, useNeighborhoods, useNeighborhoodBoundary } from '@/features/territory/usePublicData';
+import { usePublicSources, useNeighborhoods, useNeighborhoodBoundary } from '@/features/territory/usePublicData';
 
 
 
@@ -51,7 +51,7 @@ import { mapOverlayContext } from '@/features/territory/mapArea';
 import { useInfiniteOfficialCalls, useOfficialCall, useOfficialFilters } from '@/features/city/useOfficialCalls';
 
 
-import { useTerritoryStore, useTerritorySelection, useTerritoryFiltersModal, useTerritoryDomain } from '@/stores/territoryStore';
+import { useTerritoryStore, useTerritorySelection, useTerritoryFiltersModal } from '@/stores/territoryStore';
 
 
 import { isMapboxAvailable } from '@/components/ui/MapboxMapView';
@@ -156,21 +156,8 @@ export function useTerritoryQueries() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const appliedSearch = search.trim() ? debouncedSearch.trim() : '';
   const searchPending = search.trim() !== appliedSearch;
-  const { territoryDomain, setTerritoryDomain, setFacilityLayers } = useTerritoryDomain();
   const { interactionsComplete, visitTrace } = useMapPerformance(isFocused, !mapAvailable);
 
-  const facilityParams = {
-    search: appliedSearch || undefined,
-    ...(areaOnly && appliedBounds ? appliedBounds : { neighborhoodId }),
-  };
-  const facilitiesConfirmed = areaOnly || !neighborhood || Boolean(neighborhoodId);
-  const facilityScope = areaOnly
-    ? 'area'
-    : neighborhoodId || neighborhood || 'municipality';
-  const schools = usePublicFacilities({ ...facilityParams, categories: ['school'] }, isFocused && interactionsComplete && layers.includes('school') && facilitiesConfirmed, facilityScope);
-  const health = usePublicFacilities({ ...facilityParams, categories: ['health'] }, isFocused && interactionsComplete && layers.includes('health') && facilitiesConfirmed, facilityScope);
-  const squares = usePublicFacilities({ ...facilityParams, categories: ['square'] }, isFocused && interactionsComplete && layers.includes('square') && facilitiesConfirmed, facilityScope);
-  const facilityQueries = useMemo(() => ({ school: schools, health, square: squares }), [schools, health, squares]);
   const sources = usePublicSources(isFocused && interactionsComplete);
   const officialSource = sources.data?.find((s) => s.sourceId === 'rio1746');
   const officialFilters = useOfficialFilters(isFocused && interactionsComplete);
@@ -192,7 +179,7 @@ export function useTerritoryQueries() {
     mapPerformanceEnabled,
     territorialFilters.cacheScope,
   );
-  const clusterScope = JSON.stringify([officialParams, search, territoryDomain]);
+  const clusterScope = JSON.stringify([officialParams, search]);
   const [clusterSelection, setClusterSelection] = useState<{
     scope: string;
     cell: SpatialClusterSelection;
@@ -249,14 +236,11 @@ export function useTerritoryQueries() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAreaOnly(false);
     setAppliedBounds(null);
-    if (routeLayer === 'official') setTerritoryDomain('calls');
-    else if (routeLayer === 'school' || routeLayer === 'health' || routeLayer === 'square') {
-      setTerritoryDomain('facilities');
-      setFacilityLayers([routeLayer]);
-    }
+    // Links antigos para escolas, saúde ou praças abrem os chamados.
+    setLayers(['official']);
   }, [
     routeNeighborhoodId, routeLayer, scopeRequest, startDate, endDate, neighborhoods.data, setNeighborhood,
-    setLayers, setSearch, setMacroTheme, setServiceType, setStatus, setTerritoryDomain, setFacilityLayers,
+    setLayers, setSearch, setMacroTheme, setServiceType, setStatus,
   ]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -267,7 +251,7 @@ export function useTerritoryQueries() {
   useFocusEffect(useCallback(() => {
     if (lookup !== 'protocol' || !lookupRequest) return;
     // A consulta de um protocolo não pode herdar filtros que escondam o registro.
-    setTerritoryDomain('calls');
+    setLayers(['official']);
     setFiltersOpen(false);
     setNeighborhood('');
     setStatus('all');
@@ -284,7 +268,7 @@ export function useTerritoryQueries() {
     router.setParams({ lookup: undefined, lookupRequest: undefined, neighborhoodId: undefined,
       layer: undefined, scopeRequest: undefined, startDate: undefined, endDate: undefined, focusId: undefined,
       lat: undefined, lng: undefined, neighborhood: undefined, filters: undefined });
-  }, [lookup, lookupRequest, setTerritoryDomain, setFiltersOpen,
+  }, [lookup, lookupRequest, setLayers, setFiltersOpen,
     setNeighborhood, setStatus, setPeriod, setServiceType, setMacroTheme, setSearch]));
   const { captureLocation, busy: locating, error: locationError } = useDeviceLocation();
   const capturedLocation = usePlacesStore((s) => s.deviceLocation);
@@ -318,7 +302,7 @@ export function useTerritoryQueries() {
   const selectedCallQuery = useOfficialCall(selectedId, isFocused && Boolean(selectedId) && layers.includes('official'));
   const focusedCallQuery = useOfficialCall(focusId, isFocused && Boolean(focusId));
 
-  // O foco vindo de notificação/rota vale uma vez por chamado; trocar para Serviços depois não o desfaz.
+  // O foco vindo de notificação/rota vale uma vez por chamado.
   const consumedFocusId = useRef<string | null>(null);
   useEffect(() => {
     if (!focusId) {
@@ -327,7 +311,6 @@ export function useTerritoryQueries() {
     }
     if (consumedFocusId.current === focusId) return;
     consumedFocusId.current = focusId;
-    setTerritoryDomain('calls');
     if (!layers.includes('official')) setLayers(['official']);
      
     setSelectedId(focusId);
@@ -338,7 +321,7 @@ export function useTerritoryQueries() {
     setServiceType('all');
     setSearch('');
     if (paramNeighborhood) setNeighborhood(paramNeighborhood);
-  }, [focusId, paramNeighborhood, setTerritoryDomain, layers, setLayers, setNeighborhood, setSearch, setMacroTheme, setServiceType, setStatus]);
+  }, [focusId, paramNeighborhood, layers, setLayers, setNeighborhood, setSearch, setMacroTheme, setServiceType, setStatus]);
 
   useEffect(() => {
     if (!focusId) return;
@@ -408,13 +391,7 @@ export function useTerritoryQueries() {
     searchFocusRequest,
     setSearchFocusRequest,
     setStatus,
-    territoryDomain,
     visitTrace,
-    facilitiesConfirmed,
-    schools,
-    health,
-    squares,
-    facilityQueries,
     officialSource,
     officialCalls,
     bairroOptions,

@@ -1,6 +1,3 @@
-import { FacilityRow, facilityTitle } from './FacilityRow';
-import type { PublicFacilitySummary } from '@/shared/public-data';
-import { facilityColors } from '@/features/territory/selectors';
 import type { MapMarker } from '@/components/ui/MapboxMapView';
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
@@ -15,9 +12,7 @@ import type { OfficialCall } from '@/shared/contracts';
 import { useFollowStore } from '@/stores/followStore';
 import { lightColors } from '@/theme/colors';
 
-export type Entry =
-  | { type: 'facility'; item: PublicFacilitySummary }
-  | { type: 'official'; item: OfficialCall };
+export type Entry = { type: 'official'; item: OfficialCall };
 
 export function entryLocation(entry: Entry) {
   if (entry.type === 'official') {
@@ -31,22 +26,10 @@ export function entryLocation(entry: Entry) {
       ? { latitude: item.latitude, longitude: item.longitude }
       : undefined;
   }
-  if (entry.type === 'facility') return entry.item.location || undefined;
   return undefined;
 }
 
 export function entryToMarker(entry: Entry): MapMarker | null {
-  if (entry.type === 'facility') {
-    return entry.item.location
-      ? {
-          id: entry.item.id,
-          ...entry.item.location,
-          title: facilityTitle(entry.item),
-          kind: entry.item.category,
-          color: facilityColors[entry.item.category],
-        }
-      : null;
-  }
   if (entry.type !== 'official') return null;
   const point = entryLocation(entry);
   return point
@@ -103,19 +86,6 @@ export function TerritoryCardContent({
         <Ionicons name="close" size={layout.iconSize.md} color={colors.muted} />
       </Pressable>
     ) : null;
-
-  if (entry.type === 'facility')
-    return (
-      <View>
-        <View style={styles.facilityHeader}>
-          <AppText variant="caption" color="muted">
-            Serviço público
-          </AppText>
-        </View>
-        <FacilityRow item={entry.item} onPress={() => onOpen(entry)} />
-        {close}
-      </View>
-    );
 
   const official = entry.item;
   const d = describeCall(official, colors);
@@ -231,13 +201,6 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       width: 32,
       height: 32,
       alignItems: 'center',
-      justifyContent: 'center',
-    },
-    facilityHeader: {
-      paddingTop: spacing.sm,
-      paddingHorizontal: spacing.md,
-      paddingRight: 48,
-      minHeight: 40,
       justifyContent: 'center',
     },
   });

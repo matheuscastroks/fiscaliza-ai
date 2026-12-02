@@ -31,9 +31,7 @@ function Separator() {
 export function TerritoryClusterList({ entries, offline, total, loading, loadingMore, error, onOpen, onClose, onLoadMore, onRetry }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const title = entries[0]?.type === 'facility'
-    ? total === 1 ? 'Serviço neste ponto' : total + ' serviços neste ponto'
-    : total === 1 ? 'Chamado neste ponto' : total + ' chamados neste ponto';
+  const title = total === 1 ? 'Chamado neste ponto' : total + ' chamados neste ponto';
 
   return (
     <View style={{ flex: 1 }}>

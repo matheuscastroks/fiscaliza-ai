@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { ok } from './http-errors.js';
 
 export const HEALTH_SOURCE_IDS = [
-  'rio1746', 'siurb-schools', 'siurb-health', 'siurb-squares', 'siurb-neighborhoods',
+  'rio1746', 'siurb-neighborhoods',
 ] as const;
 
 type SuccessfulSync = { sourceId: string; finishedAt: Date | null };

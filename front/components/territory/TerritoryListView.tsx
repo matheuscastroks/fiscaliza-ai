@@ -62,14 +62,6 @@ export interface TerritoryListViewProps {
     fetchNextPage: () => void;
   };
   filterBarProps: TerritoryFilterBarProps;
-  facilityPagination?: {
-    hasMore: boolean;
-    isFetchingNextPage: boolean;
-    loadedCount: number;
-    totalKnown: number | null;
-    label?: string;
-    fetchNextPage: () => void;
-  };
 }
 
 function TerritoryListViewComponent({
@@ -95,7 +87,6 @@ function TerritoryListViewComponent({
   onResetFilters,
   officialQuery,
   filterBarProps,
-  facilityPagination,
 }: TerritoryListViewProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -116,27 +107,18 @@ function TerritoryListViewComponent({
   // Rolagem infinita: perto do fim, pede a próxima página (o botão abaixo continua como alternativa).
   const loadMore = useCallback(() => {
     if (offline) return;
-    if (layers.includes('official')) {
-      if (hasMoreCalls && !officialQuery.isFetching && !officialQuery.error) officialQuery.fetchNextPage();
-      return;
+    if (layers.includes('official') && hasMoreCalls && !officialQuery.isFetching && !officialQuery.error) {
+      officialQuery.fetchNextPage();
     }
-    if (facilityPagination?.hasMore && !facilityPagination.isFetchingNextPage) facilityPagination.fetchNextPage();
-  }, [offline, layers, hasMoreCalls, officialQuery, facilityPagination]);
+  }, [offline, layers, hasMoreCalls, officialQuery]);
 
-  const facilityLoaded = facilityPagination?.loadedCount ?? 0;
-  const facilityTotal = facilityPagination?.totalKnown ?? null;
-
-  const countLabel = useMemo(() => {
-    if (layers.length === 1 && layers[0] === 'official') {
-      return listed.length < totalCalls
+  const countLabel = useMemo(
+    () =>
+      listed.length < totalCalls
         ? `${listed.length} de ${totalCalls.toLocaleString('pt-BR')}`
-        : listed.length.toLocaleString('pt-BR');
-    }
-    if (!layers.includes('official') && facilityTotal !== null && facilityLoaded < facilityTotal) {
-      return `${facilityLoaded} de ${facilityTotal.toLocaleString('pt-BR')}`;
-    }
-    return listed.length.toLocaleString('pt-BR');
-  }, [layers, listed.length, totalCalls, facilityLoaded, facilityTotal]);
+        : listed.length.toLocaleString('pt-BR'),
+    [listed.length, totalCalls],
+  );
 
   const sectionHeading = locationPrompt
     ? 'Aguardando localização'
@@ -199,18 +181,6 @@ function TerritoryListViewComponent({
           }}
         />
       )}
-      {!offline && facilityPagination?.hasMore && (
-        <AppButton
-          title={
-            facilityTotal !== null
-              ? `Carregar mais ${facilityPagination.label || 'serviços'} (${facilityLoaded} de ${facilityTotal.toLocaleString('pt-BR')})`
-              : `Carregar mais ${facilityPagination.label || 'serviços'}`
-          }
-          variant="secondary"
-          disabled={facilityPagination.isFetchingNextPage}
-          onPress={facilityPagination.fetchNextPage}
-        />
-      )}
       {!offline && dataReady &&
         listed.length === 0 &&
         layers.length === 1 &&
@@ -219,19 +189,6 @@ function TerritoryListViewComponent({
             kind="territory"
             title="Nenhum chamado por aqui"
             description="Não achamos chamados com esses filtros. Tente limpar os filtros."
-            action={{
-              title: 'Limpar filtros',
-              onPress: onResetFilters,
-            }}
-          />
-        )}
-      {!offline && dataReady &&
-        listed.length === 0 &&
-        !layers.includes('official') && (
-          <IllustratedEmptyState
-            kind="territory"
-            title="Nenhum serviço público por aqui"
-            description="Não achamos serviços públicos com esses filtros."
             action={{
               title: 'Limpar filtros',
               onPress: onResetFilters,

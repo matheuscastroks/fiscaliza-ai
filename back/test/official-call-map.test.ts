@@ -32,12 +32,12 @@ test('PostgreSQL: public map endpoint matches list filters and rejects paginatio
   const { buildApp } = await import('../src/app.js');
   const { pool } = database();
   const app = await buildApp();
-  t.after(async () => { await app.close(); await pool.query("DELETE FROM official_calls WHERE service_type='map-http-fixture'"); await pool.end(); });
+  t.after(async () => { await app.close(); await pool.query("DELETE FROM official_calls WHERE id LIKE 'map-http-%'"); await pool.end(); });
   await pool.query(`INSERT INTO official_calls (id,external_id,service_type,service_subtype,opened_at,latitude,longitude,official_situation)
-    VALUES ('map-http-a','map-http-a','map-http-fixture','lamp','2026-11-01',-22.9,-43.2,'Aberto'),
-      ('map-http-b','map-http-b','map-http-fixture','lamp','2026-11-02',null,null,'Aberto'),
-      ('map-http-c','map-http-c','map-http-fixture','lamp','2026-11-03',-22.9,-43.2,'Encerrado')`);
-  const filters = 'tipo=map-http-fixture&situacao=Aberto&search=lamp';
+    VALUES ('map-http-a','map-http-a','Semáforo','map-http-lamp','2026-11-01',-22.9,-43.2,'Aberto'),
+      ('map-http-b','map-http-b','Semáforo','map-http-lamp','2026-11-02',null,null,'Aberto'),
+      ('map-http-c','map-http-c','Semáforo','map-http-lamp','2026-11-03',-22.9,-43.2,'Encerrado')`);
+  const filters = 'subtipo=map-http-lamp&situacao=Aberto&search=lamp';
   const viewport = '&viewNorth=-22&viewSouth=-23&viewEast=-43&viewWest=-44';
   const response = await app.inject('/api/rio1746/map?' + filters + viewport);
   assert.equal(response.statusCode, 200, response.body);

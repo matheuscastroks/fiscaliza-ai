@@ -58,7 +58,7 @@ test(
     const app = await buildApp();
     t.after(async () => {
       await pool.query(
-        "DELETE FROM official_calls WHERE service_type='pagination-fixture'",
+        "DELETE FROM official_calls WHERE id LIKE 'pagination-fixture-%'",
       );
       await app.close();
       await pool.end();
@@ -66,12 +66,12 @@ test(
     for (const id of ['90001', '90002', '90003']) {
       await pool.query(
         `INSERT INTO official_calls(id, external_id, service_type, service_subtype, opened_at)
-      VALUES($1,$2,'pagination-fixture','Iluminação pública','2026-10-20T10:00:00Z')
+      VALUES($1,$2,'Semáforo','Iluminação pública pagination-fixture','2026-10-20T10:00:00Z')
       ON CONFLICT(id) DO NOTHING`,
         ['pagination-fixture-' + id, id],
       );
     }
-    const url = '/api/rio1746/calls?tipo=pagination-fixture&limit=2';
+    const url = '/api/rio1746/calls?subtipo=' + encodeURIComponent('Iluminação pública pagination-fixture') + '&limit=2';
     for (const term of ['iluminacao', 'ILUMINAÇÃO']) {
       const response = await app.inject({ url: url + '&search=' + encodeURIComponent(term) });
       assert.equal(response.statusCode, 200, response.body);
@@ -121,7 +121,7 @@ test(
     ]) {
       await pool.query(
         `INSERT INTO official_calls(id, external_id, service_type, service_subtype, opened_at)
-        VALUES($1,$2,'pagination-fixture','precise',$3::timestamptz)`,
+        VALUES($1,$2,'Semáforo','precise-pagination-fixture',$3::timestamptz)`,
         [
           'pagination-fixture-' + id,
           id,
@@ -130,7 +130,7 @@ test(
       );
     }
     const preciseUrl =
-      '/api/rio1746/calls?tipo=pagination-fixture&subtipo=precise&limit=1';
+      '/api/rio1746/calls?tipo=Sem%C3%A1foro&subtipo=precise-pagination-fixture&limit=1';
     const precise = (await app.inject({ url: preciseUrl })).json().data;
     assert.equal(precise.calls[0].externalId, '90004');
     const preciseNext = (

@@ -16,15 +16,15 @@ test('follow screen: includes dynamic count badges in tab filters', () => {
   assert.ok(!content.includes('na tela inicial'), 'Must not reference outdated initial screen');
 });
 
-test('facility details: provides quick actions for GPS route and phone calls', () => {
-  const facilityPath = path.join(ROOT_DIR, 'components', 'territory', 'FacilityDetails.tsx');
-  assert.ok(fs.existsSync(facilityPath), 'FacilityDetails.tsx must exist');
-
-  const content = fs.readFileSync(facilityPath, 'utf8');
-  assert.ok(content.includes('handleOpenDirections'), 'Must implement GPS route handler');
-  assert.ok(content.includes('handleCall'), 'Must implement phone call handler');
-  assert.ok(content.includes('Como chegar'), 'Must render GPS navigation CTA');
-  assert.ok(content.includes('Ligar para a unidade'), 'Must render direct phone CTA when available');
+test('public facilities (schools, health and squares) are no longer part of the app', () => {
+  for (const file of [
+    'components/territory/FacilityDetails.tsx',
+    'components/territory/FacilityRow.tsx',
+    'app/facilities/[id].tsx',
+    'features/territory/FacilityDetailsScreen.tsx',
+  ]) {
+    assert.ok(!fs.existsSync(path.join(ROOT_DIR, file)), `${file} must be removed`);
+  }
 });
 
 test('places screen: renders structured cards with icons, radius badges and map action', () => {

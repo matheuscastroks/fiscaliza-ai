@@ -10,9 +10,9 @@ import { normalizedName } from './integrations/siurb/mapper.js';
 import {
   failPublic,
   getBoundaryRecord,
-  getFacilityCounts,
   getPublicSources,
 } from './public-data-repository.js';
+import { zeladoriaCondition } from './explorable-calls.js';
 import { queryOfficialOverview, queryOpenedRange } from './official-call-overview.js';
 
 export function officialDateConditions(start?: string, end?: string): SQL[] {
@@ -117,11 +117,12 @@ export async function getNeighborhoodOverview(
   const dates = officialDateConditions(startDate, endDate);
   const boundary = await getBoundaryRecord(db, id);
   const scope = await officialTerritoryScope(db, id);
-  const counts = await getFacilityCounts(db, id);
   const sources = await getPublicSources(db);
   const status = await getPublicSyncStatus(db);
-  const available = await queryOpenedRange(db, scope.where);
-  const selected = await queryOfficialOverview(db, and(scope.where, ...dates));
+  // O panorama conta só a zeladoria, como o Explorar.
+  const zeladoria = await zeladoriaCondition(db);
+  const available = await queryOpenedRange(db, and(scope.where, zeladoria));
+  const selected = await queryOfficialOverview(db, and(scope.where, zeladoria, ...dates));
   const source = sources.find((source) => source.sourceId === 'rio1746');
   const known = scope.confirmed && source?.state !== 'unavailable';
   return {
@@ -130,7 +131,6 @@ export async function getNeighborhoodOverview(
       name: boundary.name,
       municipalityId: boundary.municipalityId,
     },
-    facilityCounts: counts,
     sources,
     calls: {
       total: known ? selected.totalCalls : null,

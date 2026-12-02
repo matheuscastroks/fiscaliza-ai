@@ -10,13 +10,15 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 import type {
-  FacilityCategory,
   PublicationState,
   PublicSource,
   SyncCoverage,
   TerritorialGeometry,
 } from '../../shared/contracts.js';
 import { municipalities, sourceSyncRuns } from './schema.js';
+
+/** Categorias da tabela public_facilities, mantida no banco mas fora do produto. */
+type FacilityCategory = 'school' | 'health' | 'square';
 
 export const dataSources = pgTable('data_sources', {
   id: text('id').primaryKey(),

@@ -245,7 +245,6 @@ export async function buildApp(
   // aparelho e na borda, com renovação em segundo plano.
   const publicReads = [
     /^\/api\/rio1746\/(calls|overview|filters)/,
-    /^\/api\/public-facilities/,
     /^\/api\/territorial-boundaries/,
     /^\/api\/neighborhoods/,
   ];
@@ -337,7 +336,6 @@ export async function buildApp(
         req.method === 'GET' &&
         [
           '/api/data-sources',
-          '/api/public-facilities',
           '/api/territorial-boundaries',
           '/api/neighborhoods',
           '/api/territory/resolve',

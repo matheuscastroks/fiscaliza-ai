@@ -1,8 +1,5 @@
 import { request } from './http';
-import type { TerritoryLocationResolution ,
-  FacilitiesQuery,
-  FacilitiesPage,
-  PublicFacility,
+import type { TerritoryLocationResolution,
   PublicSource,
   NeighborhoodSummary,
   NeighborhoodBoundary,
@@ -13,24 +10,6 @@ export function fetchTerritoryLocation(point: { latitude: number; longitude: num
   const query = new URLSearchParams({ latitude: String(point.latitude), longitude: String(point.longitude) });
   return request<TerritoryLocationResolution>(`/territory/resolve?${query}`, 'GET', undefined, signal);
 }
-export function fetchPublicFacilities(
-  params: FacilitiesQuery,
-  signal?: AbortSignal,
-): Promise<FacilitiesPage> {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '')
-      query.set(key, Array.isArray(value) ? value.join(',') : String(value));
-  }
-  return request(`/public-facilities?${query}`, 'GET', undefined, signal);
-}
-export const fetchPublicFacility = (id: string, signal?: AbortSignal) =>
-  request<PublicFacility>(
-    `/public-facilities/${encodeURIComponent(id)}`,
-    'GET',
-    undefined,
-    signal,
-  );
 export const fetchNeighborhoods = (signal?: AbortSignal) =>
   request<NeighborhoodSummary[]>(
     '/territorial-boundaries',

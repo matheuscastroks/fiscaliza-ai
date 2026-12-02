@@ -8,9 +8,6 @@ jest.mock('@/components/ui/AppBottomSheetModal', () => ({
   AppBottomSheetModal: ({ children }: { children: React.ReactNode }) => children,
   BottomSheetScrollView: jest.requireActual<typeof import('react-native')>('react-native').ScrollView,
 }));
-jest.mock('@/stores/territoryStore', () => ({ useTerritoryDomain: () => ({
-  territoryDomain: 'calls', setTerritoryDomain: jest.fn(), savedFacilityLayers: [], setFacilityLayers: jest.fn(),
-}) }));
 // O seletor é uma fronteira independente; aqui verificamos as opções e os efeitos do filtro.
 jest.mock('@/components/ui/AppSelect', () => ({ AppSelect: ({ label, options, onChange }: {
   label: string; options: { value: string; label: string }[]; onChange: (value: string) => void;

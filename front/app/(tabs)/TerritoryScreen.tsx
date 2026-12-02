@@ -120,7 +120,6 @@ export function TerritoryContent() {
     unlocated,
     listed,
     selectedEntry,
-    facilityPagination,
     selectedClusterEntries,
     municipalOverviewRegion,
     totalCalls,
@@ -243,7 +242,6 @@ export function TerritoryContent() {
             fetchStatus: officialCalls.fetchStatus, refetch: () => { void officialCalls.refetch(); },
             fetchNextPage: () => { void officialCalls.fetchNextPage(); },
           }}
-          facilityPagination={facilityPagination}
           filterBarProps={filterBarProps}
         />
   );

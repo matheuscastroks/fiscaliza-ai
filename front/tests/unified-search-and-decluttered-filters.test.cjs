@@ -51,19 +51,12 @@ test('territory filter bar: integrates unified search island and 1-tap quick fil
     'Must style inline location pill within the unified capsule',
   );
 
-  // Quick filter carousel
+  // Serviços públicos saíram do Explorar: não há alternador Chamados/Serviços.
   assert.ok(
-    content.includes('quickChipsTrack'),
-    'Must provide horizontal quickChipsTrack for 1-tap toggling',
+    !content.includes('domainPillTrack') && !content.includes('setTerritoryDomain'),
+    'Must not offer a toggle between 1746 calls and public facilities',
   );
-  assert.ok(
-    content.includes('domainPillTrack'),
-    'Must provide instant 1-tap domain toggle between 1746 and facilities',
-  );
-  assert.ok(
-    content.includes('quickChip'),
-    'Must provide quickChip buttons for inline filter toggles',
-  );
+  assert.ok(content.includes('searchLabel="Buscar chamado"'), 'Search must target calls only');
 });
 
 test('decluttered filter modal: removes duplicate geographical selectors and adopts frameless civic sections', () => {
@@ -89,7 +82,7 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
     'Must NOT duplicate Todo o Rio vs Área no mapa inside filter modal',
   );
 
-  // Preserves civic and facility filtering
+  // Preserves civic filtering; public facility toggles were removed
   assert.ok(
     content.includes('CIVIC_MACRO_THEMES'),
     'Filter modal must preserve civic macro themes',
@@ -99,8 +92,8 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
     'Filter modal must filter specific subservices dynamically',
   );
   assert.ok(
-    content.includes('facilityCardsContainer'),
-    'Filter modal must preserve public facility category toggles',
+    !content.includes('facilityCardsContainer'),
+    'Filter modal must not offer public facility category toggles',
   );
   assert.ok(
     content.includes('modalFooter'),

@@ -22,7 +22,7 @@ test('radius requires a complete valid triple and excludes other geographic scop
 
 test('radius is applied before count and cursor pages and preserves neighborhood queries without coordinates', { skip: !process.env.DATABASE_URL }, async (t) => {
   const { pool } = database(); const app = await buildApp();
-  t.after(async () => { await pool.query("DELETE FROM official_calls WHERE service_type='entorno-fixture'"); await app.close(); await pool.end(); });
+  t.after(async () => { await pool.query("DELETE FROM official_calls WHERE id LIKE 'entorno-fixture-%'"); await app.close(); await pool.end(); });
   const lat = -22.91, lng = -43.18;
   const rows = [
     ['r1', lat, lng], ['r2', lat + 0.002, lng], ['r3', lat + 0.004, lng],
@@ -30,10 +30,10 @@ test('radius is applied before count and cursor pages and preserves neighborhood
   ];
   for (const [id, latitude, longitude] of rows) await pool.query(
     `INSERT INTO official_calls(id,external_id,service_type,service_subtype,opened_at,latitude,longitude,neighborhood_name)
-     VALUES($1,$1,'entorno-fixture','fixture','2026-11-01T12:00:00Z',$2,$3,$4) ON CONFLICT(id) DO NOTHING`,
+     VALUES($1,$1,'Semáforo','entorno-fixture','2026-11-01T12:00:00Z',$2,$3,$4) ON CONFLICT(id) DO NOTHING`,
     [`entorno-fixture-${id}`, latitude, longitude, id === 'r3' ? 'Bairro vizinho fixture' : 'Entorno fixture'],
   );
-  const url = `/api/rio1746/calls?tipo=entorno-fixture&centerLatitude=${lat}&centerLongitude=${lng}&radiusMeters=1000&limit=2`;
+  const url = `/api/rio1746/calls?subtipo=entorno-fixture&centerLatitude=${lat}&centerLongitude=${lng}&radiusMeters=1000&limit=2`;
   const response = await app.inject({ url }); assert.equal(response.statusCode, 200, response.body);
   const first = response.json().data; assert.equal(first.total, 3); assert.equal(first.calls.length, 2);
   const second = (await app.inject({ url: url + '&cursor=' + first.nextCursor + '&includeTotal=false' })).json().data;
@@ -43,7 +43,7 @@ test('radius is applied before count and cursor pages and preserves neighborhood
   assert.equal((await app.inject({ url: url.replace('radiusMeters=1000', 'radiusMeters=500') + '&cursor=' + first.nextCursor })).statusCode, 400);
   assert.equal((await app.inject({ url: url + '&bairro=Centro' })).statusCode, 400);
   assert.equal((await app.inject({ url: url.replace('centerLatitude=-22.91', 'centerLatitude=0') })).statusCode, 422);
-  const neighborhood = (await app.inject({ url: '/api/rio1746/calls?tipo=entorno-fixture&bairro=Entorno%20fixture' })).json().data;
+  const neighborhood = (await app.inject({ url: '/api/rio1746/calls?subtipo=entorno-fixture&bairro=Entorno%20fixture' })).json().data;
   assert.equal(neighborhood.total, 5); assert.ok(neighborhood.calls.some((x: { latitude: number | null }) => x.latitude === null));
 });
 

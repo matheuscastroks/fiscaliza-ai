@@ -26,8 +26,8 @@ export default function AboutScreen() {
           <View style={{ gap: spacing.xs }}>
             <AppText variant="sectionTitle" accessibilityRole="header">Para que serve</AppText>
             <AppText>
-              Chamados do 1746 e serviços públicos perto de você, com o que a
-              Prefeitura divulgou. Salve os chamados que importam e encontre o
+              Chamados de zeladoria do 1746 perto de você, como buracos,
+              iluminação e limpeza, com o que a Prefeitura divulgou. Salve os chamados que importam e encontre o
               canal oficial para pedir um serviço.
             </AppText>
           </View>

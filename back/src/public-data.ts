@@ -2,16 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import { ok } from './http-errors.js';
 import type { Database, ReadDatabase } from './db.js';
 import { resolveTerritoryLocation } from './territory-location.js';
-import type {
-  FacilitiesQuery,
-  FacilityCategory,
-} from '../../shared/contracts.js';
 import {
   getPublicBoundary,
-  getPublicFacility,
   getPublicSources,
   listPublicBoundaries,
-  listPublicFacilities,
 } from './public-data-repository.js';
 import { getNeighborhoodOverview } from './neighborhood-overview.js';
 import { dataVersion, type ResponseCache } from './response-cache.js';
@@ -20,9 +14,6 @@ import {
   boundaryIdParams,
   boundarySummarySchema,
   envelope,
-  facilitiesPageSchema,
-  facilitiesQuerySchema,
-  facilityDetailSchema,
   neighborhoodOverviewSchema,
   sourceSchema,
 } from './public-data-schemas.js';
@@ -60,51 +51,6 @@ export function registerPublicDataRoutes(
       },
     },
     async () => ok(await read(getPublicSources)),
-  );
-  app.get<{
-    Querystring: Omit<FacilitiesQuery, 'categories'> & { categories?: string };
-  }>(
-    '/api/public-facilities',
-    {
-      schema: {
-        tags: ['Território'],
-        summary: 'Equipamentos publicados por categoria, bairro e área visível',
-        querystring: facilitiesQuerySchema,
-        response: { 200: envelope(facilitiesPageSchema) },
-      },
-    },
-    async (req) =>
-      ok(
-        await read((connection) =>
-          listPublicFacilities(connection, {
-            ...req.query,
-            categories: req.query.categories?.split(',') as
-              | FacilityCategory[]
-              | undefined,
-          }),
-        ),
-      ),
-  );
-  app.get<{ Params: { id: string } }>(
-    '/api/public-facilities/:id',
-    {
-      schema: {
-        tags: ['Território'],
-        summary: 'Cadastro e geometria do equipamento com procedência',
-        params: {
-          type: 'object',
-          required: ['id'],
-          properties: { id: { type: 'string', minLength: 1, maxLength: 200 } },
-        },
-        response: { 200: envelope(facilityDetailSchema) },
-      },
-    },
-    async (req) =>
-      ok(
-        await read((connection) =>
-          getPublicFacility(connection, req.params.id),
-        ),
-      ),
   );
   app.get(
     '/api/territorial-boundaries',

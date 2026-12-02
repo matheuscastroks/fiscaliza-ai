@@ -136,8 +136,6 @@ test('map preview separates saving, closing and opening, and clears stale errors
   let closed = 0;
   const store = { savedCalls: [], hydrated: true, busy: false, toggleSavedCall: async () => false };
   const ui = component('components/territory/TerritoryPreviewCard.tsx', {
-    './FacilityRow': { FacilityRow: 'FacilityRow', facilityTitle: () => 'Facility' },
-    '@/features/territory/selectors': { facilityColors: {} },
     '@/features/city/CityUI': { kindLabel: {}, statusLabel: {} },
     '@/stores/followStore': { useFollowStore: (select) => select(store) },
   });
@@ -156,10 +154,6 @@ test('map preview separates saving, closing and opening, and clears stale errors
   tree = nodes(ui.render('TerritoryCardContent', { ...props, entry: { type: 'official', item: { ...fixture, id: 'call-2' } }, hideClose: true }));
   assert.ok(!tree.some((n) => n.props?.accessibilityRole === 'alert'));
   assert.ok(!tree.some((n) => n.props?.onPress === props.onClose));
-  const facility = { id: 'facility-1' };
-  tree = nodes(ui.render('TerritoryCardContent', { ...props, entry: { type: 'facility', item: facility } }));
-  assert.equal(tree.find((n) => n.type === 'FacilityRow').props.item, facility);
-  assert.ok(!tree.some((n) => n.props?.accessibilityRole === 'checkbox'));
 });
 
 test('heart failure keeps the saved state and does not open the call details', async () => {

@@ -38,24 +38,7 @@ import {
   isMacroThemeId,
   serviceTypesForTheme,
 } from '../../shared/service-themes.js';
-
-const SERVICE_TYPES_TTL_MS = 5 * 60 * 1000;
-const serviceTypesCache = new WeakMap<Database, { at: number; types: string[] }>();
-
-/** Tipos distintos do 1746, usados para resolver o filtro de macrotema. */
-async function distinctServiceTypes(db: Database): Promise<string[]> {
-  const cached = serviceTypesCache.get(db);
-  if (cached && Date.now() - cached.at < SERVICE_TYPES_TTL_MS) {
-    return cached.types;
-  }
-  const rows = await db
-    .selectDistinct({ type: officialCalls.serviceType })
-    .from(officialCalls)
-    .where(eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID));
-  const types = rows.map((r) => r.type).filter(Boolean) as string[];
-  serviceTypesCache.set(db, { at: Date.now(), types });
-  return types;
-}
+import { zeladoriaCondition, zeladoriaServiceTypes } from './explorable-calls.js';
 
 export function formatOfficialCall(
   row: typeof officialCalls.$inferSelect,
@@ -185,8 +168,14 @@ export function registerOfficialCallsRoutes(
   cache: ResponseCache,
 ) {
   // Filtros compartilhados pela lista e pelo panorama.
-  async function commonConditions(query: FilterQuery) {
-    const conditions: SQL[] = [eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID)];
+  // `protocol`: número exato digitado na busca. Ele alcança qualquer chamado,
+  // mesmo fora da zeladoria, para que um protocolo conhecido possa ser salvo.
+  async function commonConditions(query: FilterQuery, protocol?: string) {
+    const zeladoria = await zeladoriaCondition(db);
+    const conditions: SQL[] = [
+      eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID),
+      protocol ? or(zeladoria, eq(officialCalls.externalId, protocol))! : zeladoria,
+    ];
     if (query.neighborhoodId && query.bairro)
       throw fail(400, 'Use um identificador de bairro ou nome, não ambos.');
     const territory = query.neighborhoodId
@@ -202,7 +191,7 @@ export function registerOfficialCallsRoutes(
     if (query.tema) {
       const tema = query.tema.trim();
       if (!isMacroThemeId(tema)) throw fail(400, 'Tema de serviço inválido.');
-      const types = serviceTypesForTheme(await distinctServiceTypes(db), tema);
+      const types = serviceTypesForTheme(await zeladoriaServiceTypes(db), tema);
       conditions.push(
         types.length > 0 ? inArray(officialCalls.serviceType, types) : sql`false`,
       );
@@ -229,7 +218,10 @@ export function registerOfficialCallsRoutes(
       const location = await resolveTerritoryLocation(db, { latitude: radius.centerLatitude, longitude: radius.centerLongitude });
       if (!location.insideMunicipality) throw fail(422, 'Escolha um ponto dentro do Rio de Janeiro.');
     }
-    const { conditions, territory } = await commonConditions(query);
+    const { conditions, territory } = await commonConditions(
+      query,
+      query.search?.trim() || undefined,
+    );
     if (radius) conditions.push(officialRadiusCondition(radius));
     if (query.subtipo) {
       conditions.push(
@@ -432,31 +424,30 @@ export function registerOfficialCallsRoutes(
     return cache.get('filters', version, () => loadFilters());
   });
   async function loadFilters() {
-    const [bairrosResult, tiposResult, subtiposResult, situacoesResult] =
+    // As opções refletem só o que o Explorar pode mostrar.
+    const zeladoria = await zeladoriaCondition(db);
+    const [bairrosResult, subtiposResult, situacoesResult] =
       await Promise.all([
         db
           .selectDistinct({ name: officialCalls.neighborhoodName })
           .from(officialCalls)
-          .where(isNotNull(officialCalls.neighborhoodName))
+          .where(and(zeladoria, isNotNull(officialCalls.neighborhoodName)))
           .orderBy(officialCalls.neighborhoodName),
-        db
-          .selectDistinct({ type: officialCalls.serviceType })
-          .from(officialCalls)
-          .orderBy(officialCalls.serviceType),
         db
           .selectDistinct({ subtype: officialCalls.serviceSubtype })
           .from(officialCalls)
+          .where(zeladoria)
           .orderBy(officialCalls.serviceSubtype),
         db
           .selectDistinct({ situation: officialCalls.officialSituation })
           .from(officialCalls)
-          .where(isNotNull(officialCalls.officialSituation))
+          .where(and(zeladoria, isNotNull(officialCalls.officialSituation)))
           .orderBy(officialCalls.officialSituation),
       ]);
 
     return ok({
       bairros: bairrosResult.map((r) => r.name).filter(Boolean) as string[],
-      tipos: tiposResult.map((r) => r.type).filter(Boolean) as string[],
+      tipos: [...(await zeladoriaServiceTypes(db))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
       subtipos: subtiposResult
         .map((r) => r.subtype)
         .filter(Boolean) as string[],

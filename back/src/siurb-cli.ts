@@ -1,15 +1,20 @@
 import { database } from './db.js';
 import { syncSiurbLayer } from './integrations/siurb/sync.js';
 import {
+  ACTIVE_SIURB_LAYER_IDS,
   getSiurbLayer,
   type SiurbLayerId,
 } from './integrations/siurb/catalog.js';
 async function main() {
   const arg = process.argv[2];
-  if (!arg) throw new Error('Informe all ou uma camada: 18, 1, 2, 16.');
+  if (!arg) throw new Error('Informe all ou a camada 18 (limites de bairro).');
   const ids: SiurbLayerId[] =
-    arg === 'all' ? [18, 1, 2, 16] : [Number(arg) as SiurbLayerId];
-  for (const id of ids) getSiurbLayer(id);
+    arg === 'all' ? [...ACTIVE_SIURB_LAYER_IDS] : [Number(arg) as SiurbLayerId];
+  for (const id of ids) {
+    getSiurbLayer(id);
+    if (!ACTIVE_SIURB_LAYER_IDS.includes(id))
+      throw new Error('Camada fora do produto: só a 18 (limites de bairro) é sincronizada.');
+  }
   const { db, pool } = database();
   try {
     for (const id of ids)

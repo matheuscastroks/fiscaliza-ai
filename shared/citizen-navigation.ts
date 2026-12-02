@@ -1,6 +1,5 @@
 const PUBLIC = new Set([
   'calls',
-  'facilities',
   'neighborhoods',
   'LoginScreen',
   'RegisterScreen',
@@ -11,7 +10,6 @@ const PUBLIC = new Set([
   'PlacesScreen',
   'OfficialServicesScreen',
   'OfficialCallDetailsScreen',
-  'FacilityDetailsScreen',
   'NeighborhoodScreen',
   'ResultsScreen',
   '+not-found',

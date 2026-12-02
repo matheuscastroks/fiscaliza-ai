@@ -1,12 +1,10 @@
-import { useTheme, useThemedStyles } from '@/theme/useTheme';
+import { useThemedStyles } from '@/theme/useTheme';
 
 
 import React, { memo, useMemo, useState } from 'react';
 
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
-
-import { Ionicons } from '@expo/vector-icons';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,14 +17,11 @@ import { AppSelect } from '@/components/ui/AppSelect';
 
 import { AppBottomSheetModal, BottomSheetScrollView } from '@/components/ui/AppBottomSheetModal';
 
-import { type FacilityCategory } from '@/shared/public-data';
-import { layout, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 import type { RadiusMeters } from '@/features/places/types';
 
 import { CIVIC_MACRO_THEMES, matchesMacroTheme } from '@/features/city/officialCategoryThemes';
-
-import { useTerritoryDomain } from '@/stores/territoryStore';
 
 
 
@@ -86,7 +81,6 @@ function TerritoryFilterModalComponent({
   onRadiusChange,
   radiusLabel,
 }: TerritoryFilterModalProps) {
-  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -106,56 +100,17 @@ function TerritoryFilterModalComponent({
     ];
   }, [macroTheme, serviceTypeOptions]);
 
-  const {
-    territoryDomain,
-    savedFacilityLayers,
-    setFacilityLayers,
-  } = useTerritoryDomain();
   // The shared handle has 20 points of padding, a 6-point inset and a 4-point indicator.
   const measuredHeight = headerHeight + bodyHeight + footerHeight + 30;
   const snapPoint = headerHeight && bodyHeight && footerHeight
     ? Math.ceil(Math.min(windowHeight - insets.top - spacing.sm, measuredHeight))
-    : territoryDomain === 'calls' ? '85%' : '56%';
-
-  const toggleFacility = (facilityId: FacilityCategory) => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const current = savedFacilityLayers.filter(
-      (l): l is FacilityCategory => l !== 'official',
-    );
-    const next: TerritoryLayer[] = current.includes(facilityId)
-      ? current.filter((l) => l !== facilityId)
-      : [...current, facilityId];
-    if (next.length === 0) return; // Garante ao menos 1 selecionado
-    setFacilityLayers(next);
-  };
-
-  const FACILITY_CONFIGS: {
-    id: FacilityCategory;
-    label: string;
-    sublabel: string;
-  }[] = [
-    {
-      id: 'school',
-      label: 'Escolas',
-      sublabel: 'Educação pública municipal',
-    },
-    {
-      id: 'health',
-      label: 'Saúde',
-      sublabel: 'Postos, UPAs e hospitais',
-    },
-    {
-      id: 'square',
-      label: 'Praças e lazer',
-      sublabel: 'Parques e áreas públicas',
-    },
-  ];
+    : '85%';
 
   return (
     <AppBottomSheetModal
       visible={visible}
       onClose={onClose}
-      title={territoryDomain === 'calls' ? 'Filtros de chamados' : 'Filtros de serviços'}
+      title="Filtros de chamados"
       snapPoints={[snapPoint]}
       onHeaderHeightChange={setHeaderHeight}
     >
@@ -169,8 +124,7 @@ function TerritoryFilterModalComponent({
         showsVerticalScrollIndicator={true}
         onContentSizeChange={(_, height) => setBodyHeight(height)}
       >
-        {territoryDomain === 'calls' && (
-          <View style={styles.filterFormContainer}>
+        <View style={styles.filterFormContainer}>
             {/* Seção 3: Situação */}
             <View style={styles.filterSection}>
               <SectionHeader title="Situação do chamado" />
@@ -267,63 +221,6 @@ function TerritoryFilterModalComponent({
               </View>
             </View>
           </View>
-        )}
-
-        {/* CONTEÚDO DA ABA: SERVIÇOS PÚBLICOS */}
-        {territoryDomain === 'facilities' && (
-          <View style={styles.filterFormContainer}>
-            <View style={styles.filterSection}>
-              <SectionHeader title="Tipos de serviço" />
-              <AppText
-                variant="caption"
-                color="muted"
-              >
-                Mantenha pelo menos um tipo selecionado.
-              </AppText>
-
-              <View style={styles.facilityCardsContainer}>
-                {FACILITY_CONFIGS.map((cfg) => {
-                  const isSelected = savedFacilityLayers.includes(cfg.id);
-                  const lastSelected = isSelected && savedFacilityLayers.length === 1;
-                  return (
-                    <Pressable
-                      key={cfg.id}
-                      accessibilityRole="checkbox"
-                      accessibilityLabel={`Serviço ${cfg.label}`}
-                      disabled={lastSelected}
-                      accessibilityState={{ checked: isSelected, disabled: lastSelected }}
-                      onPress={() => toggleFacility(cfg.id)}
-                      style={({ pressed }) => [
-                        styles.facilityCardRow,
-                        isSelected && styles.facilityCardRowSelected,
-                        pressed && { opacity: 0.8 },
-                      ]}
-                    >
-                      <View style={{ flex: 1, gap: 1 }}>
-                        <AppText variant="label">
-                          {cfg.label}
-                        </AppText>
-                        <AppText
-                          variant="caption"
-                          color="muted"
-                        >
-                          {cfg.sublabel}
-                        </AppText>
-                      </View>
-                      <Ionicons
-                        name={
-                          isSelected ? 'checkmark-circle' : 'ellipse-outline'
-                        }
-                        size={layout.iconSize.md}
-                        color={isSelected ? colors.primary : colors.muted}
-                      />
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        )}
 
       </BottomSheetScrollView>
 
@@ -336,13 +233,12 @@ function TerritoryFilterModalComponent({
             accessibilityLabel="Limpar todos os filtros"
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              if (territoryDomain === 'calls') onReset();
-              else setFacilityLayers(FACILITY_CONFIGS.map(({ id }) => id));
+              onReset();
             }}
           />
 
           <AppButton
-            title={territoryDomain === 'calls' ? 'Ver chamados' : 'Ver serviços'}
+            title="Ver chamados"
             style={styles.confirmButton}
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

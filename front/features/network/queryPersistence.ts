@@ -25,7 +25,7 @@ export const persistOptions = {
   persister: queryPersister,
   maxAge: 24 * 60 * 60 * 1000,
   // Mudou o formato das respostas numa versão nova: o cache antigo é descartado.
-  buster: '1',
+  buster: '2',
   dehydrateOptions: {
     shouldDehydrateQuery: (query: Query) =>
       query.state.status === 'success' && PERSISTED.has(String(query.queryKey[0])),

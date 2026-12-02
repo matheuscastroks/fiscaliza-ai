@@ -1,28 +1,18 @@
 import { useMemo } from 'react';
 import { chooseTerritorialEntries } from './selectors';
-import { summarizeFacilityPagination } from './facilityPagination';
 import { entryLocation, entryToMarker, type Entry } from '@/components/territory/TerritoryPreviewCard';
 import type { MapMarker } from '@/components/ui/MapboxMapView';
 import type { useTerritoryQueries } from './useTerritoryQueries';
 
-type Queries = Pick<ReturnType<typeof useTerritoryQueries>, 'officialCalls' | 'schools' | 'health' | 'squares' | 'layers' | 'neighborhood' | 'neighborhoodId' | 'areaOnly' | 'selectedId' | 'focusedCallQuery' | 'facilityQueries' | 'selectedCluster'> & { selectedCallQuery?: { data?: import('@/shared/contracts').OfficialCall } };
+type Queries = Pick<ReturnType<typeof useTerritoryQueries>, 'officialCalls' | 'layers' | 'areaOnly' | 'selectedId' | 'focusedCallQuery' | 'selectedCluster'> & { selectedCallQuery?: { data?: import('@/shared/contracts').OfficialCall } };
 
 /** Deriva lista, seleção e marcadores a partir do mesmo recorte e das páginas carregadas. */
 export function useTerritoryEntries(q: Queries) {
-  const { officialCalls, schools, health, squares, layers, neighborhood, neighborhoodId, areaOnly, selectedId, focusedCallQuery, facilityQueries, selectedCluster } = q;
-  const entries = useMemo<Entry[]>(() => {
-    const calls = officialCalls.data?.calls || [];
-    const facilities = [schools.data, health.data, squares.data].flatMap(
-      (data) => data?.pages.flatMap((p) => p.items) || [],
-    );
-    return chooseTerritorialEntries(calls, facilities, layers, {
-      neighborhood: areaOnly ? undefined : neighborhood,
-      neighborhoodId: areaOnly ? undefined : neighborhoodId,
-    });
-  }, [
-    officialCalls.data?.calls, schools.data, health.data, squares.data,
-    layers, neighborhood, neighborhoodId, areaOnly,
-  ]);
+  const { officialCalls, layers, areaOnly, selectedId, focusedCallQuery, selectedCluster } = q;
+  const entries = useMemo<Entry[]>(
+    () => chooseTerritorialEntries(officialCalls.data?.calls || [], layers),
+    [officialCalls.data?.calls, layers],
+  );
 
   const unlocated = useMemo(() => entries.filter((entry) => !entryLocation(entry)), [entries]);
   const located = useMemo(() => entries.filter((entry) => Boolean(entryLocation(entry))), [entries]);
@@ -45,31 +35,6 @@ export function useTerritoryEntries(q: Queries) {
     return null;
   }, [q.selectedCallQuery?.data, selectedId, entries, officialCalls.data?.calls, focusedCallQuery.data]);
 
-  const activeFacilityQueries = useMemo(() => {
-    const labels = { school: 'escolas', health: 'serviços de saúde', square: 'praças' } as const;
-    return (['school', 'health', 'square'] as const)
-      .filter((cat) => layers.includes(cat))
-      .map((cat) => {
-        const query = facilityQueries[cat];
-        return {
-          category: cat,
-          query,
-          label: labels[cat],
-          loaded: query.data?.pages.flatMap((p) => p.items).length ?? 0,
-          total: query.data?.pages[0]?.total ?? null,
-          hasNextPage: Boolean(query.hasNextPage),
-          isFetchingNextPage: Boolean(query.isFetchingNextPage),
-          fetchNextPage: () => { void query.fetchNextPage(); },
-        };
-      });
-  }, [layers, facilityQueries]);
-
-  const facilityPagination = useMemo(
-    () => summarizeFacilityPagination(activeFacilityQueries),
-    [activeFacilityQueries],
-  );
-  const totalFacilitiesKnown = facilityPagination?.totalKnown ?? null;
-
   const selectedClusterEntries = useMemo<Entry[]>(() => {
     if (!selectedCluster || selectedCluster.ids.length === 0) return [];
     const idSet = new Set(selectedCluster.ids);
@@ -78,12 +43,7 @@ export function useTerritoryEntries(q: Queries) {
 
   const totalCalls = officialCalls.data?.total ?? listed.length;
   const hasMoreCalls = Boolean(officialCalls.hasNextPage);
-  const dataReady = layers.includes('official')
-    ? officialCalls.data !== undefined
-    : activeFacilityQueries.length > 0 &&
-      activeFacilityQueries.every(
-        (query) => query.query.data !== undefined || query.query.isError,
-      );
+  const dataReady = officialCalls.data !== undefined;
 
   const mapMarkers: MapMarker[] = useMemo(() => {
     return located.map(entryToMarker).filter((m): m is MapMarker => m !== null);
@@ -97,6 +57,6 @@ export function useTerritoryEntries(q: Queries) {
     return extra ? [...mapMarkers, extra] : mapMarkers;
   }, [mapMarkers, selectedEntry]);
 
-  return { entries, unlocated, located, listed, selectedEntry, activeFacilityQueries,
-    facilityPagination, totalFacilitiesKnown, selectedClusterEntries, totalCalls, hasMoreCalls, dataReady, allMapMarkers };
+  return { entries, unlocated, located, listed, selectedEntry, selectedClusterEntries,
+    totalCalls, hasMoreCalls, dataReady, allMapMarkers };
 }

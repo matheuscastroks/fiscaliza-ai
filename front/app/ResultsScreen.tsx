@@ -73,9 +73,9 @@ export default function ResultsScreen() {
           {neighborhoodId ? (
             <InsetGroup>
               <ListRow
-                icon="business-outline"
-                title="Serviços públicos do bairro"
-                subtitle="Escolas, saúde e praças do bairro"
+                icon="calendar-outline"
+                title="Chamados por período"
+                subtitle="Zeladoria do bairro entre duas datas"
                 onPress={() =>
                   router.push({ pathname: '/neighborhoods/[id]', params: { id: neighborhoodId } })
                 }

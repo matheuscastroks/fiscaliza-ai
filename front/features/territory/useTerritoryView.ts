@@ -60,9 +60,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     setPeriod,
     setSearch,
     setStatus,
-    territoryDomain,
-    facilitiesConfirmed,
-    facilityQueries,
     officialSource,
     officialCalls,
     bairroOptions,
@@ -75,8 +72,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     captureLocation,
     capturedLocation,
   } = q;
-  const { entries, unlocated, listed, selectedEntry,
-    facilityPagination, totalFacilitiesKnown, selectedClusterEntries,
+  const { entries, unlocated, listed, selectedEntry, selectedClusterEntries,
     totalCalls, hasMoreCalls, dataReady, allMapMarkers } = useTerritoryEntries(q);
 
   const municipalOverviewRegion = useMemo(() => {
@@ -92,10 +88,8 @@ export function useTerritoryView(q: TerritoryQueries) {
     return { ...calculated, zoom: calculated.zoom ?? 12 };
   }, [entries, layers, q.spatialMap.data?.bounds]);
 
-  const filterCount = layers.includes('official')
-    ? Number(status !== 'all') + Number(serviceType !== 'all') +
-      Number(macroTheme !== 'all') + Number(period !== 'all')
-    : Number(layers.length < 3);
+  const filterCount = Number(status !== 'all') + Number(serviceType !== 'all') +
+    Number(macroTheme !== 'all') + Number(period !== 'all');
 
   const lastFittedNeighborhoodRef = useRef<string | null>(null);
   useEffect(() => {
@@ -112,7 +106,7 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const openEntry = useCallback((entry: Entry) => {
     router.push({
-      pathname: entry.type === 'facility' ? '/facilities/[id]' : '/calls/[id]',
+      pathname: '/calls/[id]',
       params: { id: entry.item.id },
     });
   }, []);
@@ -226,9 +220,6 @@ export function useTerritoryView(q: TerritoryQueries) {
       await Promise.all([
         ...(layers.includes('official') ? [officialCalls.refetch()] : []),
         ...(neighborhoodId ? [boundary.refetch()] : []),
-        ...Object.entries(facilityQueries)
-          .filter(([k]) => facilitiesConfirmed && (layers as string[]).includes(k))
-          .map(([, q]) => q.refetch()),
       ]);
     } finally {
       setRefreshing(false);
@@ -262,7 +253,7 @@ export function useTerritoryView(q: TerritoryQueries) {
   const filterBarProps: TerritoryFilterBarProps = useMemo(() => ({
     radiusMeters: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? selection.radiusMeters : undefined,
     onRadiusChange: (value) => { void usePlacesStore.getState().setRadius(value); },
-    radiusLabel: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? layers.some((layer) => layer !== 'official') ? 'Raio só no 1746' : 'Entorno 1746' : undefined,
+    radiusLabel: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? 'Entorno 1746' : undefined,
     areaOnly,
     onClearAreaOnly: handleClearAreaOnly,
     search,
@@ -299,7 +290,6 @@ export function useTerritoryView(q: TerritoryQueries) {
       territoryConfirmed: officialCalls.data?.territoryConfirmed,
       sourceState: officialSource?.state,
     },
-    facilityQueries, facilitiesConfirmed,
     macroTheme,
     onMacroThemeChange: (value: string) => { setMacroTheme(value); setSelectedId(null); setSelectedCluster(null); },
     onResetFilters: resetFilters,
@@ -310,7 +300,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     serviceType, serviceTypeOptions, period, status, layers, setLayers, startDate, endDate,
     totalCalls, officialCalls.isLoading, officialCalls.error, officialCalls.data?.calls.length,
     officialCalls.data?.total, officialCalls.data?.territoryConfirmed, officialSource?.state,
-    facilityQueries, facilitiesConfirmed, macroTheme, setMacroTheme, resetFilters,
+    macroTheme, setMacroTheme, resetFilters,
   ]);
 
   const waitingForLocation = activeSelection.kind === 'pending-current';
@@ -320,10 +310,6 @@ export function useTerritoryView(q: TerritoryQueries) {
       ? 'Sem conexão'
       : q.searchPending
       ? 'Atualizando resultados…'
-      : territoryDomain === 'facilities'
-      ? totalFacilitiesKnown !== null && listed.length < totalFacilitiesKnown
-        ? `Serviços públicos (${listed.length.toLocaleString('pt-BR')} de ${totalFacilitiesKnown.toLocaleString('pt-BR')})`
-        : `Serviços públicos (${listed.length.toLocaleString('pt-BR')})`
       : activeSelection.kind === 'pending-current'
         ? 'Aguardando sua localização'
         : officialCalls.isLoading
@@ -333,11 +319,11 @@ export function useTerritoryView(q: TerritoryQueries) {
           : `${totalCalls.toLocaleString('pt-BR')} ${totalCalls === 1 ? 'chamado' : 'chamados'}`;
 
   const summarySubLabel =
-    territoryDomain === 'calls' && activeSelection.kind === 'pending-current'
+    activeSelection.kind === 'pending-current'
       ? 'Use sua localização ou escolha um bairro'
-      : territoryDomain === 'calls' && officialCalls.error && listed.length === 0
+      : officialCalls.error && listed.length === 0
       ? 'Abra a lista para tentar novamente.'
-      : territoryDomain === 'calls' && unlocated.length > 0
+      : unlocated.length > 0
       ? `+${unlocated.length} sem ponto no mapa`
       : '';
 
@@ -345,7 +331,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     unlocated,
     listed,
     selectedEntry,
-    facilityPagination,
     selectedClusterEntries,
     municipalOverviewRegion,
     totalCalls,

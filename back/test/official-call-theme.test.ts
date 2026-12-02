@@ -9,14 +9,12 @@ test(
   async (t) => {
     const { pool } = database();
     const app = await buildApp();
-    const fixtureTypes = [
-      'Iluminação tema-fixture',
-      'Tapa-buraco tema-fixture',
-    ];
+    // Tipos reais de zeladoria; o subtipo isola as linhas deste teste.
+    const fixtureTypes = ['Iluminação Pública', 'Tapa-buraco'];
     t.after(async () => {
       await pool.query(
-        'DELETE FROM official_calls WHERE service_type = ANY($1::text[])',
-        [fixtureTypes],
+        "DELETE FROM official_calls WHERE id LIKE 'theme-fixture-%'",
+        [],
       );
       await app.close();
       await pool.end();
@@ -27,7 +25,7 @@ test(
     ]) {
       await pool.query(
         `INSERT INTO official_calls(id, external_id, service_type, service_subtype, opened_at)
-        VALUES($1,$2,$3,'fixture','2026-10-20T10:00:00Z')
+        VALUES($1,$2,$3,'tema-fixture','2026-10-20T10:00:00Z')
         ON CONFLICT(id) DO NOTHING`,
         [id, id, serviceType],
       );
@@ -44,7 +42,7 @@ test(
 
     const combined = await app.inject({
       url:
-        '/api/rio1746/calls?tema=lighting&tipo=' +
+        '/api/rio1746/calls?tema=lighting&subtipo=tema-fixture&tipo=' +
         encodeURIComponent(fixtureTypes[1]),
     });
     assert.equal(combined.statusCode, 200, combined.body);

@@ -51,8 +51,7 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
   });
-  const facility = entries[0]?.type === 'facility';
-  const noun = facility ? (total === 1 ? 'serviço' : 'serviços') : total === 1 ? 'chamado' : 'chamados';
+  const noun = total === 1 ? 'chamado' : 'chamados';
   const shown = Math.max(entries.length, 1);
 
   let body: React.ReactNode;

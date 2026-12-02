@@ -1,6 +1,5 @@
 import type { SyncCoverage } from './contracts.js';
 
-export type FacilityCategory = 'school' | 'health' | 'square';
 export type PublicationState =
   | 'available'
   | 'stale'
@@ -39,47 +38,8 @@ export interface NeighborhoodBoundary extends NeighborhoodSummary {
   geometry: Exclude<TerritorialGeometry, { type: 'Point' }>;
   provenance: PublicSource;
 }
-export interface PublicFacility {
-  id: string;
-  externalId: string;
-  sourceId: string;
-  category: FacilityCategory;
-  name: string | null;
-  address: string | null;
-  phone: string | null;
-  openingHours: string | null;
-  activity: string | null;
-  facilityType: string | null;
-  neighborhoodId: string | null;
-  neighborhoodName: string | null;
-  location: { latitude: number; longitude: number } | null;
-  locationDerived: boolean;
-  geometry: TerritorialGeometry | null;
-  provenance: PublicSource;
-}
-export interface FacilitiesQuery {
-  categories?: FacilityCategory[];
-  neighborhoodId?: string;
-  search?: string;
-  page?: number;
-  limit?: number;
-  north?: number;
-  south?: number;
-  east?: number;
-  west?: number;
-}
-export interface FacilitiesPage {
-  items: PublicFacilitySummary[];
-  total: number | null;
-  page: number;
-  limit: number;
-  hasMore: boolean;
-  sources: SourceCoverage[];
-}
-export type PublicFacilitySummary = Omit<PublicFacility, 'geometry'>;
 export interface NeighborhoodOverview {
   neighborhood: NeighborhoodSummary;
-  facilityCounts: Record<FacilityCategory, number | null>;
   sources: SourceCoverage[];
   calls: {
     total: number | null;

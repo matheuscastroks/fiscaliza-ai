@@ -18,13 +18,6 @@ export const categoryPalette = {
   general: '#16576C',
 } as const;
 
-/** Equipamentos públicos no mapa e nas fichas. */
-export const facilityPalette = {
-  school: '#98632B',
-  health: '#247B83',
-  square: '#347453',
-} as const;
-
 /** Identidades de terceiros que o app precisa reproduzir fielmente. */
 export const partnerBrand = {
   whatsapp: '#25D366',

@@ -22,7 +22,6 @@ test('territorial discovery and local places remain accessible without authentic
   );
   for (const segments of [
     ['calls', '[id]'],
-    ['facilities', '[id]'],
     ['neighborhoods', '[id]'],
     ['LoginScreen'],
     ['RegisterScreen'],
@@ -40,7 +39,6 @@ test('territorial discovery and local places remain accessible without authentic
     ['SettingsScreen'],
     ['PlacesScreen'],
     ['OfficialCallDetailsScreen'],
-    ['FacilityDetailsScreen'],
     ['NeighborhoodScreen'],
   ])
     assert.equal(publicRoute(segments), true);
@@ -50,6 +48,9 @@ test('territorial discovery and local places remain accessible without authentic
     ['PresentationScreen'],
     ['MunicipalityScreen'],
     ['ProfileScreen'],
+    // Serviços públicos (escolas, saúde e praças) saíram do app.
+    ['facilities', '[id]'],
+    ['FacilityDetailsScreen'],
   ])
     assert.equal(publicRoute(segments), false);
 });

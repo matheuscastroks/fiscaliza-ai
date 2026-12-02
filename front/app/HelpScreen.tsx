@@ -21,9 +21,9 @@ const answers: { question: string; answer: string }[] = [
       'Em Preferências, escolha o seu bairro. Na aba Explorar você pode ver outros bairros sem mudar essa escolha.',
   },
   {
-    question: 'Como vejo escolas, postos de saúde e praças?',
+    question: 'Que chamados aparecem no Explorar?',
     answer:
-      'Na aba Explorar, toque em "Serviços" e escolha o que quer ver. A lista mostra todos, até os que não aparecem no mapa.',
+      'Os de zeladoria da rua: buracos, calçadas, iluminação, limpeza, drenagem, árvores, praças e sinalização. Atendimentos individuais, como Cadastro Único ou IPTU, ficam de fora. Um chamado salvo ou buscado em Agir > "Buscar protocolo", pelo número completo, aparece mesmo assim. A lista mostra também os chamados sem ponto no mapa.',
   },
   {
     question: 'Como peço um serviço, como tapar um buraco?',
