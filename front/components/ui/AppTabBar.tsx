@@ -6,13 +6,17 @@ import type { ElevationTokens } from '@/theme/elevation';
 
 import React, { useEffect, useRef, useState } from 'react';
 
-import { View, Pressable, StyleSheet, useWindowDimensions, Keyboard, Animated, Easing } from 'react-native';
+import { View, Pressable, StyleSheet, useWindowDimensions, BackHandler, Keyboard, Animated, Easing } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import Reanimated, { Easing as ReanimatedEasing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useTerritoryStore } from '@/stores/territoryStore';
+import { useTerritoryFilterStore } from '@/stores/territoryFilterStore';
+import { CitySearch } from './CitySearch';
 
 import { router, type Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { AppText } from './AppText';
 import { isMapboxAvailable } from './MapboxMapView';
@@ -29,6 +33,7 @@ const TAB_HEIGHT = layout.tabBar.itemHeight;
 const TAB_PADDING = layout.tabBar.padding;
 const TAB_GAP = 6;
 const selectionEasing = Easing.bezier(...motion.settle);
+const searchEasing = ReanimatedEasing.bezier(...motion.settle);
 
 export type AppTabBarProps = Parameters<
   NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>
@@ -66,7 +71,7 @@ export function AppTabBar({
     currentRouteName === 'index' ? 'TerritoryScreen' : currentRouteName;
 
   const tabCount = Math.max(1, visibleRoutes.length);
-  // A busca é um círculo separado à direita da barra; a barra cede esse espaço.
+  // A lupa recolhida fica à direita; a busca se expande sobre as abas.
   const maxBarWidth = Math.min(width - insets.left - insets.right - 24 - BAR_HEIGHT - SEARCH_GAP, 300);
   const tabWidth = Math.max(
     64,
@@ -105,6 +110,39 @@ export function AppTabBar({
     return () => transition.stop();
   }, [target, tabWidth, reducedMotion, selectionAnim]);
 
+  const searchOpen = useTerritoryStore((s) => s.searchOpen);
+  const filtersOpen = useTerritoryStore((s) => s.filtersOpen);
+  const search = useTerritoryFilterStore((s) => s.search);
+  const expanded = effectiveRouteName === 'TerritoryScreen' && searchOpen;
+  const capsuleWidth = barWidth + SEARCH_GAP + BAR_HEIGHT;
+  const searchProgress = useSharedValue(expanded ? 1 : 0);
+  useEffect(() => {
+    const targetProgress = expanded ? 1 : 0;
+    searchProgress.value = reducedMotion ? targetProgress : withTiming(targetProgress, {
+      duration: motion.selectionDuration,
+      easing: searchEasing,
+    });
+  }, [expanded, reducedMotion, searchProgress]);
+  const searchMotion = useAnimatedStyle(() => ({
+    width: BAR_HEIGHT + searchProgress.value * (capsuleWidth - BAR_HEIGHT),
+  }));
+  const tabsMotion = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - searchProgress.value / 0.6),
+  }));
+  const openSearch = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (expanded) {
+      Keyboard.dismiss();
+      useTerritoryStore.getState().setSearchOpen(false);
+      return;
+    }
+    if (effectiveRouteName !== 'TerritoryScreen' && isMapboxAvailable()) beginMapTrace('tab');
+    router.navigate({
+      pathname: '/(tabs)/TerritoryScreen',
+      params: { lookup: 'search', lookupRequest: String(Date.now()), territoryResults: undefined },
+    });
+  };
+
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', () =>
@@ -120,20 +158,28 @@ export function AppTabBar({
   }, []);
 
 
-  const territoryResults = (currentRoute?.params as { territoryResults?: string } | undefined)?.territoryResults;
-  const resultsOpen = effectiveRouteName === 'TerritoryScreen' && territoryResults === 'list' && isMapboxAvailable();
+  useEffect(() => {
+    if (!expanded || keyboardVisible || filtersOpen) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      useTerritoryStore.getState().setSearchOpen(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [expanded, filtersOpen, keyboardVisible]);
   // A tela pode esconder a barra (ex.: lista de um agrupamento no mapa, que sobe por cima dela).
   const screenStyle = currentRoute ? descriptors[currentRoute.key]?.options.tabBarStyle : undefined;
   const hiddenByScreen = StyleSheet.flatten(screenStyle)?.display === 'none';
-  if (keyboardVisible || resultsOpen || hiddenByScreen || !VISIBLE.has(effectiveRouteName)) {
+  if (hiddenByScreen || !VISIBLE.has(effectiveRouteName)) {
     return null;
   }
 
   return (
-    <View
+    <KeyboardStickyView
+      enabled={expanded}
       pointerEvents="box-none"
       style={[
         styles.barContainer,
+        keyboardVisible && !expanded && styles.hidden,
         {
           bottom: insets.bottom + layout.tabBar.bottomGap,
           left: insets.left,
@@ -141,104 +187,110 @@ export function AppTabBar({
         },
       ]}
     >
-      <View
-        style={[
-          styles.bar,
-          { width: barWidth, paddingHorizontal: TAB_PADDING },
-        ]}
-      >
-        <Animated.View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+      <View pointerEvents="box-none" style={{ width: capsuleWidth }}>
+        <Reanimated.View
+          pointerEvents={expanded ? 'none' : 'auto'}
+          accessibilityElementsHidden={expanded}
+          importantForAccessibility={expanded ? 'no-hide-descendants' : 'auto'}
           style={[
-            styles.selected,
-            {
-              width: tabWidth,
-              top: TAB_PADDING,
-              left: TAB_PADDING,
-              transform: [{ translateX: selectionAnim }],
-            },
+            styles.bar,
+            { width: barWidth, paddingHorizontal: TAB_PADDING },
+            tabsMotion,
           ]}
-        />
-        {visibleRoutes.map((route) => {
-          const focused = route.name === effectiveRouteName;
-          const { options } = descriptors[route.key];
-          const label =
-            typeof options.tabBarLabel === 'string'
-              ? options.tabBarLabel
-              : options.title || route.name;
-          const itemColor = focused
-            ? colors.navigationOnSelection
-            : colors.navigationIcon;
+        >
+          <Animated.View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.selected,
+              {
+                width: tabWidth,
+                top: TAB_PADDING,
+                left: TAB_PADDING,
+                transform: [{ translateX: selectionAnim }],
+              },
+            ]}
+          />
+          {visibleRoutes.map((route) => {
+            const focused = route.name === effectiveRouteName;
+            const { options } = descriptors[route.key];
+            const label =
+              typeof options.tabBarLabel === 'string'
+                ? options.tabBarLabel
+                : options.title || route.name;
+            const itemColor = focused
+              ? colors.navigationOnSelection
+              : colors.navigationIcon;
 
-          return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: focused }}
-              onPress={() => {
-                const event = emitter.emit({
-                  type: 'tabPress',
-                  target: route.key,
-                  canPreventDefault: true,
-                });
-                if (!focused && !event.defaultPrevented) {
-                  if (route.name === 'TerritoryScreen' && isMapboxAvailable())
-                    beginMapTrace('tab');
-                  navigateToTab(route.key);
+            return (
+              <Pressable
+                key={route.key}
+                accessibilityRole="tab"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: focused }}
+                onPress={() => {
+                  const event = emitter.emit({
+                    type: 'tabPress',
+                    target: route.key,
+                    canPreventDefault: true,
+                  });
+                  if (!focused && !event.defaultPrevented) {
+                    if (route.name === 'TerritoryScreen' && isMapboxAvailable())
+                      beginMapTrace('tab');
+                    navigateToTab(route.key);
+                  }
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }}
+                onLongPress={() =>
+                  emitter.emit({ type: 'tabLongPress', target: route.key })
                 }
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              }}
-              onLongPress={() =>
-                emitter.emit({ type: 'tabLongPress', target: route.key })
-              }
-              style={({ pressed }) => [
-                styles.tab,
-                { width: tabWidth },
-                pressed && { opacity: 0.75 },
-              ]}
-            >
-              <View collapsable={false} style={styles.tabContent}>
-                {options.tabBarIcon && (
-                  <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                    {options.tabBarIcon({ focused, color: itemColor, size: layout.iconSize.md })}
-                  </View>
-                )}
-                {focused && (
-                  <AppText
-                    variant="meta"
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={1.15}
-                    style={[styles.tabLabel, { color: itemColor }]}
-                  >
-                    {label}
-                  </AppText>
-                )}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+                style={({ pressed }) => [
+                  styles.tab,
+                  { width: tabWidth },
+                  pressed && { opacity: 0.75 },
+                ]}
+              >
+                <View collapsable={false} style={styles.tabContent}>
+                  {options.tabBarIcon && (
+                    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                      {options.tabBarIcon({ focused, color: itemColor, size: layout.iconSize.md })}
+                    </View>
+                  )}
+                  {focused && (
+                    <AppText
+                      variant="meta"
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.15}
+                      style={[styles.tabLabel, { color: itemColor }]}
+                    >
+                      {label}
+                    </AppText>
+                  )}
+                </View>
+              </Pressable>
+            );
+          })}
+        </Reanimated.View>
 
-      {/* Busca: abre o campo do mapa com o teclado, de qualquer aba. */}
-      <Pressable
-        accessibilityRole="search"
-        accessibilityLabel="Buscar chamado por assunto ou protocolo"
-        onPress={() => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          if (effectiveRouteName !== 'TerritoryScreen' && isMapboxAvailable()) beginMapTrace('tab');
-          router.navigate({
-            pathname: '/(tabs)/TerritoryScreen',
-            params: { lookup: 'search', lookupRequest: String(Date.now()) },
-          });
-        }}
-        style={({ pressed }) => [styles.search, pressed && { opacity: 0.75 }]}
-      >
-        <Ionicons name="search" size={layout.iconSize.md} color={colors.navigationIcon} />
-      </Pressable>
-    </View>
+        {/* A lupa leva ao mapa e expande o campo sem abrir o teclado. */}
+        <Reanimated.View style={[styles.search, searchMotion]}>
+          <CitySearch
+            expanded={expanded}
+            height={BAR_HEIGHT}
+            value={search}
+            onToggle={openSearch}
+            onChangeText={(value) => useTerritoryFilterStore.getState().setFilter('search', value)}
+            onOpenFilters={() => {
+              Keyboard.dismiss();
+              void Haptics.selectionAsync();
+              useTerritoryStore.getState().setFiltersOpen(true);
+            }}
+            filtersOpen={filtersOpen}
+          />
+        </Reanimated.View>
+      </View>
+    </KeyboardStickyView>
   );
 }
 
@@ -258,13 +310,14 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: SEARCH_GAP,
       zIndex: 99,
     },
+    hidden: { display: 'none' },
     search: {
-      width: BAR_HEIGHT,
+      position: 'absolute',
+      right: 0,
       height: BAR_HEIGHT,
       borderRadius: layout.radius.pill,
       backgroundColor: colors.navigationSurface,
-      alignItems: 'center',
-      justifyContent: 'center',
+      overflow: 'hidden',
       ...elevation?.floating,
     },
     bar: {

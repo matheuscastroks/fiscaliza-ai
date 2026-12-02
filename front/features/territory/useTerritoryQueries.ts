@@ -247,16 +247,17 @@ export function useTerritoryQueries() {
   const [selectedCluster, setSelectedCluster] = useState<{
     ids: string[]; count?: number; latitude: number; longitude: number;
   } | null>(null);
-  const [searchFocusRequest, setSearchFocusRequest] = useState<string>();
+  const setSearchOpen = useTerritoryStore((s) => s.setSearchOpen);
   useFocusEffect(useCallback(() => {
-    // O botão de busca da barra de abas abre o campo do mapa já com o teclado, sem mudar filtros.
+    // A lupa de qualquer aba expande a busca inferior e mantém os filtros.
     if (lookup !== 'search' || !lookupRequest) return;
     setFiltersOpen(false);
     setSelectedId(null);
     setSelectedCluster(null);
-    setSearchFocusRequest(lookupRequest);
+    setClusterCell(null);
+    setSearchOpen(true);
     router.setParams({ lookup: undefined, lookupRequest: undefined });
-  }, [lookup, lookupRequest, setFiltersOpen]));
+  }, [lookup, lookupRequest, setClusterCell, setFiltersOpen, setSearchOpen]));
   const { captureLocation, busy: locating, error: locationError } = useDeviceLocation();
   const capturedLocation = useMapAreaStore((s) => s.deviceLocation);
   const mapOverlay = useMemo(() => mapOverlayContext(selection, capturedLocation, areaOnly || Boolean(routeNeighborhoodId)),
@@ -375,8 +376,7 @@ export function useTerritoryQueries() {
     setMacroTheme,
     setPeriod,
     setSearch,
-    searchFocusRequest,
-    setSearchFocusRequest,
+    setSearchOpen,
     setStatus,
     visitTrace,
     officialSource,

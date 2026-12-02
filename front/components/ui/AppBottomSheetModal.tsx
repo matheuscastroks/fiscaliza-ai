@@ -14,6 +14,8 @@ import BottomSheet, {
   BottomSheetBackdropProps,
   BottomSheetView,
   BottomSheetFlatList,
+  BottomSheetFooter,
+  type BottomSheetFooterProps,
   BottomSheetScrollView,
   BottomSheetTextInput,
   useBottomSheetTimingConfigs,
@@ -51,6 +53,7 @@ export interface AppBottomSheetModalProps {
   keyboardBlurBehavior?: 'none' | 'restore';
   children?: React.ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  footerComponent?: React.FC<BottomSheetFooterProps>;
   headerRight?: React.ReactNode;
   showHeader?: boolean;
   backdropOpacity?: number;
@@ -58,6 +61,8 @@ export interface AppBottomSheetModalProps {
 
 export {
   BottomSheetFlatList,
+  BottomSheetFooter,
+  type BottomSheetFooterProps,
   BottomSheetScrollView,
   BottomSheetTextInput,
   BottomSheetView,
@@ -79,6 +84,7 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
       keyboardBlurBehavior = 'none',
       children,
       contentContainerStyle,
+      footerComponent,
       headerRight,
       showHeader = true,
       backdropOpacity = 0.45,
@@ -143,6 +149,7 @@ export const AppBottomSheetModal = forwardRef<BottomSheet, AppBottomSheetModalPr
             onChange={handleSheetChanges}
             onClose={onClose}
             backdropComponent={renderBackdrop}
+            footerComponent={footerComponent}
             keyboardBehavior={keyboardBehavior}
             keyboardBlurBehavior={keyboardBlurBehavior}
             android_keyboardInputMode="adjustResize"

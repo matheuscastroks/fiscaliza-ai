@@ -5,63 +5,19 @@ const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-test('unified search: MapAreaSelector supports custom renderTrigger for inline capsules', () => {
-  const mapAreaSelectorPath = path.join(ROOT_DIR, 'features', 'location', 'MapAreaSelector.tsx');
-  assert.ok(fs.existsSync(mapAreaSelectorPath), 'MapAreaSelector.tsx must exist');
-
-  const content = fs.readFileSync(mapAreaSelectorPath, 'utf8');
-  assert.ok(
-    content.includes('renderTrigger'),
-    'MapAreaSelector must accept renderTrigger prop',
-  );
-  assert.ok(
-    content.includes('shortSummary'),
-    'MapAreaSelector must compute shortSummary for compact inline pills',
-  );
-});
-
-test('unified search: CitySearch accepts leftElement for inline location integration', () => {
-  const citySearchPath = path.join(ROOT_DIR, 'components', 'ui', 'CitySearch.tsx');
-  assert.ok(fs.existsSync(citySearchPath), 'CitySearch.tsx must exist');
-
-  const content = fs.readFileSync(citySearchPath, 'utf8');
-  assert.ok(
-    content.includes('leftElement?: React.ReactNode;'),
-    'CitySearchProps must accept leftElement prop',
-  );
-  assert.ok(
-    content.includes('{leftElement}'),
-    'CitySearch must render leftElement inside the search container',
-  );
-});
-
-test('territory filter bar: integrates unified search island and 1-tap quick filter carousel', () => {
-  const filterBarPath = path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterBar.tsx');
-  assert.ok(fs.existsSync(filterBarPath), 'TerritoryFilterBar.tsx must exist');
-
-  const content = (fs.readFileSync(filterBarPath, 'utf8') + fs.readFileSync(filterBarPath.replace('TerritoryFilterBar', 'TerritoryFilterModal'), 'utf8') + fs.readFileSync(filterBarPath.replace('TerritoryFilterBar', 'TerritoryFilterModal.styles').replace('.tsx', '.ts'), 'utf8'));
-
-  // Unified bar
-  assert.ok(
-    content.includes('leftElement={locationTrigger}'),
-    'Must pass locationTrigger into CitySearch to form unified capsule',
-  );
-  assert.ok(
-    content.includes('unifiedLocationPill'),
-    'Must style inline location pill within the unified capsule',
-  );
-
-  // Serviços públicos saíram do Explorar: não há alternador Chamados/Serviços.
-  assert.ok(
-    !content.includes('domainPillTrack') && !content.includes('setTerritoryDomain'),
-    'Must not offer a toggle between 1746 calls and public facilities',
-  );
-  assert.ok(content.includes('searchLabel="Buscar chamado"'), 'Search must target calls only');
+test('a lupa da barra de abas vai para o mapa e anima a cápsula a partir da direita', () => {
+  const bar = fs.readFileSync(path.join(ROOT_DIR, 'components/ui/AppTabBar.tsx'), 'utf8');
+  const queries = fs.readFileSync(path.join(ROOT_DIR, 'features/territory/useTerritoryQueries.ts'), 'utf8');
+  assert.ok(bar.includes("pathname: '/(tabs)/TerritoryScreen'") && bar.includes("lookup: 'search'"));
+  assert.ok(bar.includes('searchProgress.value * (capsuleWidth - BAR_HEIGHT)') && bar.includes('withTiming(targetProgress'));
+  assert.ok(bar.includes('right: 0'));
+  assert.ok(queries.includes('setSearchOpen(true)'));
 });
 
 test('decluttered filter modal: removes duplicate geographical selectors and adopts frameless civic sections', () => {
-  const filterBarPath = path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterBar.tsx');
-  const content = (fs.readFileSync(filterBarPath, 'utf8') + fs.readFileSync(filterBarPath.replace('TerritoryFilterBar', 'TerritoryFilterModal'), 'utf8') + fs.readFileSync(filterBarPath.replace('TerritoryFilterBar', 'TerritoryFilterModal.styles').replace('.tsx', '.ts'), 'utf8'));
+  const content = ['TerritoryFilterModal.tsx', 'TerritoryFilterModal.styles.ts']
+    .map((name) => fs.readFileSync(path.join(ROOT_DIR, 'components', 'territory', name), 'utf8'))
+    .join(String.fromCharCode(10));
 
   // Declutter: removed redundant scope banner from modal body
   assert.ok(
@@ -72,11 +28,7 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
     content.includes('filterFormContainer'),
     'Filter modal must use frameless filterFormContainer instead of nested cards',
   );
-  // No duplicate pickers in modal
-  assert.ok(
-    !content.includes('<NeighborhoodPicker'),
-    'Must NOT embed duplicate NeighborhoodPicker inside TerritoryFilterModal',
-  );
+  assert.ok(content.includes('{area &&'), 'The filters sheet renders its area section with the other filters');
   assert.ok(
     !content.includes('Abrangência territorial'),
     'Must NOT duplicate Todo o Rio vs Área no mapa inside filter modal',
@@ -101,22 +53,6 @@ test('decluttered filter modal: removes duplicate geographical selectors and ado
   );
 });
 
-test('map area selector: prioritizes neighborhood search and groups secondary actions', () => {
-  const mapAreaSelectorPath = path.join(ROOT_DIR, 'features', 'location', 'MapAreaSelector.tsx');
-  const content = ['MapAreaSelector.tsx', 'MapAreaSheet.tsx']
-    .map((name) => fs.readFileSync(path.join(path.dirname(mapAreaSelectorPath), name), 'utf8'))
-    .join(String.fromCharCode(10));
-
-  assert.ok(
-    content.includes('BottomSheetScrollView'),
-    'MapAreaSelector bottom sheet must use BottomSheetScrollView for smooth scrolling',
-  );
-  assert.ok(content.indexOf('triggerLabel="Buscar bairro"') < content.indexOf('title="Outras áreas"'));
-  assert.ok(content.includes('Área em uso'));
-  assert.ok(content.includes('title="Voltar à área escolhida"'));
-  assert.ok(content.includes('tone="recessed" elevation="recessed"'));
-});
-
 test('territory screen: respects architecture constraints and line ceiling', () => {
   const screenPath = path.join(ROOT_DIR, 'app', '(tabs)', 'TerritoryScreen.tsx');
   const content = fs.readFileSync(screenPath, 'utf8');
@@ -128,7 +64,7 @@ test('territory screen: respects architecture constraints and line ceiling', () 
   );
 
   assert.ok(
-    content.includes('top: headerHeight + spacing.xs'),
-    'Contextual search pill must sit right below the measured top search bar',
+    content.includes('closeSearch(); handleMapClick();'),
+    'Tocar fora do campo no mapa deve recolher a busca',
   );
 });

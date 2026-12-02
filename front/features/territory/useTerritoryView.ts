@@ -1,6 +1,5 @@
-import { type TerritoryFilterBarProps } from '@/components/territory/TerritoryFilterBar';
 
-import { computeOverviewRegion, TERRITORY_PERIOD_OPTIONS, TERRITORY_STATUS_OPTIONS } from '@/features/territory/selectors';
+import { computeOverviewRegion } from '@/features/territory/selectors';
 
 import { useTerritoryEntries } from './useTerritoryEntries';
 
@@ -11,7 +10,6 @@ import * as Haptics from 'expo-haptics';
 
 import { router } from 'expo-router';
 
-import { useMapAreaStore } from '@/stores/mapAreaStore';
 
 import { type MapRegionChange } from '@/components/ui/MapboxMapView';
 
@@ -30,9 +28,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     mapAvailable,
     listOffsetRef,
     listRef,
-    routeNeighborhoodId,
-    startDate,
-    endDate,
     focusId,
     lat,
     lng,
@@ -62,10 +57,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     setStatus,
     officialSource,
     officialCalls,
-    bairroOptions,
-    serviceTypeOptions,
-    filtersOpen,
-    setFiltersOpen,
     selectedId,
     setSelectedId,
     setSelectedCluster,
@@ -87,9 +78,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     const calculated = computeOverviewRegion(points, INITIAL_REGION);
     return { ...calculated, zoom: calculated.zoom ?? 12 };
   }, [entries, layers, q.spatialMap.data?.bounds]);
-
-  const filterCount = Number(status !== 'all') + Number(serviceType !== 'all') +
-    Number(macroTheme !== 'all') + Number(period !== 'all');
 
   const lastFittedNeighborhoodRef = useRef<string | null>(null);
   useEffect(() => {
@@ -177,7 +165,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     setStatus('all');
   }, [setSearch, setMacroTheme, setServiceType, setPeriod, setStatus]);
 
-  const locate = async () => {
+  const locate = async (applyFilter = true) => {
     setHasMovedCamera(false);
     if (capturedLocation && Number.isFinite(capturedLocation.latitude)) {
       updateCameraRegion({
@@ -196,21 +184,23 @@ export function useTerritoryView(q: TerritoryQueries) {
         zoom: 15.5,
       });
     }
-    const location = await captureLocation();
-    if (location) {
+    const location = await captureLocation(applyFilter);
+    if (!location) return false;
+    if (applyFilter) {
       router.setParams({ neighborhoodId: undefined, layer: undefined, lat: undefined, lng: undefined, focusId: undefined });
       setAreaOnly(false);
       setAppliedBounds(null);
       setSelectedId(null);
       setSelectedCluster(null);
-      updateCameraRegion({
-        latitude: location.latitude,
-        longitude: location.longitude,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-        zoom: 15.5,
-      });
     }
+    updateCameraRegion({
+      latitude: location.latitude,
+      longitude: location.longitude,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+      zoom: 15.5,
+    });
+    return true;
   };
 
   const [refreshing, setRefreshing] = useState(false);
@@ -243,65 +233,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     setSelectedCluster(null);
     setHasMovedCamera(false);
   }, [setNeighborhood]);
-
-  const handleClearAreaOnly = useCallback(() => {
-    setAreaOnly(false);
-    setAppliedBounds(null);
-    setHasMovedCamera(false);
-  }, []);
-
-  const filterBarProps: TerritoryFilterBarProps = useMemo(() => ({
-    radiusMeters: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? selection.radiusMeters : undefined,
-    onRadiusChange: (value) => { void useMapAreaStore.getState().setRadius(value); },
-    radiusLabel: !areaOnly && !routeNeighborhoodId && selection.kind === 'radius' ? 'Entorno 1746' : undefined,
-    areaOnly,
-    onClearAreaOnly: handleClearAreaOnly,
-    search,
-    searchFocusRequest: q.searchFocusRequest,
-    onSearchChange: setSearch,
-    onOpenFilters: () => setFiltersOpen(true),
-    filtersOpen,
-    filterCount,
-    bairroOptions,
-    neighborhood,
-    neighborhoodId,
-    onNeighborhoodChange: handleNeighborhoodChange,
-    serviceType,
-    serviceTypeOptions,
-    onServiceTypeChange: (value) => { setServiceType(value); setSelectedId(null); setSelectedCluster(null); },
-    period,
-    periodOptions: TERRITORY_PERIOD_OPTIONS,
-    onPeriodChange: (value) => {
-      setPeriod(value); router.setParams({ startDate: undefined, endDate: undefined });
-      setSelectedId(null); setSelectedCluster(null);
-    },
-    status,
-    statusOptions: TERRITORY_STATUS_OPTIONS,
-    onStatusChange: (value) => { setStatus(value); setSelectedId(null); setSelectedCluster(null); },
-    layers,
-    onLayersChange: setLayers,
-    startDate,
-    endDate,
-    totalCalls,
-    officialCallsStatus: {
-      isLoading: officialCalls.isLoading, error: officialCalls.error,
-      displayedCount: officialCalls.data?.calls.length || 0,
-      total: officialCalls.data?.total ?? null,
-      territoryConfirmed: officialCalls.data?.territoryConfirmed,
-      sourceState: officialSource?.state,
-    },
-    macroTheme,
-    onMacroThemeChange: (value: string) => { setMacroTheme(value); setSelectedId(null); setSelectedCluster(null); },
-    onResetFilters: resetFilters,
-  }), [
-    selection, areaOnly, handleClearAreaOnly, routeNeighborhoodId, q.searchFocusRequest,
-    setSearch, setServiceType, setPeriod, setStatus, search, setFiltersOpen, filtersOpen,
-    filterCount, bairroOptions, neighborhood, neighborhoodId, handleNeighborhoodChange,
-    serviceType, serviceTypeOptions, period, status, layers, setLayers, startDate, endDate,
-    totalCalls, officialCalls.isLoading, officialCalls.error, officialCalls.data?.calls.length,
-    officialCalls.data?.total, officialCalls.data?.territoryConfirmed, officialSource?.state,
-    macroTheme, setMacroTheme, resetFilters,
-  ]);
 
   const summaryLabel =
     offline
@@ -341,7 +272,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     locate,
     refreshing,
     refreshAll,
-    filterBarProps,
+    handleNeighborhoodChange,
     offline,
     summaryLabel,
     summarySubLabel: offline

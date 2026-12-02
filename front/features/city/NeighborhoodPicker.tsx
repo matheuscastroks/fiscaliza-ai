@@ -1,25 +1,19 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { useNeighborhoods } from '@/features/territory/usePublicData';
-import { AppSelect } from '@/components/ui/AppSelect';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppText } from '@/components/ui/AppText';
+import { BottomSheetTextInput } from '@/components/ui/AppBottomSheetModal';
+import { InsetGroup, ListRow } from '@/components/ui/ListRow';
+import { layout, spacing, useTheme } from '@/theme';
+import { fontFamilies, fontSizes } from '@/theme/typography';
 import { normalizeNeighborhood } from '@/shared/neighborhood';
 import { useOfficialFilters } from '@/features/city/useOfficialCalls';
 
 // Reuse ICU's Portuguese collation rules instead of constructing them per comparison.
 const neighborhoodCollator = new Intl.Collator('pt-BR');
 
-export function NeighborhoodPicker({
-  options: fallbackOptions,
-  value,
-  onChange,
-  compact = false,
-  triggerLabel,
-}: {
-  options: string[];
-  value: string;
-  onChange: (value: string) => void;
-  compact?: boolean;
-  triggerLabel?: string;
-}) {
+export function useNeighborhoodChoices(fallbackOptions: string[], value: string) {
   const boundaries = useNeighborhoods();
   const boundaryNames = boundaries.data;
   const boundaryLabels = useMemo(() => boundaryNames?.map(x => x.name), [boundaryNames]);
@@ -70,18 +64,73 @@ export function NeighborhoodPicker({
     };
   }, [canonical, value]);
 
+  return { currentValue, selectOptions };
+}
+
+export function NeighborhoodPicker({ options, value, onChange }: {
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { colors } = useTheme();
+  const [editing, setEditing] = useState(false);
+  const [query, setQuery] = useState('');
+  const { currentValue, selectOptions } = useNeighborhoodChoices(options, value);
+  const term = normalizeNeighborhood(query);
+  const matching = selectOptions.filter((option) => option.value && normalizeNeighborhood(option.label).includes(term));
+  const close = () => {
+    Keyboard.dismiss();
+    setEditing(false);
+    setQuery('');
+  };
+
+  if (!editing) {
+    return (
+      <AppButton
+        title={currentValue || 'Buscar bairro'}
+        accessibilityLabel={currentValue ? `Trocar bairro. Atual: ${currentValue}` : 'Buscar bairro'}
+        variant="secondary"
+        onPress={() => setEditing(true)}
+      />
+    );
+  }
+
   return (
-    <AppSelect
-      label="Filtrar por bairro"
-      placeholder="Buscar bairro do Rio de Janeiro…"
-      icon={triggerLabel ? undefined : 'location-outline'}
-      triggerLabel={triggerLabel}
-      clearable={!triggerLabel}
-      compact={compact}
-      defaultValue=""
-      options={selectOptions}
-      value={currentValue}
-      onChange={onChange}
-    />
+    <View style={styles.container}>
+      <BottomSheetTextInput
+        accessibilityLabel="Nome do bairro"
+        autoFocus
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Digite o nome do bairro"
+        placeholderTextColor={colors.muted}
+        style={[styles.input, { backgroundColor: colors.surfaceRecessed, color: colors.ink }]}
+      />
+      {matching.length ? (
+        <InsetGroup>
+          {matching.slice(0, 8).map((option) => (
+            <ListRow key={option.value} title={option.label} onPress={() => {
+              close();
+              onChange(option.value);
+            }} />
+          ))}
+        </InsetGroup>
+      ) : (
+        <AppText variant="caption" color="muted">Nenhum bairro encontrado.</AppText>
+      )}
+      {matching.length > 8 && <AppText variant="caption" color="muted">Digite para encontrar mais bairros.</AppText>}
+      <AppButton title="Cancelar escolha do bairro" variant="quiet" onPress={close} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { gap: spacing.xs },
+  input: {
+    minHeight: layout.touchTarget.minHeight,
+    borderRadius: layout.radius.control,
+    paddingHorizontal: spacing.md,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.label,
+  },
+});

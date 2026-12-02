@@ -24,18 +24,6 @@ test('app header: supports hideUserAvatar to prevent duplicate avatars', () => {
   );
 });
 
-test('menu button: one shared component opens the side menu on the map and on every tab header', () => {
-  const filterBar = fs.readFileSync(path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterBar.tsx'), 'utf8');
-  assert.ok(filterBar.includes('<MenuButton'), 'map search bar uses the shared MenuButton');
-  for (const file of [
-    path.join(ROOT_DIR, 'components', 'ui', 'AppHeader.tsx'),
-    path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterBar.tsx'),
-  ]) {
-    const content = fs.readFileSync(file, 'utf8');
-    assert.ok(!content.includes('Abrir menu'), `${path.basename(file)} must not build its own menu button`);
-  }
-});
-
 test('profile screen: configures clean header without duplicate avatar and reaches settings from the menu', () => {
   const profileFile = path.join(ROOT_DIR, 'app', '(tabs)', 'ProfileScreen.tsx');
   const content = fs.readFileSync(profileFile, 'utf8');

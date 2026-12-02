@@ -12,10 +12,6 @@ import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { TerritoryListRow } from '@/components/territory/TerritoryListRow';
 import type { Entry } from '@/components/territory/TerritoryPreviewCard';
-import {
-  TerritoryFilterBar,
-  type TerritoryFilterBarProps,
-} from '@/components/territory/TerritoryFilterBar';
 import { createCityStyles } from '@/features/city/CityUI';
 import { ScreenState } from '@/components/ui/ScreenState';
 import { AppEmptyState } from '@/components/ui/AppEmptyState';
@@ -35,7 +31,7 @@ export interface TerritoryListViewProps {
   offline?: boolean;
   onRetryMap?: () => void;
   onBackToMap?: () => void;
-  /** Recorte "localização atual" sem posição: explica e oferece capturar ou escolher um bairro. */
+  onTapOutsideSearch: () => void;
   listRef: React.RefObject<FlatList<Entry> | null>;
   listOffsetRef: React.MutableRefObject<number>;
   restoreListOffsetRef: React.MutableRefObject<boolean>;
@@ -60,7 +56,6 @@ export interface TerritoryListViewProps {
     refetch: () => void;
     fetchNextPage: () => void;
   };
-  filterBarProps: TerritoryFilterBarProps;
 }
 
 function TerritoryListViewComponent({
@@ -68,6 +63,7 @@ function TerritoryListViewComponent({
   offline = false,
   onRetryMap,
   onBackToMap,
+  onTapOutsideSearch,
   listRef,
   listOffsetRef,
   restoreListOffsetRef,
@@ -84,7 +80,6 @@ function TerritoryListViewComponent({
   onLocateEntry,
   onResetFilters,
   officialQuery,
-  filterBarProps,
 }: TerritoryListViewProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -218,12 +213,6 @@ function TerritoryListViewComponent({
           <AppButton title="Voltar ao mapa" variant="quiet" onPress={onBackToMap} />
         </View>
       ) : null}
-      <TerritoryFilterBar
-        {...filterBarProps}
-        searchFocusRequest={onBackToMap ? undefined : filterBarProps.searchFocusRequest}
-        padded
-        showMenu={!onBackToMap}
-      />
       {onRetryMap && (
         <View style={{ paddingHorizontal: spacing.contentPadding }}>
           <AppButton title="Tentar carregar o mapa" variant="secondary" onPress={onRetryMap} />
@@ -233,6 +222,8 @@ function TerritoryListViewComponent({
       <FlatList<Entry>
         ref={listRef}
         data={listed}
+        keyboardShouldPersistTaps="always"
+        onTouchEnd={onTapOutsideSearch}
         onContentSizeChange={(_, height) => {
           if (!restoreListOffsetRef.current || height <= listOffsetRef.current)
             return;
@@ -262,7 +253,7 @@ function TerritoryListViewComponent({
         }
         contentContainerStyle={[
           cityStyles.content,
-          { gap: 0, paddingBottom: onBackToMap ? insets.bottom + spacing.md : contentInset },
+          { gap: 0, paddingBottom: contentInset },
         ]}
         ListHeaderComponent={headerNotice}
         ListFooterComponent={footerContent}

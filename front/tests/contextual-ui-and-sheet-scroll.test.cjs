@@ -5,11 +5,8 @@ const path = require('node:path');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-test('territory filter bar: bottom sheet enables smooth scrolling without nestedScroll deadlock', () => {
-  const filterBarPath = path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterBar.tsx');
-  assert.ok(fs.existsSync(filterBarPath), 'TerritoryFilterBar.tsx must exist');
-
-  const content = (fs.readFileSync(filterBarPath, 'utf8') + fs.readFileSync(filterBarPath.replace('TerritoryFilterBar', 'TerritoryFilterModal'), 'utf8'));
+test('territory filter modal: bottom sheet enables smooth scrolling without nestedScroll deadlock', () => {
+  const content = fs.readFileSync(path.join(ROOT_DIR, 'components', 'territory', 'TerritoryFilterModal.tsx'), 'utf8');
   assert.ok(
     !content.includes('nestedScrollEnabled={true}'),
     'Must NOT set nestedScrollEnabled on BottomSheetScrollView to avoid Android gesture deadlocks',
@@ -18,12 +15,9 @@ test('territory filter bar: bottom sheet enables smooth scrolling without nested
     content.includes('modalFooter'),
     'Must render modalFooter for filter actions',
   );
-  // Ensure modalFooter is placed after BottomSheetScrollView closes
-  const scrollCloseIndex = content.indexOf('</BottomSheetScrollView>');
-  const footerIndex = content.indexOf('<View style={[styles.modalFooter');
   assert.ok(
-    scrollCloseIndex !== -1 && footerIndex !== -1 && scrollCloseIndex < footerIndex,
-    'modalFooter must be anchored outside BottomSheetScrollView as a sticky footer',
+    content.includes('<BottomSheetFooter') && content.includes('footerComponent={renderFooter}'),
+    'Filter actions must stay reachable in the native footer',
   );
 });
 
@@ -38,7 +32,7 @@ test('app bottom sheet modal: does not constrain outer container with rigid padd
   );
 });
 
-test('territory screen: implements contextual UI for search-in-this-area and right-side map dock', () => {
+test('territory screen: applies the visible area from filters and preserves the quick map controls', () => {
   const screenPath = path.join(ROOT_DIR, 'app', '(tabs)', 'TerritoryScreen.tsx');
   assert.ok(fs.existsSync(screenPath), 'TerritoryScreen.tsx must exist');
 
@@ -56,7 +50,7 @@ test('territory screen: implements contextual UI for search-in-this-area and rig
     'Must dock map positioning and framing buttons into a clean vertical right dock',
   );
   assert.ok(
-    content.includes('contextualAreaPillContainer'),
-    'Must place contextual area search pill at the top-center',
+    content.includes('onUseViewport={selectVisibleArea}') && !content.includes('contextualAreaPillContainer'),
+    'Visible-area search belongs to the filters sheet',
   );
 });

@@ -4,7 +4,9 @@ import type { CameraPadding } from '@/features/territory/useMapCamera';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { mapPerformanceEnabled, mapPerformanceVariant } from '@/features/territory/mapPerformance';
 
-import { TerritoryFilterBar, TerritoryFilterModal } from '@/components/territory/TerritoryFilterBar';
+import { TerritoryFilterModal } from '@/components/territory/TerritoryFilterModal';
+import { MapAreaFilterFields } from '@/features/location/MapAreaFilterFields';
+import { useTerritoryStore } from '@/stores/territoryStore';
 
 import { TerritoryListView } from '@/components/territory/TerritoryListView';
 
@@ -57,7 +59,7 @@ export function TerritoryContent() {
   const styles = useThemedStyles(createStyles);
   const mapBounds = useMunicipalityMapBounds();
   const { territoryResults } = useLocalSearchParams<{ territoryResults?: string }>();
-  const [headerHeight, setHeaderHeight] = useState(112);
+  const [locateOnApply, setLocateOnApply] = useState(false);
   // Controles flutuantes ficam logo acima da barra de abas.
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
   const { height: keyboardOffset } = useReanimatedKeyboardAnimation();
@@ -101,7 +103,7 @@ export function TerritoryContent() {
     clusterCell,
     setClusterCell,
     clusterCalls,
-    setSearchFocusRequest,
+    setSearchOpen,
     serviceTypeOptions,
     filtersOpen,
     setFiltersOpen,
@@ -134,11 +136,37 @@ export function TerritoryContent() {
     locate,
     refreshing,
     refreshAll,
-    filterBarProps,
+    handleNeighborhoodChange,
     summaryLabel,
     offline,
     summarySubLabel,
   } = useTerritoryController();
+
+  const topInset = insets.top + spacing.md;
+  const closeSearch = useCallback(() => {
+    if (!useTerritoryStore.getState().searchOpen) return;
+    Keyboard.dismiss();
+    setSearchOpen(false);
+  }, [setSearchOpen]);
+  const closeFilters = () => {
+    setLocateOnApply(false);
+    setFiltersOpen(false);
+  };
+  const selectNeighborhood = (name: string) => {
+    setLocateOnApply(false);
+    handleNeighborhoodChange(name);
+  };
+  const selectVisibleArea = () => {
+    setLocateOnApply(false);
+    setAppliedBounds(computeRegionBounds(viewportRef.current));
+    setAreaOnly(true);
+    handleMapClick();
+  };
+  const resetAllFilters = () => {
+    selectNeighborhood('');
+    resetFilters();
+    setClusterCell(null);
+  };
 
   // O mapa ocupa a tela; tocar num ponto ou grupo abre um sheet por cima dele.
   const panel = useRef<BottomSheet>(null);
@@ -222,23 +250,23 @@ export function TerritoryContent() {
   }, [closeResults, handleLocateEntry]);
 
   const cameraPadding = useMemo<CameraPadding>(() => [
-    headerHeight + spacing.lg,
+    topInset + spacing.lg,
     spacing.xxl,
     floatBottom + spacing.lg,
     spacing.xxl,
-  ], [headerHeight, floatBottom]);
+  ], [topInset, floatBottom]);
   const openList = useCallback(() => {
-    Keyboard.dismiss();
-    setSearchFocusRequest(undefined);
+    closeSearch();
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     restoreListOffsetRef.current = true;
     router.setParams({ territoryResults: 'list' });
-  }, [restoreListOffsetRef, setSearchFocusRequest]);
+  }, [restoreListOffsetRef, closeSearch]);
 
   const territoryList = (
     <TerritoryListView
           visible={isFocused}
           onBackToMap={resultsOpen ? closeResults : undefined}
+          onTapOutsideSearch={closeSearch}
           onRetryMap={mapFailed ? () => setMapFailed(false) : undefined}
           listRef={listRef}
           listOffsetRef={listOffsetRef}
@@ -248,14 +276,13 @@ export function TerritoryContent() {
           offline={offline}
           dataReady={dataReady} refreshing={refreshing}
           onRefresh={() => { void refreshAll(); }} onOpenEntry={openEntry}
-          onLocateEntry={mapAvailable ? locateListEntry : undefined} onResetFilters={resetFilters}
+          onLocateEntry={mapAvailable ? locateListEntry : undefined} onResetFilters={resetAllFilters}
           officialQuery={{
             isLoading: officialCalls.isLoading, isFetching: officialCalls.isFetching,
             isFetchingNextPage: officialCalls.isFetchingNextPage, error: officialCalls.error,
             fetchStatus: officialCalls.fetchStatus, refetch: () => { void officialCalls.refetch(); },
             fetchNextPage: () => { void officialCalls.fetchNextPage(); },
           }}
-          filterBarProps={filterBarProps}
         />
   );
 
@@ -267,7 +294,7 @@ export function TerritoryContent() {
       <AppToast
         message={toastMessage}
         onDismiss={() => setToastMessage(null)}
-        topOffset={headerHeight + spacing.xs}
+        topOffset={topInset + spacing.xs}
         type={locationError ? 'warning' : 'info'}
       />
 
@@ -285,6 +312,7 @@ export function TerritoryContent() {
             markers={searchPending ? [] : allMapMarkers}
             spatialCells={layers.includes('official') ? (searchPending ? [] : spatialMap.data?.cells ?? []) : undefined}
             onSpatialCellPress={(cell) => {
+              closeSearch();
               clearMapSelection();
               if (zoomIntoCluster(cell)) { setClusterCell(null); return; }
               setClusterCell(cell);
@@ -304,15 +332,17 @@ export function TerritoryContent() {
             performanceDiagnostics={mapPerformanceEnabled}
             diagnosticTrace={visitTrace}
             onMarkerClick={(id) => {
+              closeSearch();
               setClusterCell(null);
               handleMarkerClick(id);
             }}
             onClusterClick={(cluster) => {
+              closeSearch();
               setClusterCell(null);
               if (zoomIntoCluster(cluster)) { clearMapSelection(); return; }
               handleClusterClick(cluster);
             }}
-            onMapClick={handleMapClick}
+            onMapClick={() => { closeSearch(); handleMapClick(); }}
             onInitialLoadError={() => {
               setMapFailed(true);
               closeResults();
@@ -323,7 +353,7 @@ export function TerritoryContent() {
           {!offline && officialCalls.isLoading && (
             <View
               accessibilityLiveRegion="polite"
-              style={[styles.loadingPill, { top: headerHeight + spacing.sm }]}
+              style={[styles.loadingPill, { top: topInset + spacing.sm }]}
             >
               <ActivityIndicator size="small" color={colors.onFloatingInk} />
               <AppText variant="caption" style={{ color: colors.onFloatingInk, fontWeight: '600' }}>
@@ -333,42 +363,6 @@ export function TerritoryContent() {
           )}
           {/* Sem faixa sob a barra de status: o mapa segue até o topo. O estilo dos ícones
               acompanha o tema, que também escolhe o estilo claro ou escuro do mapa. */}
-        </View>
-      )}
-
-      {mapAvailable && !resultsOpen && (
-        <View
-          onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
-          style={[styles.topFloatingHeader, { paddingTop: insets.top + spacing.md }]}
-        >
-          <TerritoryFilterBar
-            {...filterBarProps}
-            onSearchChange={(value) => {
-              handleMapClick();
-              filterBarProps.onSearchChange(value);
-            }}
-          />
-        </View>
-      )}
-
-      {/* Botão Contextual Flutuante: Buscar Nesta Área (só aparece se moveu a câmera ou se área estiver ativa) */}
-      {mapAvailable && !sheetMode && !showCarousel && (hasMovedCamera || areaOnly) && (
-        <View style={[styles.contextualAreaPillContainer, { top: headerHeight + spacing.xs }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={areaOnly ? 'Voltar à área escolhida' : 'Buscar nesta área'}
-            style={({ pressed }) => [styles.areaPillButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (areaOnly) { setAreaOnly(false); setAppliedBounds(null); setHasMovedCamera(false); }
-              else { setAppliedBounds(computeRegionBounds(viewportRef.current)); setAreaOnly(true); }
-            }}
-          >
-            <Ionicons name={areaOnly ? 'globe-outline' : 'scan-outline'} size={layout.iconSize.sm} color={colors.ink} />
-            <AppText variant="caption" style={{ fontWeight: '600' }}>
-              {areaOnly ? 'Voltar à área' : 'Buscar nesta área'}
-            </AppText>
-          </Pressable>
         </View>
       )}
 
@@ -393,8 +387,9 @@ export function TerritoryContent() {
             disabled={locating}
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              closeSearch();
               setHasMovedCamera(false);
-              void locate();
+              void locate(false);
             }}
             style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
           >
@@ -406,12 +401,12 @@ export function TerritoryContent() {
             accessibilityLabel="Ver a cidade toda"
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              closeSearch();
               // Caixa nova: refaz o enquadramento mesmo se a região não mudou.
               updateCameraRegion({
                 ...municipalOverviewRegion,
                 bounds: municipalOverviewRegion.bounds ? { ...municipalOverviewRegion.bounds } : undefined,
               });
-              setAreaOnly(false);
               setSelectedId(null);
               setSelectedCluster(null);
               setHasMovedCamera(false);
@@ -483,9 +478,25 @@ export function TerritoryContent() {
 
       <TerritoryFilterModal
         visible={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        onReset={resetFilters}
-        neighborhood={neighborhood}
+        onClose={closeFilters}
+        onReset={resetAllFilters}
+        applying={locateOnApply && locating}
+        onApply={() => {
+          if (!locateOnApply) closeFilters();
+          else void locate().then((ok) => { if (ok) closeFilters(); });
+        }}
+        area={(
+          <MapAreaFilterFields
+            neighborhood={neighborhood}
+            areaOnly={areaOnly}
+            canUseViewport={mapAvailable && (hasMovedCamera || areaOnly)}
+            locateOnApply={locateOnApply}
+            locationError={locationError}
+            onNeighborhoodChange={selectNeighborhood}
+            onUseLocation={() => setLocateOnApply(true)}
+            onUseViewport={selectVisibleArea}
+          />
+        )}
         macroTheme={macroTheme}
         onMacroThemeChange={(value) => { setMacroTheme(value); setSelectedId(null); }}
         serviceType={serviceType}
@@ -496,7 +507,6 @@ export function TerritoryContent() {
         period={period}
         periodOptions={TERRITORY_PERIOD_OPTIONS}
         onPeriodChange={(value) => { setPeriod(value); router.setParams({ startDate: undefined, endDate: undefined }); setSelectedId(null); }}
-        areaOnly={areaOnly}
       />
       </View>
     </Animated.View>
@@ -512,18 +522,11 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: 8, backgroundColor: colors.floatingInk, paddingHorizontal: 14, paddingVertical: 8,
       borderRadius: layout.radius.control, zIndex: 40,
     },
-    topFloatingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50, paddingHorizontal: spacing.md, gap: 8 },
-    contextualAreaPillContainer: { position: 'absolute', alignSelf: 'center', zIndex: 45 },
     rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
     bottomFloatingContainer: { position: 'absolute', left: spacing.md, right: spacing.md, zIndex: 40, gap: 8 },
     dockCircleButton: {
       ...elevation?.floating,
       width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.control, alignItems: 'center', justifyContent: 'center',
-    },
-    areaPillButton: {
-      ...elevation?.floating,
-      flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: layout.touchTarget.minHeight, paddingHorizontal: spacing.md,
-      borderRadius: layout.radius.control,
     },
     sheetBackground: {
       ...elevation?.floating,

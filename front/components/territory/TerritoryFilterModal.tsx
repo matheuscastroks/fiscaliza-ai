@@ -1,7 +1,7 @@
 import { useThemedStyles } from '@/theme/useTheme';
 
 
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -15,11 +15,15 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import { AppSelect } from '@/components/ui/AppSelect';
 
-import { AppBottomSheetModal, BottomSheetScrollView } from '@/components/ui/AppBottomSheetModal';
+import {
+  AppBottomSheetModal,
+  BottomSheetFooter,
+  BottomSheetScrollView,
+  type BottomSheetFooterProps,
+} from '@/components/ui/AppBottomSheetModal';
 
 import { spacing } from '@/theme';
 
-import type { RadiusMeters } from '@/features/location/types';
 
 import { CIVIC_MACRO_THEMES, matchesMacroTheme } from '@/features/city/officialCategoryThemes';
 
@@ -27,7 +31,6 @@ import { CIVIC_MACRO_THEMES, matchesMacroTheme } from '@/features/city/officialC
 
 import { CLOSED_STATUS, OPEN_STATUS } from '@/features/city/callStatus';
 
-import type { TerritoryLayer } from '@/features/territory/selectors';
 import { createStyles } from './TerritoryFilterModal.styles';
 
 
@@ -36,9 +39,9 @@ export interface TerritoryFilterModalProps {
   visible: boolean;
   onClose: () => void;
   onReset: () => void;
-  bairroOptions?: string[];
-  neighborhood?: string;
-  onNeighborhoodChange?: (value: string) => void;
+  area?: ReactNode;
+  applying?: boolean;
+  onApply?: () => void;
   macroTheme: string;
   onMacroThemeChange: (value: string) => void;
   serviceType: string;
@@ -49,22 +52,15 @@ export interface TerritoryFilterModalProps {
   period: string;
   periodOptions: { value: string; label: string }[];
   onPeriodChange: (value: string) => void;
-  areaOnly?: boolean;
-  onAreaOnlyChange?: (nextArea: boolean) => void;
-  layers?: TerritoryLayer[];
-  onLayersChange?: (layers: TerritoryLayer[]) => void;
-  radiusMeters?: RadiusMeters;
-  onRadiusChange?: (radius: RadiusMeters) => void;
-  radiusLabel?: string;
 }
 
 function TerritoryFilterModalComponent({
   visible,
   onClose,
   onReset,
-  bairroOptions,
-  neighborhood,
-  onNeighborhoodChange,
+  area,
+  applying,
+  onApply,
   macroTheme,
   onMacroThemeChange,
   serviceType,
@@ -75,11 +71,6 @@ function TerritoryFilterModalComponent({
   period,
   periodOptions,
   onPeriodChange,
-  areaOnly,
-  onAreaOnlyChange,
-  radiusMeters,
-  onRadiusChange,
-  radiusLabel,
 }: TerritoryFilterModalProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
@@ -100,8 +91,36 @@ function TerritoryFilterModalComponent({
     ];
   }, [macroTheme, serviceTypeOptions]);
 
+  const renderFooter = useCallback((props: BottomSheetFooterProps) => (
+    <BottomSheetFooter {...props}>
+      <View style={[styles.modalFooter, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}
+        onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>
+          <AppButton
+            title="Limpar filtros"
+            variant="quiet"
+            accessibilityLabel="Limpar todos os filtros"
+            onPress={() => {
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              onReset();
+            }}
+          />
+
+          <AppButton
+            title="Ver chamados"
+            loading={applying}
+            disabled={applying}
+            style={styles.confirmButton}
+            onPress={() => {
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              (onApply ?? onClose)();
+            }}
+          />
+        </View>
+    </BottomSheetFooter>
+  ), [applying, insets.bottom, onApply, onClose, onReset, styles]);
+
   // The shared handle has 20 points of padding, a 6-point inset and a 4-point indicator.
-  const measuredHeight = headerHeight + bodyHeight + footerHeight + 30;
+  const measuredHeight = headerHeight + bodyHeight + 30;
   const snapPoint = headerHeight && bodyHeight && footerHeight
     ? Math.ceil(Math.min(windowHeight - insets.top - spacing.sm, measuredHeight))
     : '85%';
@@ -113,18 +132,20 @@ function TerritoryFilterModalComponent({
       title="Filtros de chamados"
       snapPoints={[snapPoint]}
       onHeaderHeightChange={setHeaderHeight}
+      footerComponent={renderFooter}
     >
       <BottomSheetScrollView
         style={styles.filterModalScroll}
         contentContainerStyle={[
           styles.filterModalBody,
-          { paddingBottom: spacing.md },
+          { paddingBottom: footerHeight + spacing.md },
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={true}
         onContentSizeChange={(_, height) => setBodyHeight(height)}
       >
         <View style={styles.filterFormContainer}>
+            {area && <View style={styles.filterSection}>{area}</View>}
             {/* Seção 3: Situação */}
             <View style={styles.filterSection}>
               <SectionHeader title="Situação do chamado" />
@@ -224,28 +245,6 @@ function TerritoryFilterModalComponent({
 
       </BottomSheetScrollView>
 
-      {/* Rodapé Fixo de Ações */}
-      <View style={[styles.modalFooter, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}
-        onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>
-          <AppButton
-            title="Limpar filtros"
-            variant="quiet"
-            accessibilityLabel="Limpar todos os filtros"
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              onReset();
-            }}
-          />
-
-          <AppButton
-            title="Ver chamados"
-            style={styles.confirmButton}
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onClose();
-            }}
-          />
-        </View>
     </AppBottomSheetModal>
   );
 }

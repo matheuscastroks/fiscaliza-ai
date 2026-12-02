@@ -9,10 +9,14 @@ import { useMapAreaStore } from './mapAreaStore';
 export const useTerritoryStore = create<{
   layers: TerritoryLayer[];
   setLayers: (layers: TerritoryLayer[]) => void;
+  searchOpen: boolean;
+  setSearchOpen: (value: boolean) => void;
   filtersOpen: boolean;
   setFiltersOpen: (value: boolean) => void;
 }>((set) => ({
   layers: ['official'],
+  searchOpen: false,
+  setSearchOpen: (searchOpen) => set({ searchOpen }),
   filtersOpen: false,
   setLayers: (layers) => set({ layers }),
   setFiltersOpen: (filtersOpen) => set({ filtersOpen }),

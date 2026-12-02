@@ -24,7 +24,7 @@ const props = (): TerritoryFilterModalProps => ({
     { value: 'Tapa-buraco', label: 'Tapa-buraco' }, { value: 'Iluminação Pública', label: 'Iluminação Pública' }],
   onServiceTypeChange: jest.fn(), status: 'all', onStatusChange: jest.fn(), period: 'all',
   periodOptions: [{ value: 'all', label: 'Todo o período' }, { value: '7d', label: 'Últimos 7 dias' }],
-  onPeriodChange: jest.fn(), totalCalls: 100,
+  onPeriodChange: jest.fn(),
 });
 
 it('selecionar um tema limpa somente o subtipo incompatível', async () => {

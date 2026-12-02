@@ -72,8 +72,7 @@ test('TerritoryScreen updates viewportRef on pan without triggering state re-ren
   );
   assert.ok(
     source.includes('TerritoryListView') &&
-      source.includes('TerritoryFilterBar') &&
-      source.includes('TerritoryFilterModal'),
+      source.includes('TerritoryFilterModal') && !source.includes('TerritoryFilterBar'),
     'TerritoryScreen should delegate list and filter controls to dedicated components',
   );
   for (const file of ['app/(tabs)/TerritoryScreen.tsx', 'features/territory/useTerritoryController.ts', 'features/territory/useTerritoryQueries.ts', 'features/territory/useTerritoryView.ts']) {
