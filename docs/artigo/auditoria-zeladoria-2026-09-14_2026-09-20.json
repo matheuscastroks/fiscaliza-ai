@@ -1,0 +1,627 @@
+{
+  "extraidoEm": "2026-12-02T00:16:05.384Z",
+  "codigo": {
+    "commit": "ec15d585c9e9f7246d35f600be08f24ab97a32bb",
+    "alteracoesNaoComitadas": true
+  },
+  "fonte": "datario.adm_central_atendimento_1746.chamado",
+  "periodo": {
+    "campo": "data_particao",
+    "inicio": "2026-09-14",
+    "fim": "2026-09-20"
+  },
+  "criterio": {
+    "tiposDaLista": [
+      "Pavimentação",
+      "Conservação de vias",
+      "Vias públicas",
+      "Calçadas",
+      "Tapa-buraco",
+      "Recapeamento asfáltico",
+      "Quebra-molas (OT)",
+      "Ocupação irregular nas calçadas",
+      "Ciclovias",
+      "Estacionamento irregular",
+      "Veículo",
+      "Iluminação Pública",
+      "Manutenção de iluminação pública",
+      "Limpeza de logradouros",
+      "Coleta domiciliar",
+      "Coleta Seletiva",
+      "Instalação e manutenção de contêineres, caçambas e papeleiras",
+      "Papeleira",
+      "Fiscalização de caçamba de empresa particular",
+      "Limpeza de praias",
+      "Limpeza de margens de rios",
+      "Diversos - Comlurb",
+      "Drenagem e Saneamento",
+      "Sistema de drenagem",
+      "Enchentes e saneamento",
+      "Manutenção de rios e canais",
+      "Geotecnia",
+      "Encostas",
+      "Manejo Arbóreo",
+      "Arborização",
+      "Árvores - Plantio",
+      "Limpeza e manutenção de praças e parques",
+      "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+      "Parques e jardins",
+      "Parques",
+      "Jardins - FPJ",
+      "Equipamentos de praças",
+      "Monumentos e Chafarizes",
+      "Mobiliário Urbano",
+      "Semáforo",
+      "Sinalização Semafórica",
+      "Sinalização Gráfica"
+    ],
+    "subtiposExcluidosPorPrefixo": [
+      {
+        "prefix": "informacao",
+        "reason": "Pedido de informação, sem problema a atender no local."
+      },
+      {
+        "prefix": "informacoes",
+        "reason": "Pedido de informação, sem problema a atender no local."
+      },
+      {
+        "prefix": "certidao",
+        "reason": "Documento administrativo."
+      },
+      {
+        "prefix": "declaracao",
+        "reason": "Documento administrativo."
+      },
+      {
+        "prefix": "homologacao",
+        "reason": "Processo com fornecedores."
+      },
+      {
+        "prefix": "cadastramento",
+        "reason": "Cadastro de profissional ou empresa."
+      },
+      {
+        "prefix": "credenciamento",
+        "reason": "Cadastro de profissional ou empresa."
+      },
+      {
+        "prefix": "autorizacao",
+        "reason": "Licença pedida pelo interessado (poda em área particular, obra, fechamento de rua)."
+      },
+      {
+        "prefix": "solicitacao de autorizacao",
+        "reason": "Licença pedida pelo interessado."
+      },
+      {
+        "prefix": "projeto de",
+        "reason": "Projeto submetido à aprovação."
+      },
+      {
+        "prefix": "obras de drenagem - aprovacao",
+        "reason": "Projeto submetido à aprovação."
+      },
+      {
+        "prefix": "planta de demarcacao",
+        "reason": "Documento técnico de lote."
+      },
+      {
+        "prefix": "arborizacao para liberacao de habite-se",
+        "reason": "Exigência de licenciamento de imóvel."
+      },
+      {
+        "prefix": "adocao de areas publicas",
+        "reason": "Programa administrativo de adoção."
+      },
+      {
+        "prefix": "programa adote",
+        "reason": "Programa administrativo de adoção."
+      },
+      {
+        "prefix": "acidentes com veiculos ou equipamentos",
+        "reason": "Reclamação de dano causado pelo órgão, não um problema da rua."
+      },
+      {
+        "prefix": "fiscalizacao do atendimento prestado",
+        "reason": "Reclamação sobre o atendimento da concessionária."
+      }
+    ],
+    "coordenadaValida": "latitude e longitude numéricas, diferentes de zero, latitude entre -23,15 e -22,7 e longitude entre -43,8 e -43,1",
+    "documento": "docs/classificacao-zeladoria.md"
+  },
+  "consultas": {
+    "tiposNaFonte": {
+      "sql": "SELECT COUNT(DISTINCT tipo) AS tipos FROM `datario.adm_central_atendimento_1746.chamado` WHERE tipo IS NOT NULL",
+      "parametros": null,
+      "bytesEstimados": 440760041
+    },
+    "porTipoESubtipo": {
+      "sql": "SELECT tipo, subtipo, COUNT(*) AS total, COUNTIF((SAFE_CAST(latitude AS FLOAT64) IS NOT NULL AND SAFE_CAST(longitude AS FLOAT64) IS NOT NULL\n  AND SAFE_CAST(latitude AS FLOAT64) != 0 AND SAFE_CAST(longitude AS FLOAT64) != 0\n  AND SAFE_CAST(latitude AS FLOAT64) BETWEEN -23.15 AND -22.7\n  AND SAFE_CAST(longitude AS FLOAT64) BETWEEN -43.8 AND -43.1)) AS com_ponto\nFROM `datario.adm_central_atendimento_1746.chamado`\nWHERE data_particao BETWEEN DATE '2026-09-14' AND DATE '2026-09-20'\nGROUP BY tipo, subtipo",
+      "parametros": null,
+      "bytesEstimados": 9886738
+    }
+  },
+  "resultado": {
+    "tiposNaFonteTodoHistorico": 1016,
+    "tiposNoPeriodo": 245,
+    "tiposIncluidosComChamadosNoPeriodo": 31,
+    "tiposIncluidos": [
+      "Arborização",
+      "Calçadas",
+      "Coleta domiciliar",
+      "Coleta Seletiva",
+      "Conservação de vias",
+      "Diversos - Comlurb",
+      "Drenagem e Saneamento",
+      "Enchentes e saneamento",
+      "Equipamentos de praças",
+      "Estacionamento irregular",
+      "Fiscalização de caçamba de empresa particular",
+      "Geotecnia",
+      "Iluminação Pública",
+      "Instalação e manutenção de contêineres, caçambas e papeleiras",
+      "Limpeza de logradouros",
+      "Limpeza de margens de rios",
+      "Limpeza de praias",
+      "Limpeza e manutenção de praças e parques",
+      "Manejo Arbóreo",
+      "Manutenção de iluminação pública",
+      "Mobiliário Urbano",
+      "Monumentos e Chafarizes",
+      "Parques e jardins",
+      "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+      "Pavimentação",
+      "Semáforo",
+      "Sinalização Gráfica",
+      "Sinalização Semafórica",
+      "Sistema de drenagem",
+      "Veículo",
+      "Vias públicas"
+    ],
+    "chamadosNoPeriodo": {
+      "total": 28782,
+      "comCoordenadaValida": 14800,
+      "semCoordenadaValida": 13982,
+      "percentualSemCoordenada": 48.58
+    },
+    "zeladoria": {
+      "total": 12723,
+      "percentualDoPeriodo": 44.2,
+      "comCoordenadaValida": 7707,
+      "semCoordenadaValida": 5016,
+      "percentualComCoordenada": 60.58,
+      "percentualSemCoordenada": 39.42
+    },
+    "foraDoRecorte": {
+      "total": 16059,
+      "porTipoForaDaLista": 15804,
+      "porSubtipoAdministrativo": 255
+    },
+    "subtiposExcluidosEncontrados": [
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Informação sobre instalação e retirada de caçamba da COMLURB para atendimento em comunidade",
+        "total": 67
+      },
+      {
+        "tipo": "Veículo",
+        "subtipo": "Informações sobre liberação de veículos rebocados",
+        "total": 48
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre solicitação de serviço em rede de esgoto em vias públicas",
+        "total": 42
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Acidentes com veículos ou equipamentos da COMLURB",
+        "total": 23
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Autorização de poda ou remoção de árvore em área particular",
+        "total": 13
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Informações sobre caçamba legal",
+        "total": 8
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre limpeza e manutenção de rios, canais e galerias pluviais",
+        "total": 8
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento",
+        "total": 5
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Informações sobre poda de árvores em áreas privadas",
+        "total": 4
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Informações sobre a Contribuição para Custeio do Serviço de Iluminação Pública (COSIP)",
+        "total": 4
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Informações sobre ressarcimento de danos causados pela COMLURB",
+        "total": 3
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Informações sobre instalação de quebra-molas (após avaliação favorável da CET-RIO)",
+        "total": 3
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Informações sobre serviços da Comlurb prestados a órgão público, instituição filantrópica e ONG",
+        "total": 3
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Informações sobre os parques urbanos da cidade",
+        "total": 3
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Informações sobre acidentes com viaturas/equipamentos da RIOLUZ",
+        "total": 3
+      },
+      {
+        "tipo": "Veículo",
+        "subtipo": "Informações sobre leilão de veículos rebocados",
+        "total": 2
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Projeto de greide e galeria de águas pluviais",
+        "total": 2
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Informações sobre o Programa Lixo Zero",
+        "total": 2
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Autorização de poda ou remoção de árvore em área pública",
+        "total": 2
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre obras de reparo, canalização ou limpeza de rio, canal ou valão",
+        "total": 2
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre Esgotamento Sanitário",
+        "total": 2
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Arborização para liberação de habite-se",
+        "total": 1
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Informação sobre Implantação de coleta domiciliar",
+        "total": 1
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Credenciamento de profissionais e empresas na Fundação Parques e Jardins",
+        "total": 1
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Adoção de áreas públicas administradas pela FPJ",
+        "total": 1
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Solicitação de autorização de fechamento de via pública",
+        "total": 1
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Informação sobre notificação para remoção de resíduos de obra de órgãos públicos e de particulares",
+        "total": 1
+      }
+    ],
+    "tiposForaDaListaMaisFrequentes": [
+      {
+        "tipo": "Cadastro Único",
+        "total": 2943
+      },
+      {
+        "tipo": "Remoção Gratuita",
+        "total": 2867
+      },
+      {
+        "tipo": "Ônibus",
+        "total": 933
+      },
+      {
+        "tipo": "Perturbação do sossego",
+        "total": 874
+      },
+      {
+        "tipo": "Clínicas da Família (CF)",
+        "total": 725
+      },
+      {
+        "tipo": "Sistema Nacional de Regulação (SISREG)",
+        "total": 591
+      },
+      {
+        "tipo": "Controle de roedores e caramujos",
+        "total": 565
+      },
+      {
+        "tipo": "Proteção de animais",
+        "total": 453
+      },
+      {
+        "tipo": "Danos ao meio ambiente",
+        "total": 360
+      },
+      {
+        "tipo": "Estrutura de Imóvel",
+        "total": 349
+      },
+      {
+        "tipo": "Hospitais (HM)",
+        "total": 319
+      },
+      {
+        "tipo": "Alvará",
+        "total": 276
+      },
+      {
+        "tipo": "Atendimento Social",
+        "total": 265
+      },
+      {
+        "tipo": "IPTU",
+        "total": 201
+      },
+      {
+        "tipo": "Comércio ambulante",
+        "total": 182
+      },
+      {
+        "tipo": "Fiscalização de obras",
+        "total": 181
+      },
+      {
+        "tipo": "Multas",
+        "total": 177
+      },
+      {
+        "tipo": "Super Centro Carioca de Saúde (SCS)",
+        "total": 126
+      },
+      {
+        "tipo": "Alimentos e estabelecimentos de ensino",
+        "total": 125
+      },
+      {
+        "tipo": "Postos de Saúde (PS)",
+        "total": 124
+      },
+      {
+        "tipo": "Bilhetagem eletrônica",
+        "total": 124
+      },
+      {
+        "tipo": "Defesa do Consumidor",
+        "total": 123
+      },
+      {
+        "tipo": "Gestão escolar",
+        "total": 115
+      },
+      {
+        "tipo": "Atendimento ao cidadão",
+        "total": 106
+      },
+      {
+        "tipo": "Programas de Saúde",
+        "total": 89
+      }
+    ],
+    "zeladoriaPorTipo": [
+      {
+        "tipo": "Estacionamento irregular",
+        "total": 3777,
+        "comCoordenadaValida": 2713,
+        "percentualSemCoordenada": 28.17
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "total": 2149,
+        "comCoordenadaValida": 1169,
+        "percentualSemCoordenada": 45.6
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "total": 1663,
+        "comCoordenadaValida": 977,
+        "percentualSemCoordenada": 41.25
+      },
+      {
+        "tipo": "Pavimentação",
+        "total": 1448,
+        "comCoordenadaValida": 751,
+        "percentualSemCoordenada": 48.14
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "total": 961,
+        "comCoordenadaValida": 561,
+        "percentualSemCoordenada": 41.62
+      },
+      {
+        "tipo": "Semáforo",
+        "total": 686,
+        "comCoordenadaValida": 346,
+        "percentualSemCoordenada": 49.56
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "total": 635,
+        "comCoordenadaValida": 392,
+        "percentualSemCoordenada": 38.27
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "total": 314,
+        "comCoordenadaValida": 182,
+        "percentualSemCoordenada": 42.04
+      },
+      {
+        "tipo": "Veículo",
+        "total": 234,
+        "comCoordenadaValida": 143,
+        "percentualSemCoordenada": 38.89
+      },
+      {
+        "tipo": "Vias públicas",
+        "total": 225,
+        "comCoordenadaValida": 135,
+        "percentualSemCoordenada": 40
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "total": 121,
+        "comCoordenadaValida": 63,
+        "percentualSemCoordenada": 47.93
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "total": 86,
+        "comCoordenadaValida": 50,
+        "percentualSemCoordenada": 41.86
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "total": 82,
+        "comCoordenadaValida": 42,
+        "percentualSemCoordenada": 48.78
+      },
+      {
+        "tipo": "Diversos - Comlurb",
+        "total": 67,
+        "comCoordenadaValida": 32,
+        "percentualSemCoordenada": 52.24
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "total": 62,
+        "comCoordenadaValida": 29,
+        "percentualSemCoordenada": 53.23
+      },
+      {
+        "tipo": "Arborização",
+        "total": 53,
+        "comCoordenadaValida": 37,
+        "percentualSemCoordenada": 30.19
+      },
+      {
+        "tipo": "Conservação de vias",
+        "total": 39,
+        "comCoordenadaValida": 22,
+        "percentualSemCoordenada": 43.59
+      },
+      {
+        "tipo": "Geotecnia",
+        "total": 33,
+        "comCoordenadaValida": 16,
+        "percentualSemCoordenada": 51.52
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "total": 25,
+        "comCoordenadaValida": 10,
+        "percentualSemCoordenada": 60
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "total": 21,
+        "comCoordenadaValida": 10,
+        "percentualSemCoordenada": 52.38
+      },
+      {
+        "tipo": "Limpeza de margens de rios",
+        "total": 13,
+        "comCoordenadaValida": 8,
+        "percentualSemCoordenada": 38.46
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "total": 6,
+        "comCoordenadaValida": 3,
+        "percentualSemCoordenada": 50
+      },
+      {
+        "tipo": "Calçadas",
+        "total": 5,
+        "comCoordenadaValida": 3,
+        "percentualSemCoordenada": 40
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "total": 4,
+        "comCoordenadaValida": 4,
+        "percentualSemCoordenada": 0
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "total": 4,
+        "comCoordenadaValida": 1,
+        "percentualSemCoordenada": 75
+      },
+      {
+        "tipo": "Limpeza de praias",
+        "total": 3,
+        "comCoordenadaValida": 3,
+        "percentualSemCoordenada": 0
+      },
+      {
+        "tipo": "Enchentes e saneamento",
+        "total": 2,
+        "comCoordenadaValida": 1,
+        "percentualSemCoordenada": 50
+      },
+      {
+        "tipo": "Equipamentos de praças",
+        "total": 2,
+        "comCoordenadaValida": 2,
+        "percentualSemCoordenada": 0
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "percentualSemCoordenada": 0
+      },
+      {
+        "tipo": "Parques e jardins",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "percentualSemCoordenada": 0
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "percentualSemCoordenada": 100
+      }
+    ]
+  }
+}
