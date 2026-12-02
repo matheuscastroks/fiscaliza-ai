@@ -32,6 +32,7 @@ interface Props {
   error: boolean;
   offline: boolean;
   bottomOffset: number;
+  onHeightChange: (height: number) => void;
   onOpen: (entry: Entry) => void;
   onClose: () => void;
   onRetry: () => void;
@@ -41,7 +42,7 @@ interface Props {
  * Até 19 chamados de um mesmo ponto: cartões curtos lado a lado. Arrastar
  * traz o próximo cartão por cima do atual, que recua para o fundo da pilha.
  */
-export function TerritoryClusterCarousel({ entries, total, loading, error, offline, bottomOffset, onOpen, onClose, onRetry }: Props) {
+export function TerritoryClusterCarousel({ entries, total, loading, error, offline, bottomOffset, onHeightChange, onOpen, onClose, onRetry }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { width } = useWindowDimensions();
@@ -100,7 +101,8 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
   }
 
   return (
-    <View style={[styles.root, { bottom: bottomOffset - SHADOW_ROOM }]} pointerEvents="box-none">
+    <View style={[styles.root, { bottom: bottomOffset - SHADOW_ROOM }]} pointerEvents="box-none"
+      onLayout={(event) => onHeightChange(event.nativeEvent.layout.height - SHADOW_ROOM)}>
       <View style={styles.header} pointerEvents="box-none">
         <View style={styles.counter}>
           <AppText variant="caption" style={styles.counterText}>

@@ -63,8 +63,8 @@ test('TerritoryScreen updates viewportRef on pan without triggering state re-ren
     'onRegionChange should update viewportRef.current without calling setRegion on every frame',
   );
   assert.ok(
-    source.includes('computeRegionBounds(viewportRef.current)'),
-    'area search should read bounds from viewportRef.current',
+    source.includes('setAppliedBounds(visibleViewport)'),
+    'Area search applies the measured visible bounds instead of estimating them from the center and zoom',
   );
   assert.ok(
     !source.includes('if (!isFocused) return null;'),

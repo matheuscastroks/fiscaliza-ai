@@ -1,4 +1,6 @@
 import { useSpatialCalls } from './useSpatialCalls';
+import { sameMapViewport } from './mapAreaSearch';
+import type { MapViewport } from '@/shared/official-map';
 import type { SpatialClusterSelection } from './spatialFeatures';
 
 import type { CameraBounds } from './useMapCamera';
@@ -60,6 +62,7 @@ import { isMapboxAvailable } from '@/components/ui/MapboxMapView';
 import { type Entry } from '@/components/territory/TerritoryPreviewCard';
 
 import { OPEN_STATUS } from '@/features/city/callStatus';
+import { useMunicipalityMapBounds } from '@/features/city/municipality';
 
 
 
@@ -117,7 +120,8 @@ export function useTerritoryQueries() {
   const neighborhoods = useNeighborhoods();
   const boundary = useNeighborhoodBoundary(neighborhoodId);
 
-  const [region, setRegion] = useState<TerritoryMapRegion>(INITIAL_REGION);
+  const municipalityBounds = useMunicipalityMapBounds();
+  const [region, setRegion] = useState<TerritoryMapRegion>(() => ({ ...INITIAL_REGION, bounds: municipalityBounds }));
   const viewportRef = useRef<TerritoryMapRegion>(INITIAL_REGION);
   const updateCameraRegion = useCallback(
     (
@@ -133,18 +137,15 @@ export function useTerritoryQueries() {
     },
     [],
   );
-  const [areaOnly, setAreaOnly] = useState(false);
-  const [appliedBounds, setAppliedBounds] = useState<{
-    north: number; south: number; east: number; west: number;
-  } | null>(null);
+  const [appliedBounds, setAppliedBounds] = useState<MapViewport | null>(null);
+  const areaOnly = appliedBounds !== null;
   const [hasMovedCamera, setHasMovedCamera] = useState(false);
   const activeSelection = useMapAreaStore((s) => s.selection);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAreaOnly(false);
     setAppliedBounds(null);
     setHasMovedCamera(false);
-  }, [activeSelection, routeNeighborhoodId, focusId]);
+  }, [activeSelection, routeNeighborhoodId]);
 
   const territorialFilters = useTerritoryFilters();
   const { serviceType, macroTheme, period, search, status, selection, setFilter } = territorialFilters;
@@ -163,16 +164,25 @@ export function useTerritoryQueries() {
   const officialFilters = useOfficialFilters(isFocused && interactionsComplete);
   const officialTime = { startDate, endDate, periodDays: startDate || endDate || period === 'all' ? undefined : Number(period) };
   const officialParams = {
-      ...(areaOnly && appliedBounds ? appliedBounds : routeNeighborhoodId ? { neighborhoodId: routeNeighborhoodId } : territorialFilters.params),
+      ...(appliedBounds ?? (routeNeighborhoodId ? { neighborhoodId: routeNeighborhoodId } : territorialFilters.params)),
       tipo: serviceType === 'all' ? undefined : serviceType,
       tema: macroTheme === 'all' ? undefined : macroTheme,
       situacao: status === 'all' ? undefined : status,
       ...officialTime,
       search: appliedSearch || undefined,
     };
-  const { spatialMap, setSpatialViewport } = useSpatialCalls(officialParams,
+  const { spatialMap, visibleViewport, viewportPending, spatialPending, setSpatialViewport } = useSpatialCalls(officialParams,
     isFocused && mapAvailable && layers.includes('official') && territorialFilters.hydrated,
     territorialFilters.cacheScope, INITIAL_REGION);
+  const searchVisibleArea = () => {
+    if (!visibleViewport) return;
+    setHasMovedCamera(false);
+    if (sameMapViewport(appliedBounds, visibleViewport)) {
+      if (!spatialPending) void spatialMap.refetch();
+    } else {
+      setAppliedBounds(visibleViewport);
+    }
+  };
   const officialCalls = useInfiniteOfficialCalls(
     { ...officialParams, limit: 50, hasCoordinates: areaOnly ? true : undefined },
     isFocused && layers.includes('official') && territorialFilters.hydrated,
@@ -234,7 +244,6 @@ export function useTerritoryQueries() {
     setServiceType('all');
     setSearch('');
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAreaOnly(false);
     setAppliedBounds(null);
     // Links antigos para escolas, saúde ou praças abrem os chamados.
     setLayers(['official']);
@@ -278,7 +287,6 @@ export function useTerritoryQueries() {
         return true;
       }
       if (areaOnly) {
-        setAreaOnly(false);
         setAppliedBounds(null);
         return true;
       }
@@ -303,7 +311,8 @@ export function useTerritoryQueries() {
      
     setSelectedId(focusId);
     setSelectedCluster(null);
-    setAreaOnly(false);
+    setAppliedBounds(null);
+    setHasMovedCamera(false);
     setStatus('all');
     setMacroTheme('all');
     setServiceType('all');
@@ -332,7 +341,7 @@ export function useTerritoryQueries() {
   }, [focusId, focusedCallQuery.isError, focusedCallQuery.data]);
 
   return {
-    spatialMap, setSpatialViewport, selectedCallQuery,
+    spatialMap, visibleViewport, viewportPending, spatialPending, setSpatialViewport, searchVisibleArea, selectedCallQuery,
     isFocused,
     colors,
     mode,
@@ -357,7 +366,7 @@ export function useTerritoryQueries() {
     viewportRef,
     updateCameraRegion,
     areaOnly,
-    setAreaOnly,
+    appliedBounds,
     setAppliedBounds,
     hasMovedCamera,
     setHasMovedCamera,

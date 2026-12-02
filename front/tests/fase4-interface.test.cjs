@@ -63,7 +63,7 @@ test('rótulo e ícones permanecem legíveis durante o deslocamento da seleção
   }
 });
 
-test('"Buscar nesta área" depende de gesto do usuário, não de movimento da câmera', () => {
+test('o mapa distingue gestos de animações de câmera iniciadas pelo app', () => {
   const view = read('features', 'territory', 'useTerritoryView.ts');
   assert.match(view, /if \(newRegion\.userGesture\) setHasMovedCamera\(true\)/);
   assert.match(read('components', 'ui', 'MapboxMapView.tsx'), /isGestureActive/);

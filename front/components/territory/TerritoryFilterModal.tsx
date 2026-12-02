@@ -22,7 +22,7 @@ export interface TerritoryFilterModalProps {
   initial: FilterDraft;
   canUseViewport: boolean;
   onClose: () => void;
-  onApply: (draft: FilterDraft, location?: FilterLocation) => void;
+  onApply: (draft: FilterDraft, location?: FilterLocation, reselectViewport?: boolean) => void;
   onLocate: () => Promise<FilterLocation | null>;
   locationError: string | null;
   serviceTypeOptions: { value: string; label: string }[];
@@ -38,6 +38,7 @@ export function TerritoryFilterModal({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(initial);
+  const [reselectViewport, setReselectViewport] = useState(false);
   const [showArea, setShowArea] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -56,7 +57,8 @@ export function TerritoryFilterModal({
   const apply = useCallback(async () => {
     if (locating.current) return;
     if (area.kind !== 'radius' || initial.area.kind === 'radius') {
-      onApply(draft);
+      if (area.kind === 'viewport' && reselectViewport) onApply(draft, undefined, true);
+      else onApply(draft);
       return;
     }
     const attempt = ++request.current;
@@ -69,7 +71,7 @@ export function TerritoryFilterModal({
     setApplying(false);
     if (location) onApply(draft, location);
     else setFailedLocation(true);
-  }, [area.kind, draft, initial.area.kind, onApply, onLocate]);
+  }, [area.kind, draft, initial.area.kind, onApply, onLocate, reselectViewport]);
 
   const filteredServiceOptions = useMemo(() => {
     if (macroTheme === 'all') return serviceTypeOptions;
@@ -104,6 +106,7 @@ export function TerritoryFilterModal({
               onChange={(nextArea) => {
                 Keyboard.dismiss();
                 setDraft((current) => ({ ...current, area: nextArea }));
+                setReselectViewport(nextArea.kind === 'viewport');
                 setFailedLocation(false);
                 setShowArea(false);
               }}

@@ -33,7 +33,7 @@ test('app bottom sheet modal: does not constrain outer container with rigid padd
   );
 });
 
-test('territory screen: applies the visible area from filters and preserves the quick map controls', () => {
+test('territory screen: shares visible area search between the map and filters', () => {
   const screenPath = path.join(ROOT_DIR, 'app', '(tabs)', 'TerritoryScreen.tsx');
   assert.ok(fs.existsSync(screenPath), 'TerritoryScreen.tsx must exist');
 
@@ -43,15 +43,16 @@ test('territory screen: applies the visible area from filters and preserves the 
     'Must track whether user moved camera away from default query area',
   );
   assert.ok(
-    content.includes('(hasMovedCamera || areaOnly)'),
-    'Must conditionally reveal Buscar nesta área only when camera moved or area filter is active',
+    content.includes('canUseViewport={mapAvailable && visibleViewport !== null}'),
+    'The filters can use the area whenever the map has measured it',
   );
   assert.ok(
     content.includes('rightMapDock'),
     'Must dock map positioning and framing buttons into a clean vertical right dock',
   );
   assert.ok(
-    content.includes("nextArea.kind === 'viewport'") && !content.includes('contextualAreaPillContainer'),
-    'Visible-area search belongs to the filters sheet',
+    content.includes("nextArea.kind === 'viewport'") && content.includes('<MapAreaSearchControl') &&
+      content.match(/searchVisibleArea\(\)/g)?.length === 2,
+    'Both the filter and the map action use the same viewport search',
   );
 });

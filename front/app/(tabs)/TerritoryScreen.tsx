@@ -6,6 +6,8 @@ import { mapPerformanceEnabled, mapPerformanceVariant } from '@/features/territo
 
 import { TerritoryFilterModal } from '@/components/territory/TerritoryFilterModal';
 import { AppliedTerritoryFilters } from '@/components/territory/AppliedTerritoryFilters';
+import { MapAreaSearchControl } from '@/components/territory/MapAreaSearchControl';
+import { mapAreaFeedback } from '@/features/territory/mapAreaSearch';
 import { clearedFilters, type FilterArea, type FilterDraft, type FilterLocation } from '@/features/territory/filterDraft';
 import { useMapAreaStore } from '@/stores/mapAreaStore';
 import { useTerritoryFilterStore } from '@/stores/territoryFilterStore';
@@ -13,7 +15,7 @@ import { useTerritoryStore } from '@/stores/territoryStore';
 
 import { TerritoryListView } from '@/components/territory/TerritoryListView';
 
-import { computeRegionBounds, TERRITORY_PERIOD_OPTIONS } from '@/features/territory/selectors';
+import { TERRITORY_PERIOD_OPTIONS } from '@/features/territory/selectors';
 
 import { useThemedStyles } from '@/theme/useTheme';
 
@@ -86,8 +88,6 @@ export function TerritoryContent() {
     viewportRef,
     updateCameraRegion,
     areaOnly,
-    setAreaOnly,
-    setAppliedBounds,
     hasMovedCamera,
     setHasMovedCamera,
     serviceType,
@@ -101,6 +101,10 @@ export function TerritoryContent() {
     visitTrace,
     officialCalls,
     spatialMap,
+    visibleViewport,
+    viewportPending,
+    spatialPending,
+    searchVisibleArea,
     searchPending,
     clusterCell,
     setClusterCell,
@@ -110,9 +114,7 @@ export function TerritoryContent() {
     filtersOpen,
     setFiltersOpen,
     selectedId,
-    setSelectedId,
     selectedCluster,
-    setSelectedCluster,
     locating,
     locationError,
     mapOverlay,
@@ -165,6 +167,7 @@ export function TerritoryContent() {
   const showCluster = Boolean(clusterCell || selectedClusterEntries.length);
   const clusterTotal = clusterCell?.count ?? selectedCluster?.count ?? selectedClusterEntries.length;
   const showCarousel = mapAvailable && !resultsOpen && showCluster && clusterTotal <= CLUSTER_CAROUSEL_MAX;
+  const [carouselHeight, setCarouselHeight] = useState(0);
   const clusterKey = clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',');
   const pickedEntry = picked && picked.cluster === clusterKey ? picked.entry : null;
   const setPickedEntry = useCallback(
@@ -187,15 +190,23 @@ export function TerritoryContent() {
     area, status, macroTheme, serviceType, period: startDate || endDate ? 'dates' : period,
   };
   const hasAppliedFilters = area.kind !== 'municipality' || [status, macroTheme, serviceType, appliedFilters.period].some((value) => value !== 'all');
-  const showAppliedFilters = isFocused && hasAppliedFilters && !keyboardVisible && !showCarousel && !sheetMode && !filtersOpen;
+  const showAppliedFilters = isFocused && hasAppliedFilters && !keyboardVisible && !sheetMode && !filtersOpen;
   const appliedInset = showAppliedFilters ? layout.touchTarget.minHeight + spacing.xs : 0;
-  const applyFilters = (draft: FilterDraft, location?: FilterLocation) => {
+  const showMapControls = isFocused && mapAvailable && !resultsOpen && !keyboardVisible && !filtersOpen;
+  const areaFeedback = showMapControls && !sheetMode && !showCarousel && layers.includes('official') ? mapAreaFeedback({
+    ready: Boolean(visibleViewport) && !viewportPending && !searchPending,
+    moved: hasMovedCamera,
+    offline,
+    pending: spatialPending,
+    failed: spatialMap.isError,
+    visibleTotal: spatialMap.data?.visibleTotal,
+  }) : null;
+  const applyFilters = (draft: FilterDraft, location?: FilterLocation, reselectViewport?: boolean) => {
     const { area: nextArea, period: nextPeriod, ...requestFilters } = draft;
     useTerritoryFilterStore.getState().applyFilters({ ...requestFilters, period: nextPeriod === 'dates' ? period : nextPeriod });
     if (nextPeriod !== 'dates' && (startDate || endDate)) router.setParams({ startDate: undefined, endDate: undefined });
-    if (nextArea.kind === 'viewport' && !areaOnly) {
-      setAppliedBounds(computeRegionBounds(viewportRef.current));
-      setAreaOnly(true);
+    if (nextArea.kind === 'viewport' && (!areaOnly || reselectViewport)) {
+      searchVisibleArea();
     } else if (nextArea.kind === 'radius') {
       if (location) {
         const { neighborhood: deviceNeighborhood, ...point } = location;
@@ -217,7 +228,6 @@ export function TerritoryContent() {
   const removeFilter = (key: keyof FilterDraft) => {
     applyFilters({ ...appliedFilters, [key]: clearedFilters[key] });
   };
-
   const filterPills = showAppliedFilters
     ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} />
     : null;
@@ -265,8 +275,9 @@ export function TerritoryContent() {
       zoom: clusterZoomTarget(zoom),
       bounds: undefined,
     }));
+    setHasMovedCamera(true);
     return true;
-  }, [updateCameraRegion, viewportRef]);
+  }, [setHasMovedCamera, updateCameraRegion, viewportRef]);
 
   const locateListEntry = useCallback((entry: Parameters<typeof handleLocateEntry>[0]) => {
     closeResults();
@@ -375,25 +386,34 @@ export function TerritoryContent() {
             onRegionChange={handleRegionChange}
           />
 
-          {!offline && officialCalls.isLoading && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={[styles.loadingPill, { top: topInset + appliedInset + spacing.sm }]}
-            >
+          {/* Sem faixa sob a barra de status: o mapa segue até o topo. O estilo dos ícones
+              acompanha o tema, que também escolhe o estilo claro ou escuro do mapa. */}
+        </View>
+      )}
+
+      {mapAvailable && !resultsOpen && (
+        <View pointerEvents="box-none" style={[styles.topMapControls, { top: topInset + spacing.sm }]}>
+          {areaFeedback && (
+            <MapAreaSearchControl feedback={areaFeedback}
+              onSearch={() => { closeSearch(); handleMapClick(); searchVisibleArea(); }}
+              onRetry={() => { void spatialMap.refetch(); }}
+            />
+          )}
+          {!areaFeedback && !sheetMode && !offline && layers.includes('official') && (spatialMap.isFetching || searchPending) && (
+            <View accessibilityLiveRegion="polite" style={styles.loadingPill}>
               <ActivityIndicator size="small" color={colors.onFloatingInk} />
               <AppText variant="caption" style={{ color: colors.onFloatingInk, fontWeight: '600' }}>
                 Carregando chamados…
               </AppText>
             </View>
           )}
-          {/* Sem faixa sob a barra de status: o mapa segue até o topo. O estilo dos ícones
-              acompanha o tema, que também escolhe o estilo claro ou escuro do mapa. */}
+          {filterPills}
         </View>
       )}
-
-      {/* Dock Vertical Direita: Controles Rápidos do Mapa (Posição e Enquadrar) */}
-      {mapAvailable && !keyboardVisible && !sheetMode && !showCarousel && (
-        <View style={[styles.rightMapDock, { bottom: floatBottom + spacing.sm }]}>
+      {showMapControls && (
+        <View style={[styles.rightMapDock, sheetMode
+          ? { top: topInset + spacing.sm, flexDirection: 'row' }
+          : { bottom: showCarousel ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Ver lista. ${summaryLabel}`}
@@ -413,7 +433,7 @@ export function TerritoryContent() {
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               closeSearch();
-              setHasMovedCamera(false);
+              handleMapClick();
               void locate();
             }}
             style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
@@ -427,13 +447,12 @@ export function TerritoryContent() {
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               closeSearch();
-              // Caixa nova: refaz o enquadramento mesmo se a região não mudou.
+              if (area.kind !== 'municipality') handleNeighborhoodChange('');
               updateCameraRegion({
                 ...municipalOverviewRegion,
-                bounds: municipalOverviewRegion.bounds ? { ...municipalOverviewRegion.bounds } : undefined,
+                bounds: mapBounds ? { ...mapBounds } : municipalOverviewRegion.bounds,
               });
-              setSelectedId(null);
-              setSelectedCluster(null);
+              handleMapClick();
               setHasMovedCamera(false);
             }}
             style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
@@ -454,6 +473,7 @@ export function TerritoryContent() {
           error={Boolean(clusterCell && clusterError)}
           offline={offline}
           bottomOffset={floatBottom + spacing.md}
+          onHeightChange={setCarouselHeight}
           onOpen={openEntry}
           onClose={handleMapClick}
           onRetry={() => { void clusterCalls.refetch(); }}
@@ -501,16 +521,10 @@ export function TerritoryContent() {
       </View>
       {(!mapAvailable || resultsOpen) && territoryList}
 
-      {mapAvailable && !resultsOpen && filterPills && (
-        <View pointerEvents="box-none" style={[styles.appliedFilters, { top: topInset + spacing.sm }]}>
-          {filterPills}
-        </View>
-      )}
-
       {filtersOpen && (
         <TerritoryFilterModal
           initial={appliedFilters}
-          canUseViewport={mapAvailable && (hasMovedCamera || areaOnly)}
+          canUseViewport={mapAvailable && visibleViewport !== null}
           onClose={() => setFiltersOpen(false)}
           onApply={applyFilters}
           onLocate={() => captureLocation(false, false)}
@@ -531,12 +545,12 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     container: { flex: 1, backgroundColor: colors.canvas },
     loadingPill: {
       ...elevation?.floating,
-      position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center',
+      alignSelf: 'center', flexDirection: 'row', alignItems: 'center',
       gap: 8, backgroundColor: colors.floatingInk, paddingHorizontal: 14, paddingVertical: 8,
       borderRadius: layout.radius.control, zIndex: 40,
     },
     rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
-    appliedFilters: { position: 'absolute', left: 0, right: 0, zIndex: 70 },
+    topMapControls: { position: 'absolute', left: 0, right: 0, zIndex: 70, gap: spacing.xs },
     dockCircleButton: {
       ...elevation?.floating,
       width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.control, alignItems: 'center', justifyContent: 'center',

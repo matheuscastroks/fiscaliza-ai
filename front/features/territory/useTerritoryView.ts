@@ -40,7 +40,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     viewportRef,
     updateCameraRegion,
     areaOnly,
-    setAreaOnly,
+    appliedBounds,
     setAppliedBounds,
     setHasMovedCamera,
     activeSelection,
@@ -76,16 +76,18 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const lastFittedNeighborhoodRef = useRef<string | null>(null);
   useEffect(() => {
-    // Enquadra os pontos do bairro (ou da cidade, sem bairro) quando chegam pela primeira vez.
-    if (areaOnly || focusId || activeSelection.kind === 'radius') return;
+    if (!neighborhood) {
+      lastFittedNeighborhoodRef.current = null;
+      return;
+    }
+    if (areaOnly || focusId || activeSelection.kind === 'radius' || q.hasMovedCamera) return;
     if (layers.includes('official') && !q.spatialMap.data) return;
-    const fitKey = neighborhood || '__city__';
-    if (lastFittedNeighborhoodRef.current === fitKey) return;
+    if (lastFittedNeighborhoodRef.current === neighborhood) return;
     if (q.spatialMap.data?.locatedTotal || entries.some((entry) => Boolean(entryLocation(entry)))) {
-      lastFittedNeighborhoodRef.current = fitKey;
+      lastFittedNeighborhoodRef.current = neighborhood;
       updateCameraRegion(municipalOverviewRegion);
     }
-  }, [neighborhood, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, layers, q.spatialMap.data]);
+  }, [neighborhood, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, layers, q.spatialMap.data, q.hasMovedCamera]);
 
   const openEntry = useCallback((entry: Entry) => {
     router.push({
@@ -143,14 +145,12 @@ export function useTerritoryView(q: TerritoryQueries) {
         longitudeDelta: newRegion.longitudeDelta,
         zoom: newRegion.zoom ?? viewportRef.current.zoom,
       };
-      // "Buscar nesta área" só faz sentido depois que a pessoa mexe no mapa.
       if (newRegion.userGesture) setHasMovedCamera(true);
     },
     [q.setSpatialViewport, viewportRef, setHasMovedCamera],
   );
 
   const locate = async () => {
-    setHasMovedCamera(false);
     if (capturedLocation && Number.isFinite(capturedLocation.latitude)) {
       updateCameraRegion({
         latitude: capturedLocation.latitude,
@@ -159,6 +159,7 @@ export function useTerritoryView(q: TerritoryQueries) {
         longitudeDelta: 0.01,
         zoom: 15.5,
       });
+      setHasMovedCamera(true);
     } else if (selection.kind === 'radius' && Number.isFinite(selection.latitude)) {
       updateCameraRegion({
         latitude: selection.latitude,
@@ -167,6 +168,7 @@ export function useTerritoryView(q: TerritoryQueries) {
         longitudeDelta: 0.01,
         zoom: 15.5,
       });
+      setHasMovedCamera(true);
     }
     const location = await captureLocation(false);
     if (!location) return false;
@@ -177,6 +179,7 @@ export function useTerritoryView(q: TerritoryQueries) {
       longitudeDelta: 0.01,
       zoom: 15.5,
     });
+    setHasMovedCamera(true);
     return true;
   };
 
@@ -199,12 +202,11 @@ export function useTerritoryView(q: TerritoryQueries) {
     setSelectedCluster(null);
     listOffsetRef.current = 0;
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [neighborhoodId, neighborhood, layers, search, status, macroTheme, serviceType, period]);
+  }, [neighborhoodId, neighborhood, layers, search, status, macroTheme, serviceType, period, appliedBounds]);
 
   const handleNeighborhoodChange = useCallback((value: string) => {
     setNeighborhood(value);
     router.setParams({ neighborhoodId: undefined, layer: undefined });
-    setAreaOnly(false);
     setAppliedBounds(null);
     setSelectedId(null);
     setSelectedCluster(null);
@@ -258,8 +260,8 @@ export function useTerritoryView(q: TerritoryQueries) {
       : q.searchPending
       ? 'Buscando pelo texto digitado'
       : layers.includes('official')
-      ? q.spatialMap.isError ? officialCalls.error ? 'Abra a lista para tentar novamente.' : 'Os pontos não carregaram. Veja a lista.'
-        : q.spatialMap.isFetching ? 'Atualizando os pontos do mapa…'
+      ? q.spatialPending ? 'Atualizando os pontos do mapa…'
+        : q.spatialMap.isError ? 'Os pontos do mapa não carregaram.'
         : q.spatialMap.data
           ? totalCalls === 0 && q.spatialMap.data.visibleTotal === 0 && q.spatialMap.data.unlocatedTotal === 0
             ? 'Tente outro termo, área ou filtro.'

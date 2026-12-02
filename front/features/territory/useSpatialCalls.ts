@@ -5,21 +5,24 @@ import type { MapViewport } from '@/shared/official-map';
 import type { MapboxRegion, MapRegionChange } from '@/components/ui/MapboxMapView';
 import { fetchOfficialMap } from '@/services/officialCalls';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { sameMapViewport } from './mapAreaSearch';
 
 export function useSpatialCalls(params: OfficialCallsQueryParams, enabled: boolean, scope: string, initial: MapboxRegion) {
-  const [viewport, setViewport] = useState<MapViewport>({
+  const [visibleViewport, setVisibleViewport] = useState<MapViewport | null>(null);
+  const [initialViewport] = useState<MapViewport>({
     north: initial.latitude + (initial.latitudeDelta ?? 0.4) / 2,
     south: initial.latitude - (initial.latitudeDelta ?? 0.4) / 2,
     east: initial.longitude + (initial.longitudeDelta ?? 0.55) / 2,
     west: initial.longitude - (initial.longitudeDelta ?? 0.55) / 2,
   });
+  const viewport = visibleViewport ?? initialViewport;
   const settled = useDebouncedValue(viewport, 450);
+  const viewportPending = viewport !== settled;
   const setSpatialViewport = useCallback((region: MapRegionChange) => {
-    const bounds = region.visibleBounds ?? {
-      north: region.latitude + region.latitudeDelta / 2, south: region.latitude - region.latitudeDelta / 2,
-      east: region.longitude + region.longitudeDelta / 2, west: region.longitude - region.longitudeDelta / 2,
-    };
-    setViewport(previous => JSON.stringify(previous) === JSON.stringify(bounds) ? previous : bounds);
+    const bounds = region.visibleBounds;
+    if (!bounds || ![bounds.north, bounds.south, bounds.east, bounds.west].every(Number.isFinite) ||
+      bounds.north <= bounds.south || bounds.east <= bounds.west) return;
+    setVisibleViewport(previous => sameMapViewport(previous, bounds) ? previous : bounds);
   }, []);
   const filterKey = JSON.stringify(params);
   const query = useQuery({
@@ -30,5 +33,11 @@ export function useSpatialCalls(params: OfficialCallsQueryParams, enabled: boole
     ),
     enabled, staleTime: 30_000,
   });
-  return { spatialMap: query, setSpatialViewport };
+  return {
+    spatialMap: query,
+    visibleViewport,
+    viewportPending,
+    spatialPending: viewportPending || query.isPlaceholderData || query.isPending || query.isFetching,
+    setSpatialViewport,
+  };
 }

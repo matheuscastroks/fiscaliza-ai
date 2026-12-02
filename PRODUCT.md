@@ -32,7 +32,7 @@ Já existem consulta de chamados, salvamento persistente (local sem conta; na co
 
 Explorar permite consultar os chamados a 500 m, 1 km, 2 km ou 5 km de um ponto, com 1 km como padrão. A localização do aparelho só é solicitada por ação explícita; bairro manual continua disponível. O mapa volta ao município inteiro ao iniciar, e a localização fica disponível durante a sessão. O raio pode atravessar bairros e inclui somente chamados com ponto publicado; chamados sem ponto permanecem na consulta por bairro.
 
-A busca pela área visível é uma escolha explícita. O raio é identificado como filtro de chamados 1746.
+A ação “Buscar nesta área” aparece no mapa depois de mover ou aproximar a câmera e quando a área visível está vazia. Ela aplica o enquadramento atual ao mapa e à lista, preservando texto e demais filtros. “Ver a cidade toda” volta ao recorte municipal. O raio é identificado como filtro de chamados 1746.
 
 Não existe integração de abertura de solicitações no 1746. O aplicativo não oferece cadastro de ocorrências, propostas, consultas ou ações públicas. Os endpoints legados de participação não são registrados na API. Migrações históricas são preservadas; as tabelas vazias de participação foram removidas pela migração `0019` após dump de segurança.
 
