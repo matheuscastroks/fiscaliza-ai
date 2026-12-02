@@ -129,33 +129,39 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
       minute: 0,
       ranOn: (day) => sourceRanOn(db, 'rio1746', day),
       run: async () => {
+        let result: Awaited<ReturnType<typeof runRio1746RangeSync>> | undefined;
+        let failure: unknown;
         try {
-          return await runRio1746RangeSync(
+          result = await runRio1746RangeSync(
             db,
             pool,
             dayOffset(now(), -syncDays),
             dayOffset(now(), -1),
             { retries: 3, revisitTracked: true },
           );
-        } finally {
-          // Mesmo com a sincronização parcial ou falha, o que já foi gravado e
-          // ainda não foi avisado sai agora, sob a mesma trava usada pelo CLI.
-          try {
-            await withSourceLock(pool, 'rio1746', async () => {
-              const sent = await notifyPendingFollowers(db);
-              if (sent > 0) console.log(`[scheduler] ${sent} avisos de mudança de situação enviados.`);
-              const deadlines = await notifyDeadlines(db);
-              if (deadlines > 0) console.log(`[scheduler] ${deadlines} avisos de prazo enviados.`);
-              const digests = await notifyNeighborhoodDigest(db);
-              if (digests > 0) console.log(`[scheduler] ${digests} resumos de bairro enviados.`);
-            });
-          } catch (error) {
-            if ((error as { statusCode?: number }).statusCode !== 409) throw error;
-          }
+        } catch (error) {
+          failure = error;
         }
+        // Mesmo com a sincronização parcial ou falha, o que já foi gravado e
+        // ainda não foi avisado sai agora, sob a mesma trava usada pelo CLI.
+        // Uma trava ocupada (409) significa que o CLI já está enviando.
+        try {
+          await withSourceLock(pool, 'rio1746', async () => {
+            const sent = await notifyPendingFollowers(db);
+            if (sent > 0) console.log(`[scheduler] ${sent} avisos de mudança de situação enviados.`);
+            const deadlines = await notifyDeadlines(db);
+            if (deadlines > 0) console.log(`[scheduler] ${deadlines} avisos de prazo enviados.`);
+            const digests = await notifyNeighborhoodDigest(db);
+            if (digests > 0) console.log(`[scheduler] ${digests} resumos de bairro enviados.`);
+          });
+        } catch (error) {
+          if ((error as { statusCode?: number }).statusCode !== 409) failure ??= error;
+        }
+        if (failure !== undefined) throw failure;
+        return result!;
       },
     },
-    // Só os limites de bairro: escolas, saúde e praças saíram do produto.
+    // Do SIURB, o app usa só os limites de bairro.
     ...ACTIVE_SIURB_LAYER_IDS.map((id): Job => ({
       name: getSiurbLayer(id).sourceId,
       hour: 5,
