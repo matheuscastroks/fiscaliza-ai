@@ -133,7 +133,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.contentPadding,
-    paddingTop: spacing.xs,
+    paddingTop: spacing.contentPadding,
     paddingBottom: 140,
     gap: spacing.lg,
   },

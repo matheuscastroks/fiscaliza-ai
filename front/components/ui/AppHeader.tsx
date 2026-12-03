@@ -75,7 +75,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   }
 
   return (
-    <View style={{ marginTop: -insets.top }}>
+    <View style={[styles.root, { marginTop: -insets.top }]}>
       <View style={[styles.band, { paddingTop: insets.top + spacing.xs }]}>
         <View style={styles.row}>
           {leading}
@@ -96,9 +96,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           {trailing}
         </View>
       </View>
-      {/* Início da folha: cantos arredondados sobre a faixa. */}
-      <View style={styles.capBackdrop}>
-        <View style={styles.cap} />
+      {/* Início da folha: só os dois cantos côncavos da faixa, sobrepostos ao conteúdo e
+          transparentes no meio. Assim o recuo do topo é o da própria tela, e ao rolar o
+          conteúdo some sob os cantos arredondados. */}
+      <View style={styles.cap} pointerEvents="none">
+        <View style={styles.corner}>
+          <View style={[styles.cornerRing, styles.cornerRingLeft]} />
+        </View>
+        <View style={styles.corner}>
+          <View style={[styles.cornerRing, styles.cornerRingRight]} />
+        </View>
       </View>
     </View>
   );
@@ -142,11 +149,24 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: spacing.xs,
     },
     balance: { width: layout.touchTarget.minWidth },
-    capBackdrop: { backgroundColor: colors.headerBand, height: layout.radius.sheet },
+    // Acima do conteúdo da tela, que é irmão seguinte no AppScreen.
+    root: { zIndex: 1 },
     cap: {
-      flex: 1,
-      backgroundColor: colors.canvas,
-      borderTopLeftRadius: layout.radius.sheet,
-      borderTopRightRadius: layout.radius.sheet,
+      height: layout.radius.sheet,
+      marginBottom: -layout.radius.sheet,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
     },
+    corner: { width: layout.radius.sheet, height: layout.radius.sheet, overflow: 'hidden' },
+    // Borda grossa com raio externo duplo: a curva interna, transparente, desenha o canto côncavo.
+    cornerRing: {
+      position: 'absolute',
+      top: -layout.radius.sheet,
+      width: layout.radius.sheet * 4,
+      height: layout.radius.sheet * 4,
+      borderWidth: layout.radius.sheet,
+      borderColor: colors.headerBand,
+    },
+    cornerRingLeft: { left: -layout.radius.sheet, borderTopLeftRadius: layout.radius.sheet * 2 },
+    cornerRingRight: { right: -layout.radius.sheet, borderTopRightRadius: layout.radius.sheet * 2 },
   });

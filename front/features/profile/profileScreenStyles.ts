@@ -6,7 +6,7 @@ export const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     scrollContent: {
       paddingHorizontal: spacing.contentPadding,
-      paddingTop: spacing.xs,
+      paddingTop: spacing.contentPadding,
       gap: spacing.lg,
     },
     identity: {
