@@ -25,8 +25,8 @@ export interface AppHeaderProps {
 }
 
 /**
- * Topo das telas internas, no mesmo modelo de Agir, Salvos e Perfil: faixa na cor
- * principal até atrás da barra de status, voltar (ou menu) e título flutuando em
+ * Topo das telas internas, no mesmo modelo de Agir, Salvos e Perfil: faixa da marca
+ * (headerBand) até atrás da barra de status, voltar (ou menu) e título flutuando em
  * pills, ações úteis à direita e o conteúdo começando numa folha arredondada.
  * Fica dentro de AppScreen com a borda superior segura, que a faixa cobre.
  */
@@ -37,12 +37,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   overlay = false,
   hideUserAvatar = false,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
-  // Faixa na cor principal: escura no tema claro, clara no tema escuro.
-  useStatusBarStyle(overlay ? null : isDark ? 'dark' : 'light');
+  // A faixa é escura nos dois temas: ícones claros na barra de status.
+  useStatusBarStyle(overlay ? null : 'light');
 
   const leading = onBack ? (
     <IconButton
@@ -115,7 +115,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       paddingHorizontal: spacing.contentPadding,
     },
     band: {
-      backgroundColor: colors.primary,
+      backgroundColor: colors.headerBand,
       paddingHorizontal: spacing.contentPadding,
       paddingBottom: spacing.sm,
     },
@@ -142,7 +142,7 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
       gap: spacing.xs,
     },
     balance: { width: layout.touchTarget.minWidth },
-    capBackdrop: { backgroundColor: colors.primary, height: layout.radius.sheet },
+    capBackdrop: { backgroundColor: colors.headerBand, height: layout.radius.sheet },
     cap: {
       flex: 1,
       backgroundColor: colors.canvas,

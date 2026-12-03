@@ -15,6 +15,8 @@ export const lightColors = {
   onAccent: '#FFFFFF',
   onSelection: '#FFFFFF',
   darkPill: '#16576C',
+  /** Faixa do topo das telas internas (AppHeader). */
+  headerBand: '#16576C',
 
   // Superfícies e Fundos
   canvas: '#F3F4F6',
@@ -72,7 +74,7 @@ export type ThemeColors = {
 export const darkColors: ThemeColors = {
   // Identidade de Marca e Ações (luminoso no escuro para contraste ideal)
   primary: '#79CBD5',
-  primaryContainer: '#1A2C34',
+  primaryContainer: '#1F3A44',
   onPrimary: '#0E2A33',
   onPrimaryContainer: '#79CBD5',
   brandYellow: '#F4B400',
@@ -81,54 +83,56 @@ export const darkColors: ThemeColors = {
   onAccentBrand: '#0E2A33',
   accent: '#79CBD5',
   accentPressed: '#63B5BF',
-  accentSoft: '#1A2C34',
+  accentSoft: '#1F3A44',
   onAccent: '#0E2A33',
   onSelection: '#0E2A33',
   darkPill: '#79CBD5',
+  // Petróleo profundo: marca sem o brilho do ciano atrás da barra de status.
+  headerBand: '#2B6676',
 
-  // Base grafite e superfícies elevadas progressivamente mais claras.
-  canvas: '#121315',
-  surfaceRecessed: '#0C0D0F',
-  surface: '#1B1D21',
-  surfaceRaised: '#25282D',
-  surfaceFloating: '#2D3036',
-  surfaceSubdued: '#22252A',
-  divider: '#3A3E45',
-  dividerSubtle: '#353940',
-  border: '#3A3E45',
+  // Grafite levemente azulado; cada nível de elevação é um degrau mais claro.
+  canvas: '#1A1E23',
+  surfaceRecessed: '#14171B',
+  surface: '#262B31',
+  surfaceRaised: '#30363D',
+  surfaceFloating: '#3A4149',
+  surfaceSubdued: '#2C3137',
+  divider: '#4A535D',
+  dividerSubtle: '#424A53',
+  border: '#4A535D',
   borderActive: '#79CBD5',
 
   // Tipografia e Conteúdo
   ink: '#F3F4F6',
-  muted: '#B8BEC6',
-  subtle: '#A4ABB4',
+  muted: '#C3CAD2',
+  subtle: '#AEB6BF',
 
   // Barra de Navegação Flutuante
-  navigationSurface: '#2D3036',
-  navigationSelection: '#164450',
+  navigationSurface: '#3A4149',
+  navigationSelection: '#1F5463',
   navigationOnSelection: '#A8E3EB',
-  navigationIcon: '#D9DDE3',
+  navigationIcon: '#DDE2E8',
 
   // Estados Semânticos
   destructive: '#9E3431',
   onDestructive: '#FFFFFF',
   risk: '#FFAAA5',
-  riskSurface: '#3C2325',
+  riskSurface: '#46292C',
   info: '#9DBCEB',
-  infoSurface: '#1F2B3C',
+  infoSurface: '#263449',
   attention: '#EAC57E',
-  attentionSurface: '#352D1E',
+  attentionSurface: '#40362A',
   completed: '#8ED5B1',
-  completedSurface: '#1E342A',
+  completedSurface: '#243F33',
 
   // Utilitários e overlays
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
   scrim: 'rgba(0, 0, 0, 0.68)',
-  glass: 'rgba(45, 48, 54, 0.96)',
+  glass: 'rgba(58, 65, 73, 0.96)',
   floatingInk: 'rgba(243, 244, 246, 0.94)',
-  onFloatingInk: '#121315',
+  onFloatingInk: '#1A1E23',
   glassBorder: 'rgba(243, 244, 246, 0.15)',
   shadow: '#000000',
 };
