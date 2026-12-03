@@ -1,9 +1,8 @@
-import { type ReactNode, useCallback } from 'react';
+import { type ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { useStatusBarStyle } from './statusBarStyle';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppBrandGlyph } from './AppBrandGlyph';
 import { AppText } from './AppText';
@@ -25,7 +24,7 @@ export function AuthScreenLayout({
   children: ReactNode;
   expandPhoto?: boolean;
 }) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const topPadding = Math.max(insets.top, 16) + spacing.md;
@@ -36,12 +35,8 @@ export function AuthScreenLayout({
       spacing.xxs,
     Math.min(184, Math.max(100, Math.round(height * 0.23))),
   );
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
-    }, [isDark]),
-  );
+  // Foto com sombreado escuro atrás da barra de status.
+  useStatusBarStyle('light');
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
       <KeyboardAwareScrollView

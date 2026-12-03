@@ -24,11 +24,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useAuthStore } from '@/stores/authStore';
 import { queryClient } from '@/services/http';
 import { AppDrawer } from '@/components/ui/AppDrawer';
+import { setDefaultStatusBarStyle } from '@/components/ui/statusBarStyle';
 import { AnimatedBrandSplash } from '@/components/ui/AnimatedBrandSplash';
 import { SignOutSheet } from '@/components/ui/SignOutSheet';
 import { useFollowStore, setSavedCallsAccountApi } from '@/stores/followStore';
@@ -76,6 +76,9 @@ function RootLayout() {
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.canvas).catch(() => undefined);
   }, [colors.canvas]);
+  useEffect(() => {
+    setDefaultStatusBarStyle(isDark ? 'light' : 'dark');
+  }, [isDark]);
 
   const [fontsLoaded, fontError] = useFonts({
     InstrumentSans_400Regular,
@@ -164,7 +167,6 @@ function RootLayout() {
           <ThemeProvider value={navigationTheme}>
             <BottomSheetModalProvider>
               <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-                <StatusBar style={isDark ? 'light' : 'dark'} />
                 <AppDrawer>
                   <CitizenStack authenticated={isAuthenticated} backgroundColor={colors.canvas} />
                 </AppDrawer>

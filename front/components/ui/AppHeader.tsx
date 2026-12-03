@@ -1,11 +1,9 @@
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
 import type { ElevationTokens } from '@/theme/elevation';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { View, I18nManager, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing } from '@/theme/spacing';
@@ -13,6 +11,7 @@ import { layout } from '@/theme/layout';
 import { AppText } from './AppText';
 import { IconButton } from './IconButton';
 import { MenuButton } from './MenuButton';
+import { useStatusBarStyle } from './statusBarStyle';
 
 export interface AppHeaderProps {
   title: string;
@@ -42,13 +41,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
-  useFocusEffect(
-    useCallback(() => {
-      if (overlay) return undefined;
-      setStatusBarStyle(isDark ? 'dark' : 'light');
-      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
-    }, [isDark, overlay]),
-  );
+  // Faixa na cor principal: escura no tema claro, clara no tema escuro.
+  useStatusBarStyle(overlay ? null : isDark ? 'dark' : 'light');
 
   const leading = onBack ? (
     <IconButton

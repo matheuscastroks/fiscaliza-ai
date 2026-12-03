@@ -2,9 +2,8 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useStatusBarStyle } from './statusBarStyle';
+import React, { useEffect, useState } from 'react';
 import {
   Animated,
   PanResponder,
@@ -78,12 +77,7 @@ export function DetailSheet({
       motion.stop();
     };
   }, [motion]);
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle((photo && !expanded) || isDark ? 'light' : 'dark');
-      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
-    }, [photo, expanded, isDark]),
-  );
+  useStatusBarStyle((photo && !expanded) || isDark ? 'light' : 'dark');
   return (
     <AppScreen
       keyboardAvoiding
