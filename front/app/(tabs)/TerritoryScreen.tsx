@@ -416,6 +416,9 @@ export function TerritoryContent() {
 
       {mapAvailable && !resultsOpen && (
         <View pointerEvents="box-none" style={[styles.topMapControls, { top: topInset + spacing.sm }]}>
+          {/* Filtros primeiro: o botão de área e o aviso de carregamento aparecem e somem
+              embaixo deles, sem deslocar a fileira. */}
+          {filterPills}
           {areaFeedback && (
             <MapAreaSearchControl feedback={areaFeedback}
               onSearch={() => { closeSearch(); handleMapClick(); searchVisibleArea(); }}
@@ -434,7 +437,6 @@ export function TerritoryContent() {
               </AppText>
             </View>
           )}
-          {filterPills}
         </View>
       )}
       {showMapControls && !showCards && !showClusterSheet && (

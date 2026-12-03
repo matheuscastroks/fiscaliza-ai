@@ -25,7 +25,7 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
   /** Atalhos de um toque depois dos filtros aplicados. */
   quick?: QuickFilters;
 }) {
-  const { colors } = useTheme();
+  const { colors, elevation } = useTheme();
   const { width } = useWindowDimensions();
   const nearbyOn = filters.area.kind === 'radius';
   const quickTheme = (QUICK_THEME_IDS as readonly string[]).includes(filters.macroTheme);
@@ -36,7 +36,8 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
     ['period', filters.period === 'all' ? null : TERRITORY_PERIOD_OPTIONS.find((o) => o.value === filters.period)?.label ?? 'Período personalizado'],
     ['serviceType', filters.serviceType === 'all' ? null : filters.serviceType],
   ];
-  const chipStyle = (selected: boolean) => [styles.chip, {
+  // Mesma sombra dos demais controles flutuantes sobre o mapa.
+  const chipStyle = (selected: boolean) => [styles.chip, elevation.floating, {
     backgroundColor: selected ? colors.primaryContainer : colors.surfaceFloating,
     borderColor: selected ? colors.primary : colors.divider,
   }];
@@ -82,9 +83,14 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
 }
 
 const styles = StyleSheet.create({
-  // Sem flexGrow, a fileira não estica quando a tela abaixo dela está vazia.
-  scroll: { flexGrow: 0, flexShrink: 0 },
-  row: { gap: spacing.xs, paddingHorizontal: spacing.md, alignItems: 'center' },
+  // Sem flexGrow, a fileira não estica quando a tela abaixo dela está vazia. A folga
+  // vertical (compensada pela margem negativa) cobre a sombra inteira (até 24 abaixo
+  // do chip); com menos, a rolagem a cortaria numa linha reta.
+  scroll: { flexGrow: 0, flexShrink: 0, marginTop: -spacing.xs, marginBottom: -spacing.xxl },
+  row: {
+    gap: spacing.xs, paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs, paddingBottom: spacing.xxl, alignItems: 'center',
+  },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.xxs,
     minHeight: layout.touchTarget.minHeight, borderRadius: layout.radius.pill,
