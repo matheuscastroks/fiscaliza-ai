@@ -32,6 +32,8 @@ export const MAP_LAYER_GLOW = {
 
 export const MAP_PIN_TIP_RADIUS = 2;
 export const MAP_PIN_SHADOW_INSET = 4;
+/** Opacidade da sombra do pin branco; mais densa no mapa escuro para manter o relevo. */
+export const MAP_PIN_SHADOW_ALPHA = { light: 0.38, dark: 0.6 } as const;
 
 export interface MapPalette {
   styleUrl: string;

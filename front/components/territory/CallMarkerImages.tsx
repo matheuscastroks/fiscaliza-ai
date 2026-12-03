@@ -6,8 +6,8 @@ import { OFFICIAL_CATEGORIES_THEMES } from '@/features/city/officialCategoryThem
 import { markerIconName } from '@/features/territory/markerIcons';
 import type { ServiceThemeId } from '@/shared/service-themes';
 import { layout } from '@/theme/layout';
-import { darkColors, lightColors } from '@/theme/colors';
-import { MAP_PIN_SHADOW_INSET, MAP_PIN_TIP_RADIUS } from '@/theme/map';
+import { lightColors } from '@/theme/colors';
+import { MAP_PIN_SHADOW_ALPHA, MAP_PIN_SHADOW_INSET, MAP_PIN_TIP_RADIUS } from '@/theme/map';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -16,9 +16,9 @@ const SELECTED_PIN = { face: 38, height: 45, tip: 24, tipBottom: 5, inset: 32 };
 
 type MapImage = { refresh: () => void };
 
-function CallPin({ glyph, fill, insetFill, iconColor, onIconReady, selected = false }: {
+function CallPin({ glyph, fill, insetFill, iconColor, onIconReady, selected = false, reliefAlpha }: {
   glyph: IconName; fill: string; insetFill: string; iconColor: string;
-  onIconReady: () => void; selected?: boolean;
+  onIconReady: () => void; selected?: boolean; reliefAlpha: number;
 }) {
   const size = selected ? SELECTED_PIN : PIN;
   const face = { width: size.face, height: size.face };
@@ -27,7 +27,7 @@ function CallPin({ glyph, fill, insetFill, iconColor, onIconReady, selected = fa
     <View collapsable={false} style={[styles.pinCanvas, {
       width: size.face + MAP_PIN_SHADOW_INSET * 2, height: size.height + MAP_PIN_SHADOW_INSET,
     }]}>
-      <View style={[styles.shadow, { width: size.face, height: size.height }]}>
+      <View style={[styles.shadow, { width: size.face, height: size.height, opacity: reliefAlpha }]}>
         <View style={[styles.pinTail, tail, styles.shadowFill]} />
         <View style={[styles.circle, face, styles.shadowFill]} />
       </View>
@@ -53,7 +53,9 @@ export function CallMarkerImages({ Mapbox, isDark }: {
   Mapbox: Record<string, React.ComponentType<any>>;
   isDark: boolean;
 }) {
-  const pinSurface = isDark ? darkColors.canvas : lightColors.white;
+  // Pin branco nos dois temas; no mapa escuro a sombra fica mais densa para manter o relevo.
+  const pinSurface = lightColors.white;
+  const reliefAlpha = MAP_PIN_SHADOW_ALPHA[isDark ? 'dark' : 'light'];
   const images = useRef(new Map<string, MapImage>());
   const [iconsLoaded] = useFonts(Ionicons.font);
   if (!iconsLoaded) return null;
@@ -64,7 +66,7 @@ export function CallMarkerImages({ Mapbox, isDark }: {
       else images.current.delete(name);
     }}>
       <CallPin glyph={glyph} fill={pinSurface} insetFill={insetFill} iconColor={iconColor} selected={selected}
-        onIconReady={() => images.current.get(name)?.refresh()} />
+        reliefAlpha={reliefAlpha} onIconReady={() => images.current.get(name)?.refresh()} />
     </Mapbox.Image>
   );
   return (
@@ -84,8 +86,8 @@ export function CallMarkerImages({ Mapbox, isDark }: {
 
 const styles = StyleSheet.create({
   pinCanvas: { alignItems: 'center' },
-  shadow: { position: 'absolute', top: 3, alignItems: 'center', opacity: 0.38 },
-  shadowFill: { backgroundColor: darkColors.canvas },
+  shadow: { position: 'absolute', top: 3, alignItems: 'center' },
+  shadowFill: { backgroundColor: lightColors.shadow },
   pinTail: {
     position: 'absolute', borderRadius: MAP_PIN_TIP_RADIUS,
     transform: [{ rotate: '45deg' }],
