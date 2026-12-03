@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { buildApp } from '../src/app.js';
 import { database, type Database } from '../src/db.js';
 import { importPartition } from '../src/integrations/rio1746/importer.js';
@@ -171,6 +171,13 @@ test(
     assert.deepEqual(closing, [all.token, closedOnly.token].sort(), 'encerramento uma vez para "all" e "closed"');
     assert.ok(sent.slice(1).every((message) => message.body.includes('encerramento')));
     assert.ok(!sent.some((m) => m.to === off.token));
+
+    // Status oficial chega depois da data: "toda mudança" recebe, "só quando
+    // encerrar" já foi avisado do encerramento e não recebe de novo.
+    await importPartition(bigQueryFixture(() => [row(id, 'Fechado', 'Encerrado')]), db, '2026-09-20', { pageSize: 10 });
+    await db.update(officialCalls).set({ closedAt: new Date('2026-09-20T12:00:00Z') }).where(eq(officialCalls.id, callId));
+    await notifyPendingFollowers(db, fetcher);
+    assert.deepEqual(sent.slice(3).map((m) => m.to), [all.token], 'encerramento não se repete para "closed"');
   },
 );
 
@@ -277,6 +284,19 @@ test(
       await put(app, user.headers, { savedCalls: 'all', deadline: false, neighborhoodDigest: true });
       return { ...user, token };
     };
+    const boundaryId = `rio-neighborhood:9${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
+    const sourceId = 'teste-limites-avisos';
+    await db.execute(sql`
+      INSERT INTO data_sources (id, name, provider, official_url)
+      VALUES (${sourceId}, 'Limites de teste', 'teste', 'https://example.test')
+      ON CONFLICT (id) DO NOTHING
+    `);
+    await db.execute(sql`
+      INSERT INTO territorial_boundaries (id, source_id, external_id, name, geometry)
+      VALUES (${boundaryId}, ${sourceId}, ${`teste-${randomUUID()}`}, ${neighborhood.toUpperCase()},
+              '{"type":"Polygon","coordinates":[[[-43.2,-22.9],[-43.1,-22.9],[-43.1,-22.8],[-43.2,-22.9]]]}'::jsonb)
+      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
+    `);
     const resident = await register(neighborhood);
     const noCep = await register(null);
     const retryToken = `ExponentPushToken[${randomUUID()}]`;
@@ -313,6 +333,7 @@ test(
     assert.equal(mine.length, 1);
     assert.equal(mine[0].body, `2 chamados novos em ${neighborhood}.`);
     assert.equal(mine[0].data.neighborhood, neighborhood);
+    assert.equal(mine[0].data.neighborhoodId, boundaryId, 'toque abre o limite do bairro no mapa');
     assert.equal(sent.filter((m) => m.to === noCep.token).length, 0, 'sem CEP, nada');
 
     // Só o aparelho com falha temporária repete a janela anterior.
@@ -320,6 +341,19 @@ test(
     assert.equal(await notifyNeighborhoodDigest(db, retry.fetcher, new Date(t1.getTime() + 1000)), 1);
     assert.deepEqual(retry.sent.map(({ to }) => to), [retryToken]);
     assert.equal(retry.sent[0].body, `2 chamados novos em ${neighborhood}.`);
+
+    // Desligar e religar conta a partir de agora, sem somar o período desligado.
+    await put(app, resident.headers, { savedCalls: 'all', deadline: false, neighborhoodDigest: false });
+    await db.update(notificationPreferences).set({ neighborhoodDigestUntil: new Date(0) })
+      .where(eq(notificationPreferences.userId, resident.id));
+    await put(app, resident.headers, { savedCalls: 'all', deadline: false, neighborhoodDigest: true });
+    const again = expo();
+    assert.equal(await notifyNeighborhoodDigest(db, again.fetcher, new Date(Date.now() + 2000)), 0);
+
+    // Sem bairro no perfil, o resumo não fica gravado como ligado.
+    const saved = await put(app, noCep.headers, { savedCalls: 'all', deadline: false, neighborhoodDigest: true });
+    assert.equal(saved.json().data.neighborhoodDigest, false);
+    await db.execute(sql`DELETE FROM territorial_boundaries WHERE id = ${boundaryId}`);
   },
 );
 

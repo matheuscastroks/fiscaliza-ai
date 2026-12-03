@@ -151,8 +151,12 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
             if (sent > 0) console.log(`[scheduler] ${sent} avisos de mudança de situação enviados.`);
             const deadlines = await notifyDeadlines(db);
             if (deadlines > 0) console.log(`[scheduler] ${deadlines} avisos de prazo enviados.`);
-            const digests = await notifyNeighborhoodDigest(db);
-            if (digests > 0) console.log(`[scheduler] ${digests} resumos de bairro enviados.`);
+            // O resumo do dia só sai com a sincronização concluída: se ela
+            // falhar, a nova tentativa do dia envia um único resumo.
+            if (failure === undefined) {
+              const digests = await notifyNeighborhoodDigest(db);
+              if (digests > 0) console.log(`[scheduler] ${digests} resumos de bairro enviados.`);
+            }
           });
         } catch (error) {
           if ((error as { statusCode?: number }).statusCode !== 409) failure ??= error;

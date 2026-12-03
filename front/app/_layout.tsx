@@ -135,6 +135,8 @@ function RootLayout() {
         pathname: '/(tabs)/TerritoryScreen',
         params: { neighborhoodId, layer: 'official', scopeRequest: String(Date.now()) },
       });
+    // Bairro sem limite no mapa: abre o mapa assim mesmo.
+    else if (data?.kind === 'neighborhood') router.navigate('/(tabs)/TerritoryScreen');
   }, [appReady, lastResponse]);
   useEffect(() => {
     if (appReady) {

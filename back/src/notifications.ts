@@ -225,6 +225,32 @@ export function shouldNotifyState(
   } as OfficialCall);
 }
 
+/** A última situação avisada (rótulo "status (situação)") já era de encerramento. */
+function wasClosed(label: string | null, closedFlag: boolean | null): boolean {
+  if (closedFlag) return true;
+  if (!label) return false;
+  const match = /^(.*?)(?: \((.*)\))?$/.exec(label);
+  return isOfficialCallClosed({
+    closedAt: null,
+    officialStatus: match?.[1] ?? label,
+    officialSituation: match?.[2] ?? null,
+  } as unknown as OfficialCall);
+}
+
+/**
+ * "Só quando encerrar" avisa a passagem para encerrado uma única vez: um
+ * chamado já avisado como encerrado não gera outro aviso se o status ou a
+ * situação mudarem depois.
+ */
+function wantsAlert(
+  mode: SavedCallsAlert | null | undefined,
+  call: { closedAt?: Date | string | null; status: string | null; situation?: string | null },
+  previous: { label: string | null; closed: boolean | null },
+): boolean {
+  if (!shouldNotifyState(mode, call)) return false;
+  return mode !== 'closed' || !wasClosed(previous.label, previous.closed);
+}
+
 // Envia e só então marca a situação como avisada: o que falhou continua
 // pendente e sai no próximo `notifyPendingFollowers`.
 async function sendPending(
@@ -315,7 +341,8 @@ export async function notifyPendingFollowers(
       const dateOnlyClosure = row.last_notified === state && closed &&
         !shouldNotifyState('closed', { status: row.status, situation: row.situation });
       if ((!dateOnlyClosure && row.last_notified === state) ||
-        !shouldNotifyState(row.saved_calls, { closedAt: row.closed_at, status: row.status, situation: row.situation })) {
+        !wantsAlert(row.saved_calls, { closedAt: row.closed_at, status: row.status, situation: row.situation },
+          { label: row.last_notified, closed: row.last_notified_closed })) {
         skipped.push(item);
         continue;
       }
@@ -380,7 +407,8 @@ export async function notifyStatusChanges(
       const item = { followerId: follower.id, state, closed };
       const dateOnlyClosure = follower.lastNotified === state && closed && !shouldNotifyState('closed', change);
       if ((!dateOnlyClosure && follower.lastNotified === state) ||
-        !shouldNotifyState(follower.savedCalls, { ...change, closedAt: follower.closedAt })) {
+        !wantsAlert(follower.savedCalls, { ...change, closedAt: follower.closedAt },
+          { label: follower.lastNotified, closed: follower.lastNotifiedClosed })) {
         skipped.push(item);
         continue;
       }
@@ -493,6 +521,24 @@ export async function notifyDeadlines(
 }
 
 /**
+ * Limite de bairro do mapa (`rio-neighborhood:NNN`) para o bairro do resumo:
+ * primeiro o código do 1746 registrado como apelido, depois o nome.
+ */
+async function boundaryFor(db: Database, name: string, code: string | null): Promise<string | null> {
+  const result = await db.execute<{ id: string }>(sql`
+    SELECT id FROM (
+      SELECT a.boundary_id AS id, 0 AS rank FROM territorial_boundary_aliases a
+      WHERE a.source_id = 'rio1746' AND a.external_code = ${code}
+      UNION ALL
+      SELECT b.id, 1 FROM territorial_boundaries b
+      WHERE b.id LIKE 'rio-neighborhood:%'
+        AND official_search_fold(b.name) = official_search_fold(${name})
+    ) found ORDER BY rank, id LIMIT 1
+  `);
+  return result.rows[0]?.id ?? null;
+}
+
+/**
  * Resumo diário de chamados de zeladoria importados no bairro do CEP, para as
  * contas que ligaram o tipo. Um aviso por aparelho; sem chamados novos, não
  * avisa, mas avança a janela. Cada aparelho preserva a janela da própria
@@ -537,8 +583,8 @@ export async function notifyNeighborhoodDigest(
       let advanced = false;
       for (const [timestamp, batch] of windows) {
         const since = new Date(timestamp);
-        const [{ total, neighborhoodId }] = await db
-          .select({ total: count(), neighborhoodId: sql<string | null>`max(${officialCalls.neighborhoodId})` })
+        const [{ total, code }] = await db
+          .select({ total: count(), code: sql<string | null>`max(${officialCalls.neighborhoodId})` })
           .from(officialCalls)
           .where(and(
             zeladoria,
@@ -547,6 +593,7 @@ export async function notifyNeighborhoodDigest(
             gt(officialCalls.importedAt, since),
             lte(officialCalls.importedAt, now),
           ));
+        const neighborhoodId = total === 0 ? null : await boundaryFor(db, neighborhood, code);
         const delivered = total === 0 ? [] : await deliver(db, batch.map((token) => ({
           message: {
             to: token,
@@ -650,15 +697,38 @@ export function registerNotificationRoutes(
     },
     async (req) => {
       const { userId, municipalityId } = sessionScope(req);
-      const { savedCalls, deadline, neighborhoodDigest } = req.body;
-      const values = { savedCalls, deadline, neighborhoodDigest, updatedAt: new Date() };
-      await db
-        .insert(notificationPreferences)
-        .values({ userId, municipalityId, ...values })
-        .onConflictDoUpdate({
-          target: [notificationPreferences.userId, notificationPreferences.municipalityId],
-          set: values,
-        });
+      const { savedCalls, deadline } = req.body;
+      const now = new Date();
+      await db.transaction(async (tx) => {
+        const [account] = await tx.select({ neighborhood: users.neighborhood }).from(users).where(eq(users.id, userId)).limit(1);
+        // Sem bairro no perfil o resumo não tem o que contar: fica desligado.
+        const neighborhoodDigest = req.body.neighborhoodDigest && Boolean(account?.neighborhood?.trim());
+        const [previous] = await tx
+          .select({ neighborhoodDigest: notificationPreferences.neighborhoodDigest })
+          .from(notificationPreferences)
+          .where(and(eq(notificationPreferences.userId, userId), eq(notificationPreferences.municipalityId, municipalityId)))
+          .for('update')
+          .limit(1);
+        // Ao religar, o resumo conta a partir de agora, não desde o último envio.
+        const restart = neighborhoodDigest && !previous?.neighborhoodDigest;
+        const values = {
+          savedCalls,
+          deadline,
+          neighborhoodDigest,
+          updatedAt: now,
+          ...(restart ? { neighborhoodDigestUntil: now } : {}),
+        };
+        await tx
+          .insert(notificationPreferences)
+          .values({ userId, municipalityId, ...values })
+          .onConflictDoUpdate({
+            target: [notificationPreferences.userId, notificationPreferences.municipalityId],
+            set: values,
+          });
+        if (restart)
+          await tx.update(userPushTokens).set({ neighborhoodDigestUntil: null })
+            .where(and(eq(userPushTokens.userId, userId), eq(userPushTokens.municipalityId, municipalityId)));
+      });
       return ok(await readPreferences(userId, municipalityId));
     },
   );
