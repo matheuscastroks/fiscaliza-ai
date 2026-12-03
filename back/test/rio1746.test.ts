@@ -262,13 +262,17 @@ test(
     assert.equal(cp.recordsUpdated, 1);
 
     // Verify bounding-box, exact bairro, periodDays, pagination and SLA overview endpoints
+    // O período conta a partir de hoje: um chamado do Centro a 10 dias entra em 30 dias, outro a 40 não.
+    await db.execute(sql`UPDATE official_calls SET opened_at = now() - INTERVAL '10 days' WHERE external_id = 'test-bq-1'`);
+    await db.execute(sql`UPDATE official_calls SET opened_at = now() - INTERVAL '40 days' WHERE external_id = 'test-bq-2'`);
     const centroRes = await app.inject({
       method: 'GET',
       url: '/api/rio1746/calls?bairro=Centro&periodDays=30',
     });
     assert.equal(centroRes.statusCode, 200);
     const centroData = centroRes.json().data;
-    assert.equal(centroData.total, 2);
+    assert.equal(centroData.total, 1);
+    assert.equal(centroData.calls[0].externalId, 'test-bq-1');
 
     const bboxRes = await app.inject({
       method: 'GET',
@@ -284,7 +288,7 @@ test(
     });
     assert.equal(overviewRes.statusCode, 200);
     const ov = overviewRes.json().data;
-    assert.equal(ov.totalCalls, 2);
+    assert.equal(ov.totalCalls, 1);
     assert.equal(ov.withinDeadlineRate, 100);
     assert.ok(Array.isArray(ov.statusBreakdown));
 

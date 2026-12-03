@@ -38,10 +38,11 @@ export const TERRITORY_STATUS_OPTIONS = [
   { value: 'Encerrado', label: 'Encerrados' },
 ];
 
+/** Contados a partir de hoje pela API (periodDays). */
 export const TERRITORY_PERIOD_OPTIONS = [
-  { value: '30', label: '30 dias da base' },
-  { value: '90', label: '90 dias da base' },
-  { value: 'all', label: 'Todo o período' },
+  { value: '7', label: 'Últimos 7 dias' },
+  { value: '30', label: 'Últimos 30 dias' },
+  { value: 'all', label: 'Qualquer data' },
 ];
 
 export function computeRegionBounds(r: {

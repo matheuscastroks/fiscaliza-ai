@@ -97,7 +97,8 @@ function buildPeriodCondition(periodDaysRaw?: string): SQL | undefined {
   if (!Number.isInteger(periodDays) || periodDays < 1 || periodDays > 365) {
     return undefined;
   }
-  return sql`${officialCalls.openedAt} >= (SELECT MAX(opened_at) - (${periodDays} * INTERVAL '1 day') FROM official_calls)`;
+  // Contado a partir de agora, como dizem os rótulos ("Últimos 7 dias").
+  return sql`${officialCalls.openedAt} >= now() - (${periodDays} * INTERVAL '1 day')`;
 }
 
 /** Escapa % e _ para o texto digitado casar literalmente num ILIKE. */

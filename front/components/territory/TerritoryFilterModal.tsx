@@ -170,7 +170,7 @@ export function TerritoryFilterModal({
             {showMore && (
               <>
                 <View style={styles.filterSection}>
-                  <SectionHeader title="Período de abertura" />
+                  <SectionHeader title="Quando foi aberto" />
                   <View style={styles.periodTrack}>
                     {periodOptions.map((option) => (
                       <Chip key={option.value} label={option.label} selected={period === option.value}

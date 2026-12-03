@@ -33,7 +33,7 @@ export function AppliedTerritoryFilters({ filters, onRemove, onOpenFilters, quic
     ['area', filters.area.kind === 'municipality' || (quick && nearbyOn) ? null : filterAreaLabel(filters.area)],
     ['status', filters.status === 'all' ? null : FILTER_STATUS_OPTIONS.find((o) => o.value === filters.status)?.label ?? filters.status],
     ['macroTheme', quick && quickTheme ? null : CIVIC_MACRO_THEMES.find((o) => o.id === filters.macroTheme && o.id !== 'all')?.label ?? null],
-    ['period', filters.period === 'all' ? null : TERRITORY_PERIOD_OPTIONS.find((o) => o.value === filters.period)?.label ?? 'Período personalizado'],
+    ['period', filters.period === 'all' ? null : TERRITORY_PERIOD_OPTIONS.find((o) => o.value === filters.period)?.label ?? 'Datas escolhidas'],
     ['serviceType', filters.serviceType === 'all' ? null : filters.serviceType],
   ];
   // Mesma sombra dos demais controles flutuantes sobre o mapa.

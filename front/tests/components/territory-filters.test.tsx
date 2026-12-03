@@ -42,19 +42,19 @@ const props = (): TerritoryFilterModalProps => ({
   canUseViewport: true, onClose: jest.fn(), onApply: jest.fn(), onLocate: jest.fn(async () => null), locationError: null,
   serviceTypeOptions: [{ value: 'all', label: 'Todos os serviços' },
     { value: 'Tapa-buraco', label: 'Tapa-buraco' }, { value: 'Iluminação Pública', label: 'Iluminação Pública' }],
-  periodOptions: [{ value: 'all', label: 'Todo o período' }, { value: '30', label: '30 dias da base' }],
+  periodOptions: [{ value: 'all', label: 'Qualquer data' }, { value: '30', label: 'Últimos 30 dias' }],
 });
 
 it('mantém área, categoria e período no rascunho até confirmar', async () => {
   const p = props();
   await render(<TerritoryFilterModal {...p} />);
-  expect(screen.queryByText('Período de abertura')).toBeNull();
+  expect(screen.queryByText('Quando foi aberto')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Área. Rio de Janeiro inteiro' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Tijuca' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Categoria: Iluminação' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Mais filtros' }));
   expect(screen.queryByRole('button', { name: 'Tipo de serviço 1746: Tapa-buraco' })).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: '30 dias da base' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Últimos 30 dias' }));
   expect(p.onApply).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver chamados' }));
   expect(p.onApply).toHaveBeenCalledWith({

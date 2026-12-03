@@ -553,7 +553,7 @@ export function TerritoryContent() {
           locationError={locationError}
           serviceTypeOptions={serviceTypeOptions}
           periodOptions={startDate || endDate
-            ? [...TERRITORY_PERIOD_OPTIONS, { value: 'dates', label: 'Período personalizado' }]
+            ? [...TERRITORY_PERIOD_OPTIONS, { value: 'dates', label: 'Datas escolhidas' }]
             : TERRITORY_PERIOD_OPTIONS}
         />
       )}
