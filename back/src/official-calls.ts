@@ -5,7 +5,8 @@ import {
   officialTerritoryScope,
 } from './neighborhood-overview.js';
 import { parseRadiusFilter, officialRadiusCondition } from './official-call-radius.js';
-import { resolveTerritoryLocation } from './territory-location.js';
+import { isInsideRioMunicipality } from './territory-location.js';
+import { httpError as fail, ok } from './http-errors.js';
 import { queryOfficialOverview } from './official-call-overview.js';
 import { dataVersion, type ResponseCache } from './response-cache.js';
 import {
@@ -169,8 +170,6 @@ type FilterQuery = {
 export function registerOfficialCallsRoutes(
   app: FastifyInstance,
   db: Database,
-  ok: (data: unknown) => { success: boolean; data: unknown },
-  fail: (statusCode: number, message: string) => Error,
   cache: ResponseCache,
 ) {
   // Filtros compartilhados pela lista e pelo panorama.
@@ -221,8 +220,8 @@ export function registerOfficialCallsRoutes(
   async function callConditions(query: CallsQuery) {
     const radius = parseRadiusFilter(query);
     if (radius) {
-      const location = await resolveTerritoryLocation(db, { latitude: radius.centerLatitude, longitude: radius.centerLongitude });
-      if (!location.insideMunicipality) throw fail(422, 'Escolha um ponto dentro do Rio de Janeiro.');
+      const inside = await isInsideRioMunicipality(db, { latitude: radius.centerLatitude, longitude: radius.centerLongitude });
+      if (!inside) throw fail(422, 'Escolha um ponto dentro do Rio de Janeiro.');
     }
     const { conditions, territory } = await commonConditions(
       query,
@@ -254,10 +253,10 @@ export function registerOfficialCallsRoutes(
     }
 
     // Spatial bounding box filter if coordinates passed
-    const north = parseFloat(query.north || '');
-    const south = parseFloat(query.south || '');
-    const east = parseFloat(query.east || '');
-    const west = parseFloat(query.west || '');
+    const north = radius?.clip?.north ?? parseFloat(query.north || '');
+    const south = radius?.clip?.south ?? parseFloat(query.south || '');
+    const east = radius?.clip?.east ?? parseFloat(query.east || '');
+    const west = radius?.clip?.west ?? parseFloat(query.west || '');
     if (
       Number.isFinite(north) &&
       Number.isFinite(south) &&

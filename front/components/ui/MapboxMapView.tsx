@@ -70,15 +70,8 @@ export interface MapboxMapViewProps {
   deviceLocation?: CapturedDeviceLocation | null;
   fitSearchArea?: boolean;
   selectedId?: string | null;
-  selectedClusterIds?: string[] | null;
   onMapClick?: (coords: { latitude: number; longitude: number }) => void;
   onMarkerClick?: (id: string) => void;
-  onClusterClick?: (cluster: {
-    ids: string[];
-    count: number;
-    latitude: number;
-    longitude: number;
-  }) => void;
   onRegionChange?: (region: MapRegionChange) => void;
   interactive?: boolean;
   isDark?: boolean;
@@ -152,10 +145,8 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   deviceLocation,
   fitSearchArea = false,
   selectedId,
-  selectedClusterIds,
   onMapClick,
   onMarkerClick,
-  onClusterClick,
   onRegionChange,
   interactive = true,
   isDark = false,
@@ -190,7 +181,6 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
     return () => { if (performanceDiagnostics) mapPerformanceEvent('unmount', {}, trace); };
   }, [performanceDiagnostics, moduleInfo]);
   const cameraRef = useRef<any>(null);
-  const shapeSourceRef = useRef<any>(null);
   const zoom = useMemo(() => computeMapboxZoom(region), [region]);
   const hasSpatialCells = Boolean(spatialCells);
   const [cameraSpatialZoom, setCameraSpatialZoom] = useState<number | null>(null);
@@ -198,17 +188,18 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
 
 
   const markersResult = useMemo(() => {
+    if (hasSpatialCells) return { shape: EMPTY_MARKERS_SHAPE, durationMs: 0 };
     const start = performanceDiagnostics ? performance.now() : 0;
     const shape = buildMarkersFeatureCollection(markers);
     return { shape, durationMs: performanceDiagnostics ? performance.now() - start : 0 };
-  }, [markers, performanceDiagnostics]);
+  }, [hasSpatialCells, markers, performanceDiagnostics]);
   const markersShape = markersResult.shape;
   useEffect(() => {
-    if (performanceDiagnostics) {
+    if (performanceDiagnostics && !hasSpatialCells) {
       mapPerformanceEvent('geojson-ready', { count: markersShape.features.length, durationMs: markersResult.durationMs }, diagnosticTrace);
       mapPerformanceEvent('points-committed', { count: markersShape.features.length }, diagnosticTrace);
     }
-  }, [markersShape, markersResult, performanceDiagnostics, diagnosticTrace]);
+  }, [hasSpatialCells, markersShape, markersResult, performanceDiagnostics, diagnosticTrace]);
 
   // Chamados carregados dão o ícone das células de um só registro.
   const knownIcons = useMemo(
@@ -266,38 +257,15 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
     searchCircle, fitSearchArea, searchArea?.capturedAt, cameraPadding);
 
   const handleShapePress = useCallback(
-    async (event: any) => {
+    (event: any) => {
       const feature = event?.features?.[0];
       if (!feature) return;
-      if (feature.properties?.cluster) {
-        // Android parses this argument as a GeoJSON Feature, not a cluster ID.
-        let leaves: any;
-        try {
-          leaves = await shapeSourceRef.current?.getClusterLeaves(feature, 100, 0);
-        } catch {
-          // Sem a lista de itens, o grupo ainda dá zoom no ponto tocado.
-          leaves = undefined;
-        }
-        const childIds: string[] = (leaves?.features || [])
-          .map((f: any) => String(f.id || f.properties?.id))
-          .filter(Boolean);
-        const coords = feature.geometry?.coordinates;
-        if (coords) {
-          onClusterClick?.({
-            ids: childIds,
-            count: Number(feature.properties.point_count) || childIds.length,
-            longitude: Number(coords[0]),
-            latitude: Number(coords[1]),
-          });
-        }
-        return;
-      }
       const markerId = feature.id || feature.properties?.id;
       if (markerId && onMarkerClick) {
         onMarkerClick(String(markerId));
       }
     },
-    [onClusterClick, onMarkerClick],
+    [onMarkerClick],
   );
 
   const handleMapPress = useCallback(
@@ -444,7 +412,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
           if (cell.id && cell.count === 1) onMarkerClick?.(cell.id);
           else onSpatialCellPress?.(cell);
         }} />}
-        <MapMarkerLayers Mapbox={Mapbox} shapeSourceRef={shapeSourceRef} markersShape={spatialCells ? EMPTY_MARKERS_SHAPE : markersShape} selectedMarkerShape={selectedMarkerShape} handleShapePress={handleShapePress} isDark={isDark} />
+        <MapMarkerLayers Mapbox={Mapbox} markersShape={markersShape} selectedMarkerShape={selectedMarkerShape} handleShapePress={handleShapePress} isDark={isDark} />
 
         <MapPositionLayers Mapbox={Mapbox} centerPoint={centerPoint} devicePoint={devicePoint} isDark={isDark} />
 

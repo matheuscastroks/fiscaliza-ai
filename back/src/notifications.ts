@@ -15,7 +15,6 @@ import type {
   NotificationPreferences,
   NotificationPreferencesUpdate,
   OfficialCall,
-  PushNotificationResult,
   PushTokenRegistrationPayload,
   SavedCallsAlert,
   UnfollowCallNotificationPayload,
@@ -43,72 +42,6 @@ export function callStateLabel(
 ): string {
   const base = status?.trim() || 'Sem status';
   return situation?.trim() ? `${base} (${situation.trim()})` : base;
-}
-
-export async function sendExpoPushNotification(
-  payload: {
-    to: string | string[];
-    title: string;
-    body: string;
-    data?: Record<string, unknown>;
-    sound?: string;
-    badge?: number;
-    channelId?: string;
-  },
-  customFetch: typeof fetch = fetch,
-): Promise<PushNotificationResult> {
-  const recipients = Array.isArray(payload.to) ? payload.to : [payload.to];
-  const validTokens = recipients.filter(isExpoPushToken);
-
-  if (validTokens.length === 0) {
-    return {
-      success: false,
-      error: 'Nenhum token Expo válido fornecido',
-    };
-  }
-
-  const messages = validTokens.map((token) => ({
-    to: token,
-    ...(payload.sound ? { sound: payload.sound } : {}),
-    title: payload.title,
-    body: payload.body,
-    data: payload.data ?? {},
-    channelId: payload.channelId ?? 'fiscaliza-calls-v2',
-  }));
-
-  try {
-    const res = await customFetch(EXPO_PUSH_URL, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Accept-Encoding': 'gzip, deflate',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(messages),
-    });
-
-    if (!res.ok) {
-      return {
-        success: false,
-        error: `Erro ao enviar notificação push: status ${res.status}`,
-      };
-    }
-
-    const data = (await res.json()) as { data?: Array<{ status: string; id?: string; message?: string }> };
-    const first = data.data?.[0];
-    if (first && first.status === 'ok') {
-      return { success: true, ticketId: first.id };
-    }
-    return {
-      success: false,
-      error: first?.message ?? 'Falha ao registrar entrega no Expo Push Service',
-    };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Erro desconhecido de rede',
-    };
-  }
 }
 
 export type PushMessage = {

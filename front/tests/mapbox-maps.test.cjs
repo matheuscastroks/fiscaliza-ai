@@ -26,7 +26,29 @@ function evaluateTs(filePath, mocks = {}) {
   return mod.exports;
 }
 
-test('cluster press sends the full GeoJSON feature to the native bridge', async () => {
+test('spatial cells skip list GeoJSON while detail markers still convert', () => {
+  const source = fs.readFileSync('components/ui/MapboxMapView.tsx', 'utf8');
+  const [, buildShape] = source.match(/const markersResult = useMemo\(([\s\S]*?), \[hasSpatialCells, markers, performanceDiagnostics\]\);/);
+  const markers = [{ id: 'call-1' }];
+  const emptyShape = { type: 'FeatureCollection', features: [] };
+  const detailShape = { type: 'FeatureCollection', features: [{}] };
+  let conversions = 0;
+  const render = (hasSpatialCells) => vm.runInNewContext('(' + buildShape + ')()', {
+    hasSpatialCells, markers, performanceDiagnostics: false, EMPTY_MARKERS_SHAPE: emptyShape,
+    buildMarkersFeatureCollection(input) {
+      assert.equal(input, markers);
+      conversions++;
+      return detailShape;
+    },
+  });
+
+  assert.equal(render(true).shape, emptyShape);
+  assert.equal(conversions, 0);
+  assert.equal(render(false).shape, detailShape);
+  assert.equal(conversions, 1);
+});
+
+test('a detail pin press opens its marker by GeoJSON id', () => {
   const source = fs.readFileSync('components/ui/MapboxMapView.tsx', 'utf8');
   const ast = ts.createSourceFile('map.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   let callback;
@@ -38,27 +60,14 @@ test('cluster press sends the full GeoJSON feature to the native bridge', async 
   }
   visit(ast);
   assert.ok(callback);
-  const feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [-43.2, -22.9] }, properties: { cluster: true, cluster_id: 123, point_count: 2 } };
-  let opened;
+  const opened = [];
   const handler = vm.runInNewContext(ts.transpileModule('(' + callback + ')', {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
-  }).outputText, {
-    shapeSourceRef: { current: { async getClusterLeaves(input, limit, offset) {
-      // Android calls Feature.fromJson(JSON.stringify(input)), so numbers are invalid.
-      assert.equal(JSON.parse(JSON.stringify(input)).type, 'Feature');
-      assert.equal(input, feature);
-      assert.equal(limit, 100);
-      assert.equal(offset, 0);
-      return { features: [{ id: 'call-1' }, { properties: { id: 'call-2' } }] };
-    } } },
-    onClusterClick: (value) => { opened = value; },
-    onMarkerClick: () => assert.fail('cluster must not open a single marker'),
-  });
-  await handler({ features: [feature] });
-  assert.deepEqual(Array.from(opened.ids), ['call-1', 'call-2']);
-  assert.equal(opened.count, 2);
-  assert.equal(opened.longitude, -43.2);
-  assert.equal(opened.latitude, -22.9);
+  }).outputText, { onMarkerClick: (id) => opened.push(id) });
+  handler({ features: [{ id: 'call-1' }] });
+  handler({ features: [{ properties: { id: 'call-2' } }] });
+  handler({ features: [] });
+  assert.deepEqual(opened, ['call-1', 'call-2']);
 });
 
 test('package.json and app.json register @rnmapbox/maps and remove legacy map packages', () => {

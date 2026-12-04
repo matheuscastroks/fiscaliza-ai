@@ -9,50 +9,9 @@ import {
   fetchOfficialCalls,
   fetchOfficialCall,
   fetchOfficialFilters,
-  fetchSyncStatus,
 } from '@/services/officialCalls';
 import type { OfficialCallsQueryParams } from '@/shared/contracts';
 import { mapPerformanceEvent, mapTraceId } from '@/features/territory/mapPerformance';
-
-// fetchQuery respects staleTime; refetch would bypass a still-fresh cache.
-function useFreshCallsOnFocus(
-  params: OfficialCallsQueryParams,
-  enabled: boolean,
-  scope?: string,
-) {
-  const client = useQueryClient();
-  const key = JSON.stringify(params);
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) return;
-      const filters: OfficialCallsQueryParams = JSON.parse(key);
-      void client
-        .fetchQuery({
-          queryKey: scope ? ['officialCalls', filters, scope] : ['officialCalls', filters],
-          queryFn: ({ signal }) => fetchOfficialCalls(filters, signal),
-          staleTime: 30_000,
-        })
-        .catch(() => {
-          /* useQuery exposes the error and retry state. */
-        });
-    }, [client, enabled, key, scope]),
-  );
-}
-
-export function useOfficialCalls(
-  params: OfficialCallsQueryParams = {},
-  enabled = true,
-  scope?: string,
-) {
-  const query = useQuery({
-    queryKey: scope ? ['officialCalls', params, scope] : ['officialCalls', params],
-    queryFn: ({ signal }) => fetchOfficialCalls(params, signal),
-    enabled,
-    staleTime: 30 * 1000,
-  });
-  useFreshCallsOnFocus(params, enabled, scope);
-  return query;
-}
 
 export function useInfiniteOfficialCalls(
   params: OfficialCallsQueryParams,
@@ -74,7 +33,7 @@ export function useInfiniteOfficialCalls(
           {
             ...params,
             cursor: pageParam,
-            includeTotal: !pageParam,
+            includeTotal: params.includeTotal !== false && !pageParam,
           },
           signal,
         );
@@ -136,14 +95,5 @@ export function useOfficialFilters(enabled = true) {
     queryFn: ({ signal }) => fetchOfficialFilters(signal),
     enabled,
     staleTime: 5 * 60 * 1000,
-  });
-}
-
-export function useSyncStatus(enabled = true) {
-  return useQuery({
-    queryKey: ['officialCallsSyncStatus'],
-    queryFn: ({ signal }) => fetchSyncStatus(signal),
-    enabled,
-    staleTime: 30 * 1000,
   });
 }

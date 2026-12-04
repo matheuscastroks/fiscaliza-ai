@@ -13,7 +13,8 @@ import { router } from 'expo-router';
 
 import { type MapRegionChange } from '@/components/ui/MapboxMapView';
 
-import { entryLocation, type Entry } from '@/components/territory/TerritoryPreviewCard';
+import { entryLocation } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 
 
 import { INITIAL_REGION, type useTerritoryQueries } from './useTerritoryQueries';
@@ -34,8 +35,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     neighborhood,
     setNeighborhood,
     neighborhoodId,
-    layers,
-    setLayers,
     boundary,
     viewportRef,
     updateCameraRegion,
@@ -54,16 +53,15 @@ export function useTerritoryView(q: TerritoryQueries) {
     officialCalls,
     selectedId,
     setSelectedId,
-    setSelectedCluster,
     captureLocation,
     capturedLocation,
   } = q;
-  const { entries, unlocated, listed, selectedEntry, selectedClusterEntries,
+  const { entries, unlocated, listed, selectedEntry,
     totalCalls, hasMoreCalls, dataReady, allMapMarkers } = useTerritoryEntries(q);
 
   const municipalOverviewRegion = useMemo(() => {
     const extent = q.spatialMap.data?.bounds;
-    if (layers.includes('official') && extent) return computeOverviewRegion([
+    if (extent) return computeOverviewRegion([
       { latitude: extent.north, longitude: extent.east },
       { latitude: extent.south, longitude: extent.west },
     ], INITIAL_REGION);
@@ -72,7 +70,7 @@ export function useTerritoryView(q: TerritoryQueries) {
       .filter((pt): pt is { latitude: number; longitude: number } => Boolean(pt));
     const calculated = computeOverviewRegion(points, INITIAL_REGION);
     return { ...calculated, zoom: calculated.zoom ?? 12 };
-  }, [entries, layers, q.spatialMap.data?.bounds]);
+  }, [entries, q.spatialMap.data?.bounds]);
 
   const lastFittedNeighborhoodRef = useRef<string | null>(null);
   useEffect(() => {
@@ -91,27 +89,26 @@ export function useTerritoryView(q: TerritoryQueries) {
       return;
     }
     if (neighborhoodId && boundary.isLoading) return;
-    if (layers.includes('official') && !q.spatialMap.data) return;
+    if (!q.spatialMap.data) return;
     if (q.spatialMap.data?.locatedTotal || entries.some((entry) => Boolean(entryLocation(entry)))) {
       lastFittedNeighborhoodRef.current = neighborhood;
       updateCameraRegion(municipalOverviewRegion);
     }
-  }, [neighborhood, neighborhoodId, boundary.data, boundary.isLoading, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, layers, q.spatialMap.data, q.hasMovedCamera]);
+  }, [neighborhood, neighborhoodId, boundary.data, boundary.isLoading, areaOnly, focusId, entries, municipalOverviewRegion, activeSelection.kind, updateCameraRegion, q.spatialMap.data, q.hasMovedCamera]);
 
-  const openEntry = useCallback((entry: Entry) => {
+  const openEntry = useCallback((entry: OfficialCall) => {
     router.push({
       pathname: '/calls/[id]',
-      params: { id: entry.item.id },
+      params: { id: entry.id },
     });
   }, []);
 
   const handleLocateEntry = useCallback(
-    (entry: Entry) => {
+    (entry: OfficialCall) => {
       if (!mapAvailable) return;
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       const point = entryLocation(entry);
-      setSelectedId(entry.item.id);
-      setSelectedCluster(null);
+      setSelectedId(entry.id);
       if (point) {
         updateCameraRegion((prev) => ({
           ...prev,
@@ -126,20 +123,10 @@ export function useTerritoryView(q: TerritoryQueries) {
 
   const handleMarkerClick = useCallback((id: string) => {
     setSelectedId(id);
-    setSelectedCluster(null);
   }, []);
-
-  const handleClusterClick = useCallback(
-    (event: { ids: string[]; count: number; latitude: number; longitude: number }) => {
-      setSelectedCluster(event);
-      setSelectedId(null);
-    },
-    [],
-  );
 
   const handleMapClick = useCallback(() => {
     setSelectedId(null);
-    setSelectedCluster(null);
     if (focusId) router.setParams({ focusId: undefined });
   }, [focusId]);
 
@@ -197,7 +184,7 @@ export function useTerritoryView(q: TerritoryQueries) {
     setRefreshing(true);
     try {
       await Promise.all([
-        ...(layers.includes('official') ? [officialCalls.refetch()] : []),
+        officialCalls.refetch(),
         ...(neighborhoodId ? [boundary.refetch()] : []),
       ]);
     } finally {
@@ -208,17 +195,15 @@ export function useTerritoryView(q: TerritoryQueries) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedId(null);
-    setSelectedCluster(null);
     listOffsetRef.current = 0;
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [neighborhoodId, neighborhood, layers, search, status, macroTheme, serviceType, period, appliedBounds]);
+  }, [neighborhoodId, neighborhood, search, status, macroTheme, serviceType, period, appliedBounds]);
 
   const handleNeighborhoodChange = useCallback((value: string) => {
     setNeighborhood(value);
     router.setParams({ neighborhoodId: undefined, layer: undefined });
     setAppliedBounds(null);
     setSelectedId(null);
-    setSelectedCluster(null);
     setHasMovedCamera(false);
   }, [setNeighborhood]);
 
@@ -233,18 +218,10 @@ export function useTerritoryView(q: TerritoryQueries) {
           ? 'Não conseguimos carregar os chamados'
           : `${totalCalls.toLocaleString('pt-BR')} ${totalCalls === 1 ? 'chamado' : 'chamados'}`;
 
-  const summarySubLabel =
-    officialCalls.error && listed.length === 0
-      ? 'Abra a lista para tentar de novo.'
-      : unlocated.length > 0
-      ? `+${unlocated.length} sem ponto no mapa`
-      : '';
-
   return {
     unlocated,
     listed,
     selectedEntry,
-    selectedClusterEntries,
     municipalOverviewRegion,
     totalCalls,
     hasMoreCalls,
@@ -253,7 +230,6 @@ export function useTerritoryView(q: TerritoryQueries) {
     handleLocateEntry,
     allMapMarkers,
     handleMarkerClick,
-    handleClusterClick,
     handleMapClick,
     handleRegionChange,
     locate,
@@ -268,14 +244,12 @@ export function useTerritoryView(q: TerritoryQueries) {
         : 'Vamos buscar de novo quando a internet voltar.'
       : q.searchPending
       ? 'Buscando chamados…'
-      : layers.includes('official')
-      ? q.spatialPending ? 'Atualizando o mapa…'
+      : q.spatialPending ? 'Atualizando o mapa…'
         : q.spatialMap.isError ? 'Não conseguimos carregar o mapa.'
         : q.spatialMap.data
           ? totalCalls === 0 && q.spatialMap.data.visibleTotal === 0 && q.spatialMap.data.unlocatedTotal === 0
             ? 'Busque outra palavra, mude de área ou limpe os filtros.'
             : `${q.spatialMap.data.visibleTotal.toLocaleString('pt-BR')} no mapa · ${q.spatialMap.data.unlocatedTotal.toLocaleString('pt-BR')} sem ponto no mapa`
-        : 'Carregando pontos do mapa…'
-      : summarySubLabel,
+        : 'Carregando pontos do mapa…',
   };
 }

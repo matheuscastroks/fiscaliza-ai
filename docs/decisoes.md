@@ -7,7 +7,7 @@ Síntese das escolhas técnicas, dos limites assumidos e de como o sistema cresc
 | Camada | Tecnologia | Por quê |
 | --- | --- | --- |
 | App | **Expo SDK 58** (React Native 0.88, React 19.3, Nova Arquitetura) com **Expo Router** | Uma base para Android e iOS, rotas por arquivo, builds pelo EAS. Não há versão web publicada. |
-| Mapa | **Mapbox** (`@rnmapbox/maps`) | Pontos e grupos desenhados pela GPU a partir de um único GeoJSON (`ShapeSource` com `cluster`), estilos `streets-v12` e `dark-v11`. Sem o módulo nativo (Expo Go), a lista é a visão principal. |
+| Mapa | **Mapbox** (`@rnmapbox/maps`) | Pontos e grupos desenhados pela GPU a partir das células espaciais da API, exibidas em uma `ShapeSource`, estilos `streets-v12` e `dark-v11`. Sem o módulo nativo (Expo Go), a lista é a visão principal. |
 | API | **Fastify 5** (TypeScript, compilado com `tsc`) | Validação por JSON Schema antes do código da rota, baixo custo por requisição, plugins sem injeção de dependência. |
 | Dados | **PostgreSQL 17 + Drizzle ORM** | Integridade relacional (chaves estrangeiras com `ON DELETE CASCADE`, unicidade de salvos e seguidores). O Drizzle é o construtor de consultas; as migrações são SQL versionado com checksum (`back/migrations`). |
 | Estado no app | **TanStack Query + zustand** | Query para dados do servidor (cache, cancelamento, foco e rede via `focusManager`/`onlineManager`, cache persistido para abrir sem internet); zustand para sessão, preferências e lugares, com persistência separada por conta e município. |
@@ -75,7 +75,7 @@ flowchart LR
 
 **Por quê:** o app passou a se concentrar em uma tarefa, acompanhar chamados de zeladoria do bairro. Os equipamentos dividiam a tela principal com os chamados, exigiam filtros e paginação próprios e três sincronizações, e não respondiam à pergunta central do produto (o que a prefeitura fez com os problemas da rua). Também tinham limites de interpretação que o app não conseguia mostrar bem (quantidade não mede capacidade ou funcionamento).
 
-**O que ficou:** a camada 18 (limites de bairro), usada no recorte territorial e no resumo por bairro. As definições das camadas 1, 2 e 16 seguem no catálogo SIURB, sem agendamento (`ACTIVE_SIURB_LAYER_IDS`). A tabela `public_facilities` e as publicações já importadas continuam no banco, sem leitura pelo produto; nenhuma migração destrutiva foi feita. Uma remoção futura exige backup e conferência de dependências, como na migração `0019`.
+**O que ficou:** a camada 18 (limites de bairro), usada no recorte territorial e no resumo por bairro. As definições das camadas 1, 2 e 16 seguem no catálogo SIURB, para sondagem. A tabela `public_facilities` e as publicações já importadas continuam no banco, sem leitura pelo produto; nenhuma migração destrutiva foi feita. Uma remoção futura exige backup e conferência de dependências, como na migração `0019`.
 
 **Efeito em links antigos:** `/facilities/[id]` deixa de existir no app; na API, os caminhos removidos respondem 401 a quem não tem sessão (regra geral de autenticação) e 404 a quem tem, sem expor dados.
 

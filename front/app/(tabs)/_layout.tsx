@@ -2,7 +2,6 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTabBar } from '@/components/ui/AppTabBar';
-import { mapPerformanceVariant } from '@/features/territory/mapPerformance';
 
 export const unstable_settings = {
   anchor: 'TerritoryScreen',
@@ -31,7 +30,7 @@ export default function TabLayout() {
         options={{
           title: 'Explorar',
           tabBarLabel: 'Explorar',
-          freezeOnBlur: mapPerformanceVariant !== 'unfrozen',
+          freezeOnBlur: true,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={focused ? 'map' : 'map-outline'}

@@ -2,6 +2,8 @@
 
 ## Estado e decisão
 
+As variantes de navegação foram retiradas do app. `EXPO_PUBLIC_MAP_PERF=1` continua habilitando os registros do comportamento padrão.
+
 Baseline continua padrão. A investigação nativa identificou e corrigiu trabalho de localização
 de bairros que bloqueava a navegação em JavaScript; detalhes e medidas abaixo.
 Instrumentação opt-in, sem usuário, coordenadas, filtros, payloads ou mensagens de erro.

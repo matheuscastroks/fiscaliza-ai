@@ -6,8 +6,8 @@ import { database, type Database } from './db.js';
 import { notifyDeadlines, notifyNeighborhoodDigest, notifyPendingFollowers } from './notifications.js';
 import { withSourceLock } from './integrations/sync-lock.js';
 import { runRio1746RangeSync } from './integrations/rio1746/sync.js';
-import { syncSiurbLayer } from './integrations/siurb/sync.js';
-import { ACTIVE_SIURB_LAYER_IDS, getSiurbLayer } from './integrations/siurb/catalog.js';
+import { syncSiurbNeighborhoods } from './integrations/siurb/sync.js';
+import { SIURB_NEIGHBORHOOD_LAYER } from './integrations/siurb/catalog.js';
 import { sessions } from './schema.js';
 import { uploadDirFrom } from './config.js';
 import { removeOrphanAttachments } from './orphans.js';
@@ -166,14 +166,14 @@ export function buildJobs(db: Database, pool: pg.Pool, now = () => new Date()): 
       },
     },
     // Do SIURB, o app usa só os limites de bairro.
-    ...ACTIVE_SIURB_LAYER_IDS.map((id): Job => ({
-      name: getSiurbLayer(id).sourceId,
+    {
+      name: SIURB_NEIGHBORHOOD_LAYER.sourceId,
       hour: 5,
       minute: 0,
       weekday: 0,
-      ranOn: (day) => sourceRanOn(db, getSiurbLayer(id).sourceId, day),
-      run: () => syncSiurbLayer(pool, db, id),
-    })),
+      ranOn: (day) => sourceRanOn(db, SIURB_NEIGHBORHOOD_LAYER.sourceId, day),
+      run: () => syncSiurbNeighborhoods(pool, db),
+    },
     {
       name: 'fotos-orfas',
       hour: 3,

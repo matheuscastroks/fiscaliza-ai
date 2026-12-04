@@ -13,6 +13,8 @@ test('até 19 chamados viram cartões, de 21 a 30 abrem a lista e acima disso o 
 });
 
 test('no zoom máximo um grupo grande abre a lista em vez de aproximar para sempre', () => {
+  assert.equal(clusterAction(31, 13, true), 'list');
+  assert.equal(clusterAction(19, 13, true), 'carousel');
   assert.equal(clusterAction(400, 17), 'list');
   assert.equal(clusterZoomTarget(12), 14);
   assert.equal(clusterZoomTarget(16.5), 18);

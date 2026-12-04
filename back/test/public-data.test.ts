@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp } from '../src/app.js';
 import { database } from '../src/db.js';
-import { syncSiurbLayer } from '../src/integrations/siurb/sync.js';
+import { syncSiurbNeighborhoods } from '../src/integrations/siurb/sync.js';
 import {
   siurbFixture,
   neighborhoodFeature,
@@ -37,7 +37,7 @@ test(
           ],
         },
       });
-      await syncSiurbLayer(pool, db, 18, fixture.fetcher);
+      await syncSiurbNeighborhoods(pool, db, fixture.fetcher);
       // Escolas, saúde e praças saíram do produto: rotas e fontes não existem.
       // Sem rota registrada, o caminho cai na exigência de login (401).
       for (const url of ['/api/public-facilities?categories=school', '/api/public-facilities/x'])
@@ -77,7 +77,7 @@ test(
     const fixture = await siurbFixture();
     const app = await buildApp();
     try {
-      await syncSiurbLayer(pool, db, 18, fixture.fetcher);
+      await syncSiurbNeighborhoods(pool, db, fixture.fetcher);
       await pool.query(
         "INSERT INTO official_calls(id,external_id,service_type,service_subtype,opened_at,neighborhood_id,neighborhood_name) VALUES ('public-call-scope','public-call-scope','Iluminação Pública','Reparo','2026-09-20T18:00:00Z','5','Centro'),('public-call-wrong','public-call-wrong','Iluminação Pública','Reparo','2026-09-20T18:00:00Z','6','Centro'),('public-call-individual','public-call-individual','Cadastro Único','Informações','2026-09-20T18:00:00Z','5','Centro') ON CONFLICT DO NOTHING",
       );

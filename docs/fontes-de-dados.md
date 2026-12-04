@@ -17,7 +17,7 @@ Consolidação das fontes integradas ao Fiscaliza aí, seus contratos de acesso,
 
 - **Serviço:** [Mapa Básico Híbrido 2024](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Basicos/Mapa_B%C3%A1sico_H%C3%ADbrido_2024/MapServer) (Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro).
 - **Licença e atribuição:** **CC BY 4.0** (com atribuição ao Instituto Pereira Passos/PCRJ; item de escolas autoriza uso público com citação da fonte e preservação das informações originais).
-- **Camada em uso:** limites de bairros (`18`), 167 polígonos (`Polygon` / `MultiPolygon`), sincronizada pelo agendador (`ACTIVE_SIURB_LAYER_IDS` em `back/src/integrations/siurb/catalog.ts`).
+- **Camada em uso:** limites de bairros (`18`), 167 polígonos (`Polygon` / `MultiPolygon`), sincronizada pelo agendador (`SIURB_NEIGHBORHOOD_LAYER` em `back/src/integrations/siurb/catalog.ts`).
 - **Camadas desativadas em 12/2026:** escolas municipais (`1`, 1.540 pontos), saúde municipal (`2`, 344 pontos) e praças e espaços públicos (`16`, 2.387 polígonos). Saíram do app, da API e do agendador junto com a área Serviços Públicos; as definições continuam no catálogo e os registros já importados continuam na tabela `public_facilities`, sem leitura pelo produto. Ver [decisoes.md](decisoes.md).
 - **Requisitos técnicos:** banco PostgreSQL em codificação `UTF8` (nomes oficiais contêm caracteres Unicode como `U+200B`), publicação atômica por snapshot com preservação do `original_data` em GeoJSON e derivação de ponto interno apenas para marcador (sem indicar entrada ou endereço exato).
 

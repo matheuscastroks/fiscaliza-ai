@@ -13,22 +13,13 @@ import {
   useWindowDimensions,
   RefreshControl,
 } from 'react-native';
-import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppScreen } from './AppScreen';
 import { AppHeader } from './AppHeader';
-import { AppText } from './AppText';
 
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
-import { motion as motionTokens } from '@/theme/motion';
-
-const disclosureTiming = {
-  duration: motionTokens.disclosureDuration,
-  easing: Easing.bezier(...motionTokens.settle),
-};
 
 /** Attached, non-modal detail panel: dragging the handle leaves the photo visible.
  * A modal BottomSheet would dim/occlude that photo and interrupt this full-page task.
@@ -172,64 +163,6 @@ export function DetailSheet({
   );
 }
 
-export function DetailSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
-
-  const [open, setOpen] = useState(true);
-  const reduced = useReducedMotion();
-  const [contentHeight, setContentHeight] = useState<number>();
-  const progress = useSharedValue(1);
-  const bodyStyle = useAnimatedStyle(() => ({
-    height: contentHeight === undefined ? undefined : contentHeight * progress.get(),
-  }));
-  const chevronStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleY: 1 - 2 * progress.get() }],
-  }));
-  useEffect(() => {
-    const target = open ? 1 : 0;
-    progress.set(reduced ? target : withTiming(target, disclosureTiming));
-  }, [open, progress, reduced]);
-  return (
-    <View style={styles.section}>
-      <Pressable
-        onPress={() => setOpen((v) => !v)}
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        accessibilityState={{ expanded: open }}
-        aria-expanded={open}
-        style={styles.sectionHeader}
-      >
-        <AppText variant="sectionTitle" style={{ flex: 1 }}>
-          {title}
-        </AppText>
-        <Reanimated.View style={chevronStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Ionicons name="chevron-down" size={layout.iconSize.md} color={colors.ink} />
-        </Reanimated.View>
-      </Pressable>
-      <Reanimated.View
-        style={[styles.disclosureBody, bodyStyle]}
-        pointerEvents={open ? 'auto' : 'none'}
-        accessibilityElementsHidden={!open}
-        importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
-      >
-        <View
-          style={styles.disclosureContent}
-          onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}
-        >
-          {children}
-        </View>
-      </Reanimated.View>
-    </View>
-  );
-}
-
 // Gesture bookkeeping is an imperative animation controller, not React render state.
 class SheetMotion {
   readonly top: Animated.Value;
@@ -301,8 +234,6 @@ class SheetMotion {
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    disclosureBody: { overflow: 'hidden' },
-    disclosureContent: { flexShrink: 0, gap: spacing.sm },
     stage: { flex: 1, overflow: 'hidden' },
     hero: { width: '100%' },
     backArea: {
@@ -342,17 +273,5 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.canvas,
       paddingHorizontal: spacing.contentPadding,
       paddingTop: spacing.sm,
-    },
-    section: {
-      backgroundColor: colors.surface,
-      borderRadius: layout.radius.card,
-      padding: spacing.lg,
-      gap: spacing.sm,
-    },
-    sectionHeader: {
-      minHeight: 48,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
     },
   });

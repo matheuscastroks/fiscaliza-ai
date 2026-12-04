@@ -45,7 +45,3 @@ export function mapOverlayContext(selection: TerritorySelection, location: Captu
     ? { latitude: selection.latitude, longitude: selection.longitude, radiusMeters: selection.radiusMeters, capturedAt: selection.capturedAt } : null;
   return { searchArea, deviceLocation: validPoint(location) ? location : null };
 }
-
-export function mapLocationDescription(selection: TerritorySelection, location: CapturedDeviceLocation | null) {
-  return '';
-}

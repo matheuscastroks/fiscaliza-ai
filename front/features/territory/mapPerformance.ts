@@ -1,10 +1,6 @@
 /** Opt-in diagnostics. Never record locations, query parameters or user data. */
 const enabled = process.env.EXPO_PUBLIC_MAP_PERF === '1';
 export const mapPerformanceEnabled = enabled;
-const requestedVariant = process.env.EXPO_PUBLIC_MAP_PERF_VARIANT;
-export const mapPerformanceVariant = enabled &&
-  ['visible-surface', 'unfrozen', 'retained-map'].includes(requestedVariant || '')
-  ? requestedVariant : 'baseline';
 
 type EventName = 'focus' | 'commit' | 'blur' | 'mount' | 'unmount' |
   'style-loaded' | 'frame-ready' | 'load-error' | 'calls-start' | 'calls-end' |
@@ -18,7 +14,7 @@ const now = () => performance.now();
 function record(event: Event) {
   events.push(event);
   if (events.length > 1000) events.shift();
-  console.info('[map-perf]', JSON.stringify({ session, variant: mapPerformanceVariant, ...event }));
+  console.info('[map-perf]', JSON.stringify({ session, variant: 'baseline', ...event }));
 }
 export function beginMapTrace(origin: 'tab' | 'direct' | 'focus-only' | 'list-to-map') {
   if (!enabled) return;

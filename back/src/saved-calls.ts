@@ -13,6 +13,12 @@ const callId = { type: 'string', minLength: 1, maxLength: 100 };
 // Chamados salvos da conta. O servidor é a fonte da lista; o aplicativo guarda
 // uma cópia para abrir sem internet.
 export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
+  const findCandidates = (userId: string, ids: string[]) => db
+    .select({ id: officialCalls.id, savedId: savedCalls.callId })
+    .from(officialCalls)
+    .leftJoin(savedCalls, and(eq(savedCalls.callId, officialCalls.id), eq(savedCalls.userId, userId)))
+    .where(inArray(officialCalls.id, ids));
+
   app.get('/api/v1/saved-calls', async (req) => {
     const rows = await db
       .select({ call: officialCalls, savedAt: savedCalls.savedAt })
@@ -43,19 +49,10 @@ export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
     },
     async (req) => {
       const userId = req.user!.id;
-      const [call] = await db
-        .select({ id: officialCalls.id })
-        .from(officialCalls)
-        .where(eq(officialCalls.id, req.params.callId))
-        .limit(1);
+      const [call] = await findCandidates(userId, [req.params.callId]);
       if (!call)
         throw httpError(404, 'Chamado oficial não encontrado.');
-      const [existing] = await db
-        .select({ callId: savedCalls.callId })
-        .from(savedCalls)
-        .where(and(eq(savedCalls.userId, userId), eq(savedCalls.callId, call.id)))
-        .limit(1);
-      if (existing) return ok(null);
+      if (call.savedId !== null) return ok(null);
       const [{ total }] = await db
         .select({ total: count() })
         .from(savedCalls)
@@ -89,24 +86,10 @@ export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
       const userId = req.user!.id;
       const wanted = [...new Set(req.body.callIds)];
       if (wanted.length === 0) return ok({ added: 0 });
-      const known = new Set(
-        (
-          await db
-            .select({ id: officialCalls.id })
-            .from(officialCalls)
-            .where(inArray(officialCalls.id, wanted))
-        ).map((row) => row.id),
-      );
-      const already = new Set(
-        (
-          await db
-            .select({ callId: savedCalls.callId })
-            .from(savedCalls)
-            .where(and(eq(savedCalls.userId, userId), inArray(savedCalls.callId, wanted)))
-        ).map((row) => row.callId),
-      );
+      const candidates = await findCandidates(userId, wanted);
+      const unsaved = new Set(candidates.filter((row) => row.savedId === null).map((row) => row.id));
       // Só os novos contam para o limite, na ordem em que o aparelho pediu.
-      const fresh = wanted.filter((id) => known.has(id) && !already.has(id));
+      const fresh = wanted.filter((id) => unsaved.has(id));
       if (fresh.length === 0) return ok({ added: 0 });
       const [{ total }] = await db
         .select({ total: count() })
@@ -116,7 +99,6 @@ export function registerSavedCallsRoutes(app: FastifyInstance, db: Database) {
       if (room === 0)
         throw httpError(400, 'Você chegou ao limite de chamados salvos.');
       const rows = fresh.slice(0, room).map((callId) => ({ userId, callId }));
-      if (rows.length === 0) return ok({ added: 0 });
       const inserted = await db
         .insert(savedCalls)
         .values(rows)

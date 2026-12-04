@@ -1,6 +1,6 @@
 # Integração SIURB
 
-`npm run probe:siurb --prefix back` verifica metadados e cinco amostras de cada camada, sem banco. `npm run sync:siurb --prefix back -- all` importa os limites de bairro (18), a única camada ativa (`ACTIVE_SIURB_LAYER_IDS` em `catalog.ts`). Escolas (1), saúde (2) e espaços públicos (16) continuam definidos no catálogo, mas o CLI e o agendador recusam essas camadas desde que Serviços Públicos saiu do app (ver `docs/decisoes.md`).
+`npm run probe:siurb --prefix back` verifica metadados e cinco amostras de cada camada, sem banco. `npm run sync:siurb --prefix back -- all` importa os limites de bairro (18), a única camada ativa. Escolas (1), saúde (2) e espaços públicos (16) continuam definidos no catálogo, mas o CLI e o agendador recusam essas camadas desde que Serviços Públicos saiu do app (ver `docs/decisoes.md`).
 
 Use `DATABASE_URL` explícita e migrações aplicadas. A sincronização é uma operação administrativa no servidor; o aplicativo nunca recebe URL upstream nem dispara a importação ao abrir uma tela. Não execute em banco pessoal para validar testes.
 

@@ -1,24 +1,17 @@
 import { useCallback, useMemo } from 'react';
 import { useNeighborhoods } from '@/features/territory/usePublicData';
-import {
-  resolveNeighborhood,
-  type TerritoryLayer,
-} from '@/features/territory/selectors';
+import { resolveNeighborhood } from '@/features/territory/selectors';
 import { create } from 'zustand';
 import { useMapAreaStore } from './mapAreaStore';
 export const useTerritoryStore = create<{
-  layers: TerritoryLayer[];
-  setLayers: (layers: TerritoryLayer[]) => void;
   searchOpen: boolean;
   setSearchOpen: (value: boolean) => void;
   filtersOpen: boolean;
   setFiltersOpen: (value: boolean) => void;
 }>((set) => ({
-  layers: ['official'],
   searchOpen: false,
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   filtersOpen: false,
-  setLayers: (layers) => set({ layers }),
   setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
 }));
 

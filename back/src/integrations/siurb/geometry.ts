@@ -83,36 +83,3 @@ export function geometryState(
   }
   return boundary ? 'boundary' : 'outside';
 }
-export function interiorPoint(
-  g: AreaGeometry,
-): { latitude: number; longitude: number } | null {
-  const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-  for (const rings of polygons) {
-    let west = Infinity,
-      east = -Infinity,
-      south = Infinity,
-      north = -Infinity;
-    for (const [x, y] of rings[0]) {
-      west = Math.min(west, x);
-      east = Math.max(east, x);
-      south = Math.min(south, y);
-      north = Math.max(north, y);
-    }
-    const middle = {
-      latitude: (south + north) / 2,
-      longitude: (west + east) / 2,
-    };
-    if (geometryState(g, middle.latitude, middle.longitude) === 'inside')
-      return middle;
-    for (let i = 0; i < 32; i++)
-      for (let j = 0; j < 32; j++) {
-        const point = {
-          latitude: south + ((north - south) * (i + 0.5)) / 32,
-          longitude: west + ((east - west) * (j + 0.5)) / 32,
-        };
-        if (geometryState(g, point.latitude, point.longitude) === 'inside')
-          return point;
-      }
-  }
-  return null;
-}

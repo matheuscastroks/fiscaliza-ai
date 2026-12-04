@@ -7,19 +7,18 @@ import { sourceSyncRuns } from '../../schema.js';
 import { dataSources } from '../../territorial-schema.js';
 import type { SyncRunSummary } from '../../../../shared/contracts.js';
 import { withSourceLock } from '../sync-lock.js';
-import { getSiurbLayer, type SiurbLayerId } from './catalog.js';
+import { SIURB_NEIGHBORHOOD_LAYER } from './catalog.js';
 import { readLayerSnapshot } from './client.js';
-import { mapSiurbFeature } from './mapper.js';
-import { ensureSiurbSources, publishSiurbSnapshot } from './repository.js';
-export async function syncSiurbLayer(
+import { mapNeighborhoodBoundary } from './mapper.js';
+import { ensureSiurbNeighborhoodSource, publishSiurbSnapshot } from './repository.js';
+export async function syncSiurbNeighborhoods(
   pool: pg.Pool,
   db: Database,
-  layerId: SiurbLayerId,
   fetcher: typeof fetch = fetch,
 ): Promise<SyncRunSummary> {
-  const layer = getSiurbLayer(layerId);
+  const layer = SIURB_NEIGHBORHOOD_LAYER;
   return withSourceLock(pool, layer.sourceId, async () => {
-    await ensureSiurbSources(db);
+    await ensureSiurbNeighborhoodSource(db);
     const id = randomUUID();
     await db.insert(sourceSyncRuns).values({
       id,
@@ -38,9 +37,7 @@ export async function syncSiurbLayer(
         throw new Error('Fonte sem autorização para publicação individual.');
       const snapshot = await readLayerSnapshot(layer, fetcher);
       received = snapshot.features.length;
-      const mapped = snapshot.features.map((feature) =>
-        mapSiurbFeature(layer, feature, snapshot.probe.fields),
-      );
+      const mapped = snapshot.features.map(mapNeighborhoodBoundary);
       const valid = mapped.filter((item) => item.kind === 'valid');
       const invalid = mapped.filter((item) => item.kind === 'rejected');
       rejected = invalid.length;
@@ -51,17 +48,8 @@ export async function syncSiurbLayer(
         valid.length
       )
         throw new Error('Identidade externa duplicada no snapshot.');
-      if (layer.category !== 'boundary') {
-        const boundarySource = getSiurbLayer(18).sourceId;
-        const [boundary] = await db
-          .select()
-          .from(dataSources)
-          .where(eq(dataSources.id, boundarySource));
-        if (!boundary?.publishedRunId)
-          throw new Error('Importe primeiro os limites de bairros.');
-      }
       return publicRun(
-        await publishSiurbSnapshot(db, layer, id, snapshot, valid),
+        await publishSiurbSnapshot(db, id, snapshot, valid),
       );
     } catch (error) {
       if (

@@ -5,6 +5,17 @@ import { httpError } from './http-errors.js';
 
 import { MAP_CELL_POINTS_MAX, type MapViewport, type OfficialMapSnapshot } from '../../shared/official-map.js';
 
+const MERCATOR_MAX_LATITUDE = 85.05112878;
+
+function mercatorY(latitude: number) {
+  const clamped = Math.max(-MERCATOR_MAX_LATITUDE, Math.min(latitude, MERCATOR_MAX_LATITUDE));
+  return Math.log(Math.tan(Math.PI / 4 + clamped * Math.PI / 360));
+}
+
+function gridStep(span: number) {
+  return 2 ** Math.ceil(Math.log2(Math.max(span / 32, Number.EPSILON)));
+}
+
 /** One database snapshot: counts and bounded spatial cells cover the same filters.
  * No full call payloads or list cursors are involved. The grid has at most 33x33 cells.
  * Cells with up to MAP_CELL_POINTS_MAX calls list id, point and type of each one, so
@@ -16,22 +27,29 @@ export async function queryOfficialMap(db: Database, where: SQL, viewport: MapVi
       north > 90 || south < -90 || east > 180 || west < -180) {
     throw httpError(400, 'Área visível do mapa inválida.');
   }
-  const latitudeStep = (north - south) / 32;
-  const longitudeStep = (east - west) / 32;
+  // As células se mantêm na mesma posição ao arrastar na mesma escala.
+  const xStep = gridStep((east - west) * Math.PI / 180);
+  const yStep = gridStep(mercatorY(north) - mercatorY(south));
+  const scaleKey = `${Math.log2(xStep)}:${Math.log2(yStep)}`;
   const result = await db.execute<OfficialMapSnapshot>(sql`
     WITH matching AS MATERIALIZED (
       SELECT ${officialCalls.id} AS id, ${officialCalls.latitude} AS latitude,
         ${officialCalls.longitude} AS longitude, ${officialCalls.serviceType} AS service_type,
-        ${officialCalls.serviceSubtype} AS service_subtype
+        ${officialCalls.serviceSubtype} AS service_subtype,
+        ${officialCalls.latitude} BETWEEN -90 AND 90 AND
+          ${officialCalls.longitude} BETWEEN -180 AND 180 AS located
       FROM ${officialCalls} WHERE ${where}
-    ), located AS (
-      SELECT * FROM matching WHERE latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
+    ), summary AS (
+      SELECT count(*)::int AS total, count(*) FILTER (WHERE located)::int AS located_total,
+        max(latitude) FILTER (WHERE located) AS north, min(latitude) FILTER (WHERE located) AS south,
+        max(longitude) FILTER (WHERE located) AS east, min(longitude) FILTER (WHERE located) AS west
+      FROM matching
     ), visible AS (
-      SELECT *, floor((longitude - ${west}) / ${longitudeStep}) AS x,
-        floor((latitude - ${south}) / ${latitudeStep}) AS y
-      FROM located WHERE latitude BETWEEN ${south} AND ${north} AND longitude BETWEEN ${west} AND ${east}
+      SELECT *, floor(radians(longitude) / ${xStep}) AS x,
+        floor(ln(tan(pi() / 4 + radians(greatest(${-MERCATOR_MAX_LATITUDE}, least(latitude, ${MERCATOR_MAX_LATITUDE}))) / 2)) / ${yStep}) AS y
+      FROM matching WHERE located AND latitude BETWEEN ${south} AND ${north} AND longitude BETWEEN ${west} AND ${east}
     ), cells AS (
-      SELECT x::text || ':' || y::text AS key, CASE WHEN count(*) = 1 THEN min(id) ELSE NULL END AS id,
+      SELECT concat(${scaleKey}::text, ':', x, ':', y) AS key, CASE WHEN count(*) = 1 THEN min(id) ELSE NULL END AS id,
         count(*)::int AS count, avg(latitude) AS latitude, avg(longitude) AS longitude,
         max(latitude) AS north, min(latitude) AS south, max(longitude) AS east, min(longitude) AS west,
         CASE WHEN count(*) <= ${MAP_CELL_POINTS_MAX} THEN json_agg(json_build_object(
@@ -39,13 +57,14 @@ export async function queryOfficialMap(db: Database, where: SQL, viewport: MapVi
           'serviceType', service_type, 'serviceSubtype', service_subtype) ORDER BY id) END AS points
       FROM visible GROUP BY x, y ORDER BY x, y
     )
-    SELECT (SELECT count(*)::int FROM matching) AS total,
-      (SELECT count(*)::int FROM located) AS "locatedTotal",
-      ((SELECT count(*) FROM matching) - (SELECT count(*) FROM located))::int AS "unlocatedTotal",
-      (SELECT count(*)::int FROM visible) AS "visibleTotal",
-      (SELECT CASE WHEN count(*) = 0 THEN NULL ELSE json_build_object(
-        'north', max(latitude), 'south', min(latitude), 'east', max(longitude), 'west', min(longitude)) END FROM located) AS bounds,
-      COALESCE((SELECT json_agg(cells) FROM cells), '[]'::json) AS cells
+    SELECT total, located_total AS "locatedTotal", total - located_total AS "unlocatedTotal",
+      CASE WHEN located_total > 0 THEN json_build_object(
+        'north', north, 'south', south, 'east', east, 'west', west) END AS bounds,
+      "visibleTotal", cells
+    FROM summary CROSS JOIN (
+      SELECT COALESCE(sum(count), 0)::int AS "visibleTotal",
+        COALESCE(json_agg(cells), '[]'::json) AS cells FROM cells
+    ) aggregated
   `);
   return result.rows[0];
 }
