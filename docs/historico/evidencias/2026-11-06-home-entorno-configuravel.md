@@ -2,7 +2,7 @@
 
 O registro acompanha a implementação da consulta do entorno em novembro e aponta as verificações feitas nessa entrega.
 
-Plano: ../implementation/2026-11-06-home-entorno-configuravel.md
+O comportamento planejado está na [especificação da consulta do entorno](../especificacoes/2026-11-06-home-entorno-configuravel.md). Para o fluxo atual, veja o [documento de produto](../../../PRODUCT.md#capacidades-atuais-e-limites-de-participação).
 
 ## Registro
 

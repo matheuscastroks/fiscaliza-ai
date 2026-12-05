@@ -90,6 +90,6 @@ Workspaces, consolidação de lockfiles, upgrades de SDK ou bibliotecas, extraç
 
 ## Entrega e reversão
 
-A execução recomendada é sequencial pelo mesmo implementador, porque Docker, testes e comandos dependem dos caminhos definidos na etapa anterior. O plano executável está em [migração front/back](../implementacao/2026-11-04-migracao-front-back.md).
+Na migração, Docker, testes e comandos dependiam dos caminhos definidos na etapa anterior. Veja o [resumo da separação entre app e API](../implementacao/2026-11-04-migracao-front-back.md).
 
 Reverter os commits da migração em ordem inversa restaura a organização de código. Dados não exigem reversão de esquema, pois esta entrega não cria migrações. Ambientes locais, uploads e projetos nativos precisam seguir o inventário da linha de base; a reversão de Git não restaura arquivos ignorados. Produção permanece fora desta execução.

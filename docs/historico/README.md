@@ -28,6 +28,11 @@ Aqui ficam os planos, relatórios e resultados de cada fase. Para saber como o a
 | [Desempenho do mapa](planos/map-performance.md) | Experimento reproduzível de abertura do mapa |
 | [Dados dinâmicos](planos/dynamic-data-performance.md) | Avaliação de dados dinâmicos |
 
-Especificações e planos de implementação datados ficam em [`especificacoes/`](especificacoes/) e [`implementacao/`](implementacao/); relatórios, em [`relatorios/`](relatorios/); evidências, em [`evidencias/`](evidencias/).
+## Mudanças que ainda explicam o código
+
+- [Migração para Mapbox](implementacao/2026-11-01-migracao-mapbox.md) — por que o mapa passou da WebView para camadas nativas.
+- [Separação entre app e API](implementacao/2026-11-04-migracao-front-back.md) — como se chegou a `front/`, `back/` e `shared/`.
+
+As [especificações](especificacoes/), os [relatórios](relatorios/) e as [evidências](evidencias/) mantêm as decisões, medições e verificações das outras entregas.
 
 Para entender por que as antigas funções de participação e a seção Serviços Públicos saíram do app, consulte as [decisões de engenharia](../decisoes.md#5-funcionalidades-removidas).
