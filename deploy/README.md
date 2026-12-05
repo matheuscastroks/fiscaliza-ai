@@ -1,6 +1,6 @@
 # Publicação da API com Cloudflare Tunnel
 
-O CI valida o app móvel e a API. A release publica somente a imagem `ghcr.io/matheuscastroks/fiscaliza-ai-api:SHA` e faz deploy por SSH quando `VPS_DEPLOY_ENABLED=true`. Sem essa variável, publica a imagem e pula o deploy. Não há publicação web nem nas lojas. A ativação do merge automático está em [CI/CD](../.github/README.md).
+O CI valida o app móvel e a API. A release publica somente a imagem `ghcr.io/matheuscastroks/fiscaliza-ai-api:SHA` e faz deploy por SSH quando `VPS_DEPLOY_ENABLED=true`. Sem essa variável, publica a imagem e pula o deploy. Não há publicação web nem nas lojas. A ativação do merge automático está em [CI/CD](../.github/CI.md).
 
 ## Modo público no PC (enquanto não há VPS)
 
