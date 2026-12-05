@@ -33,6 +33,9 @@ jobs:
     needs: owner
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: front
     env:
       CI: true
       EXPO_NO_TELEMETRY: 1
@@ -46,15 +49,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
           cache-dependency-path: front/package-lock.json
-      - run: npm ci --prefix front
+      - run: npm ci
       - name: Check Expo compatibility
-        working-directory: front
         run: npx expo-doctor
-      - run: npm audit --omit=dev --audit-level=high --prefix front
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test
-      - run: npm run typecheck --prefix front
-      - run: npm run lint --prefix front
-      - run: npm run export:android --prefix front -- --output-dir ../.validation/android-bundle --max-workers 2
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run export:android -- --output-dir ../.validation/android-bundle --max-workers 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-js-validation
@@ -97,13 +99,19 @@ jobs:
           cache: npm
           cache-dependency-path: back/package-lock.json
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm run lint
+      - name: Audit and lint on the production Node version
+        if: matrix.node == '22'
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm run lint
       - run: npm run build
       - run: node dist/back/src/migrate.js
       - run: node --test --test-concurrency=1 dist/back/test/*.test.js
-      - run: node dist/back/src/openapi.js
+      - name: Generate the OpenAPI contract
+        if: matrix.node == '22'
+        run: node dist/back/src/openapi.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.node == '22'
         with:
           name: api-contract-node-${{ matrix.node }}
           path: back/openapi.json
@@ -139,6 +147,7 @@ jobs:
       - name: Validate workflows
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
       - name: Validate deployment configuration
+        shell: bash
         env:
           IMAGE_PREFIX: ghcr.io/example/fiscaliza-ai
           IMAGE_TAG: ${{ github.sha }}
@@ -146,25 +155,18 @@ jobs:
           CLOUDFLARE_TUNNEL_TOKEN: validation-only-not-a-real-token
           POSTGRES_PASSWORD: validation-only
         run: |
-          bash -n deploy/deploy.sh
-          sh -n deploy/backup.sh
-          bash -n deploy/restore.sh
           docker run --rm -v "$PWD:/repo" -w /repo koalaman/shellcheck:v0.10.0 -S warning deploy/deploy.sh deploy/backup.sh deploy/restore.sh
-          # Modo público do PC (compose.yaml + compose.public.yaml) também precisa ser válido.
-          cp .env.compose.example "$RUNNER_TEMP/compose.env"
-          docker compose --env-file "$RUNNER_TEMP/compose.env" -f compose.yaml -f compose.public.yaml --profile public config --quiet
+          docker compose --env-file .env.compose.example -f compose.yaml -f compose.public.yaml --profile public config --quiet
           # Valida a partir do pacote que o release envia, não do checkout: um
           # arquivo montado no Compose e ausente do pacote quebraria a VPS.
-          export RELEASE_DIR="$RUNNER_TEMP/release"
-          mkdir -p "$RELEASE_DIR"
-          tar -czf "$RUNNER_TEMP/release.tgz" -T deploy/release-files.txt
-          tar -xzf "$RUNNER_TEMP/release.tgz" -C "$RELEASE_DIR"
-          docker compose -f "$RELEASE_DIR/compose.production.yaml" config --quiet
-          missing=0
+          release_dir="$RUNNER_TEMP/release"
+          mkdir -p "$release_dir"
+          tar -cf - -T deploy/release-files.txt | tar -xf - -C "$release_dir"
+          bind_sources=$(docker compose -f "$release_dir/compose.production.yaml" config --format json |
+            jq -r '.services[].volumes[]? | select(.type == "bind") | .source')
           while IFS= read -r source; do
-            case "$source" in "$RELEASE_DIR"/*) test -e "$source" || { echo "Ausente no pacote: $source"; missing=1; } ;; esac
-          done < <(docker compose -f "$RELEASE_DIR/compose.production.yaml" config --format json | jq -r '.services[].volumes[]? | select(.type == "bind") | .source')
-          exit "$missing"
+            case "$source" in "$release_dir"/*) test -e "$source" || { echo "Ausente no pacote: $source"; exit 1; } ;; esac
+          done <<< "$bind_sources"
   gate:
     name: CI gate
     needs: [owner, app, api, image, automation]
@@ -175,4 +177,4 @@ jobs:
       - name: Require every job to succeed
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
-        run: node -e 'const r=JSON.parse(process.env.RESULTS); if(r.length!==5 || r.some(x=>x!=="success")) process.exit(1);'
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"

@@ -67,6 +67,7 @@ for (const [name, change] of [
   ['an uncompleted job', s => s.jobs[0].status = 'in_progress'],
   ['a skipped job', s => s.jobs[0].conclusion = 'skipped'],
   ['a missing mandatory job', s => s.jobs.pop()],
+  ['a missing Docker image job', s => s.jobs = s.jobs.filter(job => job.name !== 'Docker image')],
   ['a duplicate mandatory job', s => s.jobs.push(s.jobs[0])],
   ['a superseded branch head', s => s.branchSha = base],
   ['a branch behind main', s => s.behind = 1],
