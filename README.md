@@ -1,166 +1,109 @@
-# Fiscaliza aí — Descobrir, fiscalizar e agir no Rio
+<img src="front/assets/brand/brand-glyph.svg" width="64" height="64" alt="" />
 
-Aplicativo independente (Expo Android/iOS + API Fastify/PostgreSQL) que ajuda moradores do Rio de Janeiro (IBGE `3304557`) a **descobrir** chamados de zeladoria próximos (buracos, iluminação, limpeza, drenagem, árvores e sinalização), **fiscalizar** prazos e situações publicadas pela prefeitura e **agir** pelos canais oficiais do 1746.
+# Fiscaliza aí
 
-O projeto consulta dados abertos oficiais da **Central 1746 / DATA.RIO** (Google BigQuery) e do **SIURB / Instituto Pereira Passos** (limites de bairros), com origem e limitações explícitas. Não representa a Prefeitura do Rio de Janeiro e não registra ou encaminha chamados ao 1746.
+Tem uma lâmpada apagada na sua rua? No Fiscaliza aí, você pode ver se há um chamado publicado pelo 1746, conferir o andamento e salvar o registro para acompanhar depois.
 
-## Download (Android)
+O app reúne dados públicos do 1746/DATA.RIO e usa os limites de bairros publicados pelo SIURB/IPP. É um projeto independente. Para abrir um chamado, use os canais oficiais do 1746, que o app ajuda a encontrar.
 
-O canal oficial de distribuição Android é o [Expo EAS](https://expo.dev/accounts/couks/projects/fiscaliza-ai/builds). Para instalar, use o APK de um build do perfil `production`.
+[Instalar no Android](#instalar-no-android) · [Rodar o projeto](#rodar-o-projeto) · [Entender os dados](#de-onde-vêm-os-dados)
 
-A partir da versão 1.0.1, o APK usa uma chave de produção. Se você instalou a versão 1.0.0 pelo GitHub, o Android exige remover essa instalação antes de instalar o novo APK. A remoção apaga preferências e dados guardados apenas no aparelho.
+## O que dá para fazer no app
 
-## Documentação Principal
+- Explorar chamados de zeladoria no mapa ou em lista. Você pode escolher um bairro ou buscar a até 500 m, 1 km, 2 km ou 5 km de um ponto.
+- Ver o protocolo, a situação e as datas que a prefeitura publicou. Um chamado marcado como encerrado pode se referir a um problema que ainda existe na rua.
+- Salvar chamados para consultar depois. Sem conta, os salvos ficam no aparelho. Ao entrar, você pode acessá-los em outros aparelhos e configurar avisos.
 
-| Documento | Conteúdo |
-| --- | --- |
-| [PRODUCT.md](PRODUCT.md) | Propósito, pilares, jornadas atuais e limites de interpretação |
-| [front/DESIGN.md](front/DESIGN.md) | Sistema visual, tokens, componentes e linguagem simples |
-| [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura técnica consolidada, fluxo de dados e endpoints |
-| [docs/fontes-de-dados.md](docs/fontes-de-dados.md) | Contratos, licenças e restrições do DATA.RIO (1746) e SIURB/IPP |
-| [docs/decisoes.md](docs/decisoes.md) | Decisões de engenharia, trade-offs e infraestrutura |
-| [Fluxo de trabalho com agentes](docs/fluxo-com-agentes.md) | Da ficha de mudança à validação e ao deploy |
-| [docs/backlog/pendencias.md](docs/backlog/pendencias.md) | Pendências operacionais e melhorias técnicas futuras |
-| [docs/artigo/README.md](docs/artigo/README.md) | Índice de evidências técnicas e métricas para publicação |
-| [docs/historico/README.md](docs/historico/README.md) | Planos, especificações, relatórios e evidências históricas |
+O app só pede sua localização quando você usa o botão correspondente. Os lugares que você marcar, como Casa e Trabalho, ficam no aparelho. Chamados sem coordenadas continuam disponíveis na consulta por bairro.
 
-No Explorar, escolha um bairro ou consulte chamados a 500 m, 1 km, 2 km ou 5 km de um ponto. A localização só é solicitada pelo botão correspondente; Casa, Trabalho e outros lugares ficam no aparelho, com endereço/referência e ponto confirmado no mapa ou por coordenadas. Não há autocomplete de endereços nessa versão. O raio é calculado na API antes da paginação; chamados sem coordenadas continuam acessíveis por bairro. O Explorar mostra só chamados de zeladoria urbana; o critério está em [classificação de zeladoria](docs/classificacao-zeladoria.md). Escolas, saúde e praças saíram do app em 12/2026 ([decisões](docs/decisoes.md#5-funcionalidades-removidas)). Implementação e validação em [evidências do entorno](docs/historico/evidencias/2026-11-06-home-entorno-configuravel.md).
+## Instalar no Android
 
-CI, merge automático das suas branches e ativação das proteções: [.github/CI.md](.github/CI.md). A release publica somente a API; instruções de VPS em [deploy/README.md](deploy/README.md).
+**Versão disponível no Expo EAS:** 1.0.1 para Android. [Baixar APK (218 MB)](https://expo.dev/artifacts/eas/L53JsJyb3nVcsYKnmeWNYIO9DBoDgn-AdlSYv_-dDeE.apk)
 
-## Organização
+Se você instalou o APK 1.0.0 pelo GitHub, o Android exige desinstalá-lo antes de instalar a versão assinada com a chave de produção. A desinstalação apaga os dados que você guardou apenas no aparelho.
 
-- `front/`: aplicativo Expo; rotas em `app/`, jornadas em `features/`, UI em `components/` e tokens em `theme/`.
-- `front/tests/` e `front/scripts/`: testes e ferramentas do aplicativo.
-- [front/DESIGN.md](front/DESIGN.md) e `front/.impeccable/`: sistema visual e seus metadados.
-- `front/.agents/skills/`: skills Expo; orientações locais em [front/AGENTS.md](front/AGENTS.md).
-- `package.json` da raiz: atalhos para instalar e executar os dois projetos, sem workspaces ou dependências próprias.
-- `back/`: API Fastify, PostgreSQL (Drizzle ORM), migrações e sincronizador BigQuery DATA.RIO.
-- `back/src/integrations/rio1746/`: pipeline de ingestão, sanitização e sincronização da Central 1746.
-- `shared/`: contratos públicos TypeScript e helpers territoriais.
-- `docs/integracoes/`: documentação e diagnósticos técnicos da base de dados do BigQuery.
+## Rodar o projeto
 
-## Integração DATA.RIO & Central 1746 (BigQuery)
-
-O Fiscaliza aí conecta-se diretamente ao repositório público do DATA.RIO no Google BigQuery:
-- **Tabela de chamados**: `datario.adm_central_atendimento_1746.chamado`
-- **Tabela de bairros**: `datario.dados_mestres.bairro`
-
-### Princípios da Integração
-1. **Desacoplamento**: O aplicativo móvel nunca consulta o BigQuery diretamente. Todas as leituras passam pelo PostgreSQL sincronizado.
-2. **Controle de Custos e Particionamento**: Todas as consultas ao BigQuery são limitadas por partição diária (`data_particao`), compartilham um orçamento por execução (500 MB por padrão), executam dry runs e definem maximumBytesBilled pelo saldo disponível.
-3. **Privacidade e Proteção de Dados**: Número de logradouro residencial é omitido da API pública; a base não contém dados pessoais identificáveis (CPF/nome).
-4. **Resiliência Espacial**: Coordenadas geográficas fora do polígono do município do Rio de Janeiro ou inválidas (0,0) são tratadas com segurança mantendo o registro oficial acessível por bairro/região.
-
-### Sincronização CLI
-
-Para executar uma sincronização pontual de partição a partir do BigQuery para o PostgreSQL local:
-
-```powershell
-# Data explícita e limite de registros; confira a CLI antes de executar em produção.
-npm run sync:rio1746 --prefix back -- 2026-09-20 2000
-```
-
-Consulte [docs/integracoes/rio1746-diagnostico.md](docs/integracoes/rio1746-diagnostico.md) para a análise detalhada da estrutura da tabela e métricas de volume.
-
-## Desenvolvimento
-
-Requer Node 22.18+ e npm. Preserve os lockfiles.
+Você vai precisar de Node 22.18 ou superior, npm e Docker com Compose. Na raiz do repositório, instale as dependências e crie o arquivo de ambiente.
 
 ```powershell
 npm run install:all
 Copy-Item .env.compose.example .env.compose
-# Configure senhas e origens permitidas em .env.compose.
+```
+
+Ajuste as senhas e as origens permitidas no `.env.compose`. Depois, suba a API e o banco.
+
+```powershell
 docker compose --env-file .env.compose up --build
 ```
 
-API: `http://localhost:43001/api` (porta do host definida por `API_PORT` no `.env.compose`; dentro da rede do Compose a API continua em `api:3001`). O container aplica migrações antes de iniciar a API, sem criar contas ou dados de exemplo. Volumes preservam banco e anexos. Não use `docker compose down -v` para atualizar os serviços, pois remove os dados.
+A API fica em `http://localhost:43001/api` por padrão. O Compose aplica as migrações e começa com o banco sem chamados de exemplo e sem contas pré-criadas. Para preservar o banco e os anexos ao parar o Compose, mantenha os volumes.
 
-### Acesso, criação e encerramento de conta
-
-O login oferece e-mail/senha e acesso a `Criar conta`. O cadastro usa
-`POST /api/auth/register` com `name`, `email` e `password` (8 a 128 caracteres).
-A API cria exclusivamente uma conta cidadã, inicia a sessão e retorna HTTP 201;
-e-mail já cadastrado retorna 409. Nome e e-mail são normalizados no servidor.
-O município é confirmado posteriormente pelo fluxo de CEP, sem aceitar papel
-ou município arbitrários no cadastro. O acesso com gov.br permanece desabilitado.
-
-O encerramento de conta é garantido em conformidade com a LGPD: o morador pode apagar
-sua conta pelo aplicativo em `Meu Perfil` com confirmação em painel seguro, ou via
-`DELETE /api/auth/profile`. A exclusão remove os registros do usuário, revoga sessões em
-cascata e exclui lugares e foto de perfil nos servidores.
-
-Não há conta de teste pré-criada. O cadastro cria exclusivamente contas cidadãs.
-
-A pasta `Cadastro de conta` em `postman/fiscaliza.collection.json` verifica cadastro,
-sessão, login, duplicidade, senha inválida e rejeição de privilégios e origem.
-Execute somente contra um banco isolado de validação, pois cria uma conta:
+Copie `front/.env.example` para `front/.env`, configure `EXPO_PUBLIC_API_URL` e inicie o app.
 
 ```powershell
-postman collection run postman/fiscaliza.collection.json -i "Cadastro de conta" --env-var "baseUrl=http://localhost:43001/api" --no-report-events
+npm start
 ```
 
-Com PostgreSQL já iniciado, defina `DATABASE_URL` no ambiente do processo:
+Se estiver testando em um aparelho físico, informe um endereço de API que ele consiga acessar pela rede local. No celular, `localhost` aponta para o próprio aparelho.
+
+### Comandos úteis
+
+| Comando | Para que serve |
+| --- | --- |
+| `npm test` | Roda os testes do app |
+| `npm test --prefix back` | Roda os testes da API. Use PostgreSQL descartável para os testes de integração |
+| `npm run typecheck` | Confere os tipos do app e da API |
+| `npm run lint` | Confere o código do app e da API |
+| `npm run android` / `npm run ios` | Gera e roda o build nativo com as ferramentas da plataforma |
+| `npm run config:prebuild` | Confere a configuração do Expo |
+| `npm run export:android --prefix front -- --output-dir ../.validation/android-bundle` | Confere se o bundle Android pode ser gerado |
+| `npm run openapi --prefix back` | Gera o contrato OpenAPI da API |
+
+O app Expo fica em `front/`, a API Fastify e as migrações PostgreSQL ficam em `back/`, e os contratos TypeScript usados pelos dois ficam em `shared/`. Os lockfiles ficam em `front/` e `back/`. Rode comandos diretos do Expo dentro de `front/`.
+
+### Rodar ou atualizar só a API
+
+Se já tiver um PostgreSQL em execução, defina `DATABASE_URL` no ambiente e rode os comandos abaixo.
+
 ```powershell
 npm run migrate --prefix back
 npm start --prefix back
 ```
 
-Para autenticação com o BigQuery durante o desenvolvimento local:
-```powershell
-gcloud auth application-default login
-$env:GCP_PROJECT_ID="seu-projeto-de-faturamento"
-```
-
-Copie `front/.env.example` para `front/.env`, configure `EXPO_PUBLIC_API_URL` e execute `npm start` pela raiz. No aparelho, use um endereço de API acessível pela rede local; `localhost` aponta para o próprio aparelho.
-
-Os dois lockfiles ficam em `front/` e `back/`. Use `npm run install:all` ou `npm ci --prefix front` e `npm ci --prefix back`; não execute `npm ci` na raiz. Para comandos diretos do Expo, entre em `front/`. Argumentos do Metro também podem ser passados pela raiz: `npm start -- --clear`.
-
-- `npm run android` / `npm run ios`: build nativo do app, com SDK e ferramentas da plataforma configurados.
-- `npm run api:start`: iniciar a API local.
-- `npm run config:prebuild`: conferir a configuração Expo.
-- `npm run export:android --prefix front -- --output-dir ../.validation/android-bundle`: conferir o bundle Android sem gerar um APK.
-
-Projetos nativos gerados devem ficar em `front/android/` e `front/ios/`, ignorados pelo Git. Antes de regenerar, preserve eventuais ajustes locais de projetos antigos. Esta reorganização não muda os identificadores do app, as rotas ou os dados salvos.
-
-## Testes e Verificação
-
-- `npm test`: testes unitários e de integração locais Node.
-- `npm run typecheck`: verificação estrita de tipos do app e da API.
-- `npm run typecheck --prefix front`: tipos somente do app.
-- `npm run lint`: linter oficial Expo.
-- `npm test --prefix back`: suite de testes do backend Fastify e integração BigQuery/1746.
-- `npm run typecheck --prefix back`: verificação de tipos do backend.
-
-### Paginação dos chamados oficiais
-
-`GET /api/rio1746/calls?limit=50` preserva a resposta completa e o total. A resposta também inclui `nextCursor`. Para continuar, envie esse cursor com os mesmos filtros e `includeTotal=false`: a API retorna apenas a próxima página, com `total=null`, sem repetir a contagem. O cliente conserva o total da primeira página. Cursor de outro recorte ou combinado com `page>1` retorna HTTP 400. A paginação antiga por `page` continua disponível.
-
-A migração `0012` habilita `pg_trgm` e cria índices de busca e ordenação. Em instalações grandes, programe uma janela para a migração transacional, que pode bloquear escritas durante a construção dos índices. O usuário do banco precisa de permissão para instalar a extensão. Não execute testes de integração no banco pessoal.
-
-## Cadastros territoriais SIURB
-
-Use PostgreSQL UTF-8. Aplique migrações no banco escolhido antes de importar. Não use o banco pessoal para testes. A instalação não cria contas ou dados de exemplo; contas existentes são preservadas.
-
-```powershell
-npm run probe:siurb --prefix back
-# Após definir DATABASE_URL explicitamente e aplicar migrações:
-npm run sync:siurb --prefix back -- all
-# all importa os limites de bairro (camada 18), a única camada ativa.
-```
-
-O probe lê metadados e amostras; não equivale à extração integral. A importação é administrativa e nunca ocorre como efeito do build ou navegação. Fontes ausentes, cadastros sem nome e bairros sem vínculo são apresentados como tal. Consulte [integração SIURB](back/src/integrations/siurb/README.md) para limites, codificação e recuperação e [evidência das fontes](docs/historico/evidencias/20-siurb-fontes.md) para licença e contagens reais.
-
-Leituras públicas: /api/data-sources, /api/territorial-boundaries e seus detalhes, /api/neighborhoods/:id/overview?startDate=AAAA-MM-DD&endDate=AAAA-MM-DD. O OpenAPI gerado com npm run openapi --prefix back documenta os schemas e é publicado como artefato de validação no CI.
-
-### Atualizar a API durante testes no Expo Go
-
-O Metro atualiza o aplicativo Expo; ele não recompila a API que está em Docker. Após mudanças no backend, atualize somente esse serviço usando o mesmo arquivo de ambiente da instalação:
+Se estiver usando Docker, reconstrua só a API depois de alterar o backend.
 
 ```powershell
 docker compose --env-file .env.compose up -d --build --no-deps api
-# Na primeira disponibilização dos limites de bairro:
-docker compose --env-file .env.compose exec api node dist/back/src/siurb-cli.js all
 ```
 
-A inicialização aplica migrações, sem criar contas ou dados de exemplo. Não use down -v para atualizar. GET /api/data-sources e /api/territorial-boundaries devem responder sem login; HTTP 401 nessas rotas pode indicar um serviço antigo. Verifique pelo endereço de API configurado no aparelho, não somente pela API isolada de validação.
+O Metro recarrega o app. A atualização da API no Docker é feita pelo comando acima.
+
+## De onde vêm os dados
+
+A API lê do PostgreSQL. O servidor importa os chamados do BigQuery por partição diária, com estimativa de custo e limite de bytes por execução. Quando um chamado chega com coordenadas inválidas, o registro continua acessível pelo bairro, quando informado.
+
+Para trazer dados do 1746 ao ambiente local, configure o acesso ao BigQuery e use um projeto de faturamento autorizado. O exemplo importa uma partição explícita, com limite de 2.000 registros.
+
+```powershell
+gcloud auth application-default login
+$env:GCP_PROJECT_ID="seu-projeto-de-faturamento"
+npm run sync:rio1746 --prefix back -- 2026-09-20 2000
+```
+
+Para consultar a fonte de limites de bairros e fazer uma importação local, aponte `DATABASE_URL` para o banco desejado e aplique as migrações primeiro.
+
+```powershell
+npm run probe:siurb --prefix back
+npm run sync:siurb --prefix back -- all
+```
+
+O primeiro comando consulta metadados e amostras. O segundo importa a camada de limites de bairros do SIURB. Veja detalhes de acesso, cobertura, licenças e critérios nas [fontes de dados](docs/fontes-de-dados.md), na [integração 1746](back/src/integrations/rio1746/README.md), na [integração SIURB](back/src/integrations/siurb/README.md) e na [classificação de zeladoria](docs/classificacao-zeladoria.md).
+
+## Onde encontrar mais detalhes
+
+- [Produto](PRODUCT.md) e [guia visual do app](front/DESIGN.md) para entender as jornadas e a interface.
+- [Arquitetura](docs/arquitetura.md) e [decisões](docs/decisoes.md) para consultar os fluxos de dados e os contratos.
+- [CI e merge](.github/CI.md) e [publicação da API](deploy/README.md) para acompanhar a validação e a release.
+- [Fluxo de contribuição](docs/fluxo-com-agentes.md) e [pendências](docs/backlog/pendencias.md) para trabalhar no projeto.
+- [Histórico do projeto](docs/historico/README.md) e [evidências do artigo](docs/artigo/README.md) para consultar relatórios, planos e medições.
