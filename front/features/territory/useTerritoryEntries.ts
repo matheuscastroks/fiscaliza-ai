@@ -1,45 +1,35 @@
 import { useMemo } from 'react';
-import { chooseTerritorialEntries } from './selectors';
-import { entryLocation, entryToMarker, type Entry } from '@/components/territory/TerritoryPreviewCard';
+import { entryLocation, entryToMarker } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 import type { MapMarker } from '@/components/ui/MapboxMapView';
 import type { useTerritoryQueries } from './useTerritoryQueries';
 
-type Queries = Pick<ReturnType<typeof useTerritoryQueries>, 'officialCalls' | 'layers' | 'areaOnly' | 'selectedId' | 'focusedCallQuery' | 'selectedCluster'> & { selectedCallQuery?: { data?: import('@/shared/contracts').OfficialCall } };
+const NO_CALLS: OfficialCall[] = [];
+
+type Queries = Pick<ReturnType<typeof useTerritoryQueries>, 'officialCalls' | 'areaOnly' | 'selectedId' | 'focusedCallQuery'> & { selectedCallQuery?: { data?: OfficialCall } };
 
 /** Deriva lista, seleção e marcadores a partir do mesmo recorte e das páginas carregadas. */
 export function useTerritoryEntries(q: Queries) {
-  const { officialCalls, layers, areaOnly, selectedId, focusedCallQuery, selectedCluster } = q;
-  const entries = useMemo<Entry[]>(
-    () => chooseTerritorialEntries(officialCalls.data?.calls || [], layers),
-    [officialCalls.data?.calls, layers],
-  );
-
+  const { officialCalls, areaOnly, selectedId, focusedCallQuery } = q;
+  const entries = officialCalls.data?.calls ?? NO_CALLS;
   const unlocated = useMemo(() => entries.filter((entry) => !entryLocation(entry)), [entries]);
   const located = useMemo(() => entries.filter((entry) => Boolean(entryLocation(entry))), [entries]);
   const listed = areaOnly ? located : entries;
 
-  const selectedEntry = useMemo<Entry | null>(() => {
+  const selectedEntry = useMemo<OfficialCall | null>(() => {
     if (!selectedId) return null;
-    const fromEntries = entries.find((entry) => entry.item.id === selectedId);
+    const fromEntries = entries.find((entry) => entry.id === selectedId);
     if (fromEntries) return fromEntries;
-    const off = officialCalls.data?.calls?.find((item) => item.id === selectedId);
-    if (off) return { type: 'official' as const, item: off };
     if (
       focusedCallQuery.data &&
       (focusedCallQuery.data.id === selectedId ||
         focusedCallQuery.data.externalId === selectedId)
     ) {
-      return { type: 'official' as const, item: focusedCallQuery.data };
+      return focusedCallQuery.data;
     }
-    if (q.selectedCallQuery?.data?.id === selectedId) return { type: 'official', item: q.selectedCallQuery.data };
+    if (q.selectedCallQuery?.data?.id === selectedId) return q.selectedCallQuery.data;
     return null;
-  }, [q.selectedCallQuery?.data, selectedId, entries, officialCalls.data?.calls, focusedCallQuery.data]);
-
-  const selectedClusterEntries = useMemo<Entry[]>(() => {
-    if (!selectedCluster || selectedCluster.ids.length === 0) return [];
-    const idSet = new Set(selectedCluster.ids);
-    return entries.filter((entry) => idSet.has(entry.item.id));
-  }, [selectedCluster, entries]);
+  }, [q.selectedCallQuery?.data, selectedId, entries, focusedCallQuery.data]);
 
   const totalCalls = officialCalls.data?.total ?? listed.length;
   const hasMoreCalls = Boolean(officialCalls.hasNextPage);
@@ -50,13 +40,13 @@ export function useTerritoryEntries(q: Queries) {
   }, [located]);
 
   const allMapMarkers = useMemo(() => {
-    if (!selectedEntry || mapMarkers.some((m) => m.id === selectedEntry.item.id)) {
+    if (!selectedEntry || mapMarkers.some((m) => m.id === selectedEntry.id)) {
       return mapMarkers;
     }
     const extra = entryToMarker(selectedEntry);
     return extra ? [...mapMarkers, extra] : mapMarkers;
   }, [mapMarkers, selectedEntry]);
 
-  return { entries, unlocated, located, listed, selectedEntry, selectedClusterEntries,
+  return { entries, unlocated, located, listed, selectedEntry,
     totalCalls, hasMoreCalls, dataReady, allMapMarkers };
 }

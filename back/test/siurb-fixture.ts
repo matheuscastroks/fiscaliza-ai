@@ -79,7 +79,7 @@ export async function siurbFixture() {
       });
     if (url.searchParams.has('objectIds')) {
       const ids = url.searchParams.get('objectIds')!.split(',').map(Number);
-      if (state.fault === 'last-batch' && ids.length < 500)
+      if (state.fault === 'last-batch' && ids.includes(Number(rows.at(-1)?.properties[layer.oid])))
         return send({ error: { code: 503 } }, 503);
       return send({
         type: 'FeatureCollection',

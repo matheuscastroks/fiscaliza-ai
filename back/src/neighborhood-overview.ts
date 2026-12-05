@@ -5,7 +5,6 @@ import { officialCalls } from './schema.js';
 import { territorialBoundaryAliases } from './territorial-schema.js';
 import type { NeighborhoodOverview } from '../../shared/contracts.js';
 import { assertValidPartitionDate } from './integrations/rio1746/queries.js';
-import { getPublicSyncStatus } from './integrations/rio1746/sync.js';
 import { normalizedName } from './integrations/siurb/mapper.js';
 import {
   failPublic,
@@ -13,7 +12,7 @@ import {
   getPublicSources,
 } from './public-data-repository.js';
 import { zeladoriaCondition } from './explorable-calls.js';
-import { queryOfficialOverview, queryOpenedRange } from './official-call-overview.js';
+import { queryOpenedRange } from './official-call-overview.js';
 
 export function officialDateConditions(start?: string, end?: string): SQL[] {
   const result: SQL[] = [];
@@ -101,6 +100,7 @@ export async function officialTerritoryScope(db: ReadDatabase, id: string) {
   if (trusted.length)
     checks.push(inArray(officialCalls.neighborhoodId, trusted));
   return {
+    boundary,
     confirmed: checks.length > 0,
     where: checks.length
       ? and(eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID), or(...checks))!
@@ -115,16 +115,24 @@ export async function getNeighborhoodOverview(
   endDate: string,
 ): Promise<NeighborhoodOverview> {
   const dates = officialDateConditions(startDate, endDate);
-  const boundary = await getBoundaryRecord(db, id);
   const scope = await officialTerritoryScope(db, id);
+  const { boundary } = scope;
   const sources = await getPublicSources(db);
-  const status = await getPublicSyncStatus(db);
-  // O panorama conta só a zeladoria, como o Explorar.
-  const zeladoria = await zeladoriaCondition(db);
-  const available = await queryOpenedRange(db, and(scope.where, zeladoria));
-  const selected = await queryOfficialOverview(db, and(scope.where, zeladoria, ...dates));
   const source = sources.find((source) => source.sourceId === 'rio1746');
   const known = scope.confirmed && source?.state !== 'unavailable';
+  const where = scope.confirmed ? and(scope.where, await zeladoriaCondition(db)) : undefined;
+  const available = scope.confirmed ? await queryOpenedRange(db, where) : null;
+  const selected = known ? await db
+    .select({
+      type: officialCalls.serviceType,
+      count: sql<number>`count(*)::int`,
+      total: sql<number>`sum(count(*)) over ()::int`,
+    })
+    .from(officialCalls)
+    .where(and(where, ...dates))
+    .groupBy(officialCalls.serviceType)
+    .orderBy(sql`count(*) desc`)
+    .limit(10) : [];
   return {
     neighborhood: {
       id: boundary.id,
@@ -133,19 +141,15 @@ export async function getNeighborhoodOverview(
     },
     sources,
     calls: {
-      total: known ? selected.totalCalls : null,
-      topServices: known ? selected.topServices : [],
+      total: known ? (selected[0]?.total ?? 0) : null,
+      topServices: selected.map(({ type, count }) => ({ type, count })),
       requestedStart: startDate,
       requestedEnd: endDate,
-      availableStart: scope.confirmed
-        ? (available.minOpenedAt?.slice(0, 10) ?? null)
-        : null,
-      availableEnd: scope.confirmed
-        ? (available.maxOpenedAt?.slice(0, 10) ?? null)
-        : null,
+      availableStart: available?.minOpenedAt?.slice(0, 10) ?? null,
+      availableEnd: available?.maxOpenedAt?.slice(0, 10) ?? null,
       // A complete partition import does not prove a continuous historical series.
       coverage:
-        status?.latestRun?.coverage === 'partial' ? 'partial' : 'unknown',
+        source?.coverage === 'partial' ? 'partial' : 'unknown',
     },
   };
 }

@@ -68,3 +68,34 @@ test('map validates viewport before touching the database', async () => {
     assert.equal(response.statusCode, 400, response.body);
   } finally { await app.close(); }
 });
+
+test('PostgreSQL: panning keeps the same spatial cells for the same visible calls', { skip: !process.env.DATABASE_URL }, async (t) => {
+  const { db, pool } = database();
+  const fixture = 'map-pan-fixture';
+  t.after(async () => {
+    await pool.query('DELETE FROM official_calls WHERE service_type = $1', [fixture]);
+    await pool.end();
+  });
+  const degreesPerPixel = 360 / (512 * 2 ** 14);
+  const longitude = -43.2;
+  await pool.query(
+    `INSERT INTO official_calls (id, external_id, service_type, service_subtype, opened_at, latitude, longitude)
+    SELECT 'map-pan-' || n, 'map-pan-' || n, $1, 'fixture', now(), -22.9, $2::float8 + n * $3::float8
+    FROM generate_series(0, 5) n`,
+    [fixture, longitude, degreesPerPixel],
+  );
+  const filter = eq(officialCalls.serviceType, fixture);
+  const view = (offset: number) => ({
+    north: -22.88, south: -22.92,
+    west: longitude + offset * degreesPerPixel,
+    east: longitude + (offset + 384) * degreesPerPixel,
+  });
+  const first = await queryOfficialMap(db, filter, view(-120));
+  const shifted = await queryOfficialMap(db, filter, view(-117));
+  assert.equal(first.visibleTotal, 6);
+  assert.equal(shifted.visibleTotal, 6);
+  assert.deepEqual(shifted.cells, first.cells);
+  const clipped = await queryOfficialMap(db, filter, view(2.5));
+  assert.equal(clipped.visibleTotal, 3);
+  assert.equal(clipped.cells.reduce((total, cell) => total + cell.count, 0), 3);
+});

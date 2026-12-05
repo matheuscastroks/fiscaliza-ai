@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TerritoryClusterCarousel } from '@/components/territory/TerritoryClusterCarousel';
-import type { Entry } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 
 jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: number) => ({ value }),
@@ -8,14 +8,14 @@ jest.mock('react-native-reanimated', () => ({
 }));
 
 jest.mock('@/components/territory/TerritoryPreviewCard', () => ({
-  TerritoryCardContent: ({ entry, onOpen }: { entry: Entry; onOpen: (value: Entry) => void }) => {
+  TerritoryCardContent: ({ entry, onOpen }: { entry: OfficialCall; onOpen: (value: OfficialCall) => void }) => {
     const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
     return <Pressable accessibilityRole="button" accessibilityLabel="Ver detalhes" onPress={() => onOpen(entry)} />;
   },
 }));
 
 it('mostra um chamado em cartão único com ações de detalhe, fechar e voltar ao grupo', async () => {
-  const entry = { type: 'official', item: { id: 'chamado' } } as Entry;
+  const entry = { id: 'chamado' } as OfficialCall;
   const props = {
     entries: [entry], total: 1, loading: false, error: false, offline: false, bottomOffset: 80,
     onHeightChange: jest.fn(), onOpen: jest.fn(), onClose: jest.fn(), onBack: jest.fn(), onRetry: jest.fn(),

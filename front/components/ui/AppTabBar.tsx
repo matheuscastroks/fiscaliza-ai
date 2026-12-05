@@ -39,7 +39,6 @@ export type AppTabBarProps = Parameters<
   NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>
 >[0];
 
-export type FloatingGlassTabBarProps = AppTabBarProps;
 
 const VISIBLE = new Set([
   'TerritoryScreen',
@@ -295,7 +294,6 @@ export function AppTabBar({
 }
 
 // Alias para retrocompatibilidade
-export const FloatingGlassTabBar = AppTabBar;
 
 const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
   StyleSheet.create({

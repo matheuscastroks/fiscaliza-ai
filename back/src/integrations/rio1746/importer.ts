@@ -214,35 +214,37 @@ async function importPages(
           updatedAt: new Date(),
         }));
 
-        const previous = await tx
-          .select({
-            externalId: officialCalls.externalId,
-            status: officialCalls.officialStatus,
-            situation: officialCalls.officialSituation,
-            closedAt: officialCalls.closedAt,
-          })
-          .from(officialCalls)
-          .where(
-            inArray(
-              officialCalls.externalId,
-              chunk.map((c) => c.externalId),
-            ),
-          );
-        const before = new Map(previous.map((row) => [row.externalId, row]));
-        for (const c of chunk) {
-          const old = before.get(c.externalId);
-          if (
-            old !== undefined &&
-            (old.status !== c.officialStatus ||
-              old.situation !== c.officialSituation ||
-              (old.closedAt !== null) !== Boolean(c.closedAt))
-          )
-            pageChanges.push({
-              callId: c.id,
-              serviceType: c.serviceType,
-              status: c.officialStatus,
-              situation: c.officialSituation,
-            });
+        if (normalizedOptions.onStatusChanges) {
+          const previous = await tx
+            .select({
+              externalId: officialCalls.externalId,
+              status: officialCalls.officialStatus,
+              situation: officialCalls.officialSituation,
+              closedAt: officialCalls.closedAt,
+            })
+            .from(officialCalls)
+            .where(
+              inArray(
+                officialCalls.externalId,
+                chunk.map((c) => c.externalId),
+              ),
+            );
+          const before = new Map(previous.map((row) => [row.externalId, row]));
+          for (const c of chunk) {
+            const old = before.get(c.externalId);
+            if (
+              old !== undefined &&
+              (old.status !== c.officialStatus ||
+                old.situation !== c.officialSituation ||
+                (old.closedAt !== null) !== Boolean(c.closedAt))
+            )
+              pageChanges.push({
+                callId: c.id,
+                serviceType: c.serviceType,
+                status: c.officialStatus,
+                situation: c.officialSituation,
+              });
+          }
         }
 
         const upsertedRows = await tx

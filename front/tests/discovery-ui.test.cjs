@@ -144,7 +144,7 @@ test('map preview separates saving, closing and opening, and clears stale errors
     '@/features/city/CityUI': { kindLabel: {}, statusLabel: {} },
     '@/stores/followStore': { useFollowStore: (select) => select(store) },
   });
-  const props = { entry: { type: 'official', item: fixture }, onOpen: () => opened++, onClose: () => closed++ };
+  const props = { entry: fixture, onOpen: () => opened++, onClose: () => closed++ };
   let tree = nodes(ui.render('TerritoryCardContent', props));
   tree.find((n) => n.props?.accessibilityRole === 'checkbox').props.onPress();
   await new Promise(setImmediate);
@@ -156,7 +156,7 @@ test('map preview separates saving, closing and opening, and clears stale errors
   assert.equal(opened, 0);
   tree.find((n) => n.props?.accessibilityLabel?.startsWith('Ver detalhes de')).props.onPress();
   assert.equal(opened, 1);
-  tree = nodes(ui.render('TerritoryCardContent', { ...props, entry: { type: 'official', item: { ...fixture, id: 'call-2' } }, hideClose: true }));
+  tree = nodes(ui.render('TerritoryCardContent', { ...props, entry: { ...fixture, id: 'call-2' }, hideClose: true }));
   assert.ok(!tree.some((n) => n.props?.accessibilityRole === 'alert'));
   assert.ok(!tree.some((n) => n.props?.onPress === props.onClose));
 });

@@ -11,7 +11,8 @@ import Animated, {
 import { useState } from 'react';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
-import { TerritoryCardContent, type Entry } from './TerritoryPreviewCard';
+import { TerritoryCardContent } from './TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
 import type { ElevationTokens } from '@/theme/elevation';
@@ -26,14 +27,14 @@ const SHADOW_ROOM = spacing.xl;
 const GAP = spacing.xs;
 
 interface Props {
-  entries: Entry[];
+  entries: OfficialCall[];
   total: number;
   loading: boolean;
   error: boolean;
   offline: boolean;
   bottomOffset: number;
   onHeightChange: (height: number) => void;
-  onOpen: (entry: Entry) => void;
+  onOpen: (entry: OfficialCall) => void;
   onClose: () => void;
   onBack?: () => void;
   onRetry: () => void;
@@ -97,7 +98,7 @@ export function TerritoryClusterCarousel({ entries, total, loading, error, offli
         accessibilityLabel={`${total} chamados neste ponto. Arraste para o lado para ver os outros.`}
       >
         {entries.map((entry, i) => (
-          <StackedCard key={entry.type + ':' + entry.item.id} index={i} scrollX={scrollX} width={cardWidth}>
+          <StackedCard key={entry.id} index={i} scrollX={scrollX} width={cardWidth}>
             <View style={styles.card}>
               <TerritoryCardContent entry={entry} onOpen={onOpen} hideClose />
             </View>

@@ -4,12 +4,14 @@ import { parseRadiusFilter, radiusDistanceMeters } from '../src/official-call-ra
 import { buildApp } from '../src/app.js';
 import { database } from '../src/db.js';
 
-test('radius requires a complete valid triple and excludes other geographic scopes', () => {
+test('radius requires a complete valid triple and accepts only a complete optional clip', () => {
   assert.equal(parseRadiusFilter({}), undefined);
   const valid = { centerLatitude: '-22.91', centerLongitude: '-43.18', radiusMeters: '1000' };
   for (const radius of [500, 1000, 2000, 5000]) {
     assert.equal(parseRadiusFilter({ ...valid, radiusMeters: String(radius) })?.radiusMeters, radius);
   }
+  assert.deepEqual(parseRadiusFilter({ ...valid, north: '-22.9', south: '-22.9', east: '-43.18', west: '-43.18' })?.clip,
+    { north: -22.9, south: -22.9, east: -43.18, west: -43.18 });
   for (const query of [
     { centerLatitude: '-22.91' }, { ...valid, centerLongitude: '' },
     { ...valid, centerLatitude: 'NaN' }, { ...valid, centerLatitude: 'Infinity' },
@@ -17,6 +19,9 @@ test('radius requires a complete valid triple and excludes other geographic scop
     { ...valid, radiusMeters: '1000m' }, { ...valid, radiusMeters: '750' },
     { ...valid, bairro: 'Centro' }, { ...valid, neighborhoodId: 'x' },
     { ...valid, north: '-22' },
+    { ...valid, north: '-22abc', south: '-23', east: '-43', west: '-44' },
+    { ...valid, north: '-23', south: '-22', east: '-43', west: '-44' },
+    { ...valid, north: '91', south: '-22', east: '-43', west: '-44' },
   ]) assert.throws(() => parseRadiusFilter(query), { statusCode: 400 });
 });
 
@@ -43,6 +48,19 @@ test('radius is applied before count and cursor pages and preserves neighborhood
   assert.equal((await app.inject({ url: url.replace('radiusMeters=1000', 'radiusMeters=500') + '&cursor=' + first.nextCursor })).statusCode, 400);
   assert.equal((await app.inject({ url: url + '&bairro=Centro' })).statusCode, 400);
   assert.equal((await app.inject({ url: url.replace('centerLatitude=-22.91', 'centerLatitude=0') })).statusCode, 422);
+  const clipUrl = url.replace('limit=2', 'limit=1') + '&north=-22.901&south=-22.909&east=-43.171&west=-43.19';
+  const clipped = await app.inject({ url: clipUrl });
+  assert.equal(clipped.statusCode, 200, clipped.body);
+  const clippedFirst = clipped.json().data;
+  assert.equal(clippedFirst.total, 2);
+  const clippedSecond = (await app.inject({ url: clipUrl + '&cursor=' + clippedFirst.nextCursor })).json().data;
+  assert.deepEqual([...clippedFirst.calls, ...clippedSecond.calls].map((call) => call.id).sort(),
+    ['entorno-fixture-r2', 'entorno-fixture-r3']);
+  assert.equal((await app.inject({ url: clipUrl.replace('north=-22.901', 'north=-22.900') + '&cursor=' + clippedFirst.nextCursor })).statusCode, 400);
+
+  const exact = await app.inject({ url: url + '&north=-22.91&south=-22.91&east=-43.18&west=-43.18' });
+  assert.equal(exact.statusCode, 200, exact.body);
+  assert.deepEqual(exact.json().data.calls.map((call: { id: string }) => call.id), ['entorno-fixture-r1']);
   const neighborhood = (await app.inject({ url: '/api/rio1746/calls?subtipo=entorno-fixture&bairro=Entorno%20fixture' })).json().data;
   assert.equal(neighborhood.total, 5); assert.ok(neighborhood.calls.some((x: { latitude: number | null }) => x.latitude === null));
 });

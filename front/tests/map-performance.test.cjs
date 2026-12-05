@@ -24,7 +24,7 @@ test('summary separates runs and variants and never turns missing frames into ze
   assert.equal(android[0].frame.p95Ms, 1200);
 });
 
-function load(enabled = true, variant = 'baseline') {
+function load(enabled = true) {
   let clock = 0;
   const mod = { exports: {} };
   const logs = [];
@@ -33,7 +33,7 @@ function load(enabled = true, variant = 'baseline') {
   }).outputText, {
     exports: mod.exports, module: mod,
     performance: { now: () => clock },
-    process: { env: { EXPO_PUBLIC_MAP_PERF: enabled ? '1' : '0', EXPO_PUBLIC_MAP_PERF_VARIANT: variant } },
+    process: { env: { EXPO_PUBLIC_MAP_PERF: enabled ? '1' : '0' } },
     console: { info: (...args) => logs.push(args) },
   });
   return { ...mod.exports, logs, tick: (ms) => { clock += ms; } };
@@ -89,14 +89,12 @@ test('screen lifecycle closes each visit and preserves a newly started list-to-m
   render(true, false);
   assert.equal(perf.readMapPerformanceEvents().filter(e => e.event === 'start').at(-1).origin, 'focus-only');
 });
-test('map diagnostics are opt-in and experiments cannot affect normal builds', () => {
-  const perf = load(false, 'unfrozen');
+test('map diagnostics are opt-in', () => {
+  const perf = load(false);
   perf.beginMapTrace('tab');
   perf.mapPerformanceEvent('focus');
   assert.equal(perf.mapTraceId(), null);
   assert.equal(perf.logs.length, 0);
-  assert.equal(perf.mapPerformanceVariant, 'baseline');
-  assert.equal(load(true, 'invalid').mapPerformanceVariant, 'baseline');
 });
 test('map traces measure navigation and deduplicate frame callbacks', () => {
   const perf = load();

@@ -204,11 +204,12 @@ export async function buildApp(
         if (req.raw.aborted || req.raw.socket.destroyed)
           throw fail(499, 'Request aborted.');
         const [fresh] = await db
-          .select()
+          .select({ user: users, municipality: municipalities.data })
           .from(users)
+          .leftJoin(municipalities, eq(municipalities.id, users.municipalityId))
           .where(eq(users.id, userId));
         if (!fresh) throw fail(401, 'Sessao expirada.');
-        req.user = await hydrate(fresh);
+        req.user = { ...publicUser(fresh.user), municipality: fresh.municipality };
         if (!isAccountPath(req.url.split('?')[0])) municipalityId(req);
         if (req.raw.aborted || req.raw.socket.destroyed)
           throw fail(499, 'Request aborted.');
@@ -295,9 +296,10 @@ export async function buildApp(
     const token = bearer || req.cookies[sessionCookie(req)];
     if (token) {
       const [row] = await db
-        .select({ user: users, expiresAt: sessions.expiresAt })
+        .select({ user: users, expiresAt: sessions.expiresAt, municipality: municipalities.data })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(municipalities, eq(municipalities.id, users.municipalityId))
         .where(
           and(
             eq(sessions.tokenHash, tokenHash(token)),
@@ -305,7 +307,7 @@ export async function buildApp(
           ),
         );
       if (row) {
-        req.user = await hydrate(row.user);
+        req.user = { ...publicUser(row.user), municipality: row.municipality };
         req.sessionToken = token;
         // Sessão em uso não vence: quando passa da metade, ganha mais 7 dias.
         if (row.expiresAt.getTime() - Date.now() < SESSION_RENEW_BELOW_MS) {
@@ -397,7 +399,7 @@ export async function buildApp(
     schema: { string, object, images },
   });
 
-  registerOfficialCallsRoutes(app, db, ok, fail, cache);
+  registerOfficialCallsRoutes(app, db, cache);
   registerPublicDataRoutes(app, db, cache);
 
 

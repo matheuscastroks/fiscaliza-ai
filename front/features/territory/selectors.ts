@@ -1,11 +1,4 @@
 import type { SourceCoverage } from '../../../shared/public-data.ts';
-/** O Explorar mostra só chamados 1746 de zeladoria. */
-export type TerritoryLayer = 'official';
-export function chooseTerritorialEntries<C>(calls: C[], layers: TerritoryLayer[]) {
-  return layers.includes('official')
-    ? calls.map((item) => ({ type: 'official' as const, item }))
-    : [];
-}
 export function resolveNeighborhood<T extends { id: string; name: string }>(
   name: string,
   options: T[],
@@ -44,22 +37,6 @@ export const TERRITORY_PERIOD_OPTIONS = [
   { value: '30', label: 'Últimos 30 dias' },
   { value: 'all', label: 'Qualquer data' },
 ];
-
-export function computeRegionBounds(r: {
-  latitude: number;
-  longitude: number;
-  latitudeDelta?: number;
-  longitudeDelta?: number;
-}) {
-  const latSpan = Math.max(0.008, r.latitudeDelta || 0.08);
-  const lngSpan = Math.max(0.008, r.longitudeDelta || 0.08);
-  return {
-    north: r.latitude + latSpan / 2,
-    south: r.latitude - latSpan / 2,
-    east: r.longitude + lngSpan / 2,
-    west: r.longitude - lngSpan / 2,
-  };
-}
 
 export function computeOverviewRegion<T extends { latitude: number; longitude: number }>(
   points: T[],

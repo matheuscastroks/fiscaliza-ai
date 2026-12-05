@@ -104,6 +104,25 @@ function mergeCells(anchor: SpatialCell, other: SpatialCell): SpatialCell {
   };
 }
 
+function compareCells(a: SpatialCell, b: SpatialCell) {
+  return b.count - a.count || (a.key < b.key ? -1 : Number(a.key > b.key));
+}
+
+function groupCoincidentCells(cells: readonly SpatialCell[]): SpatialCell[] {
+  const byPoint = new Map<string, SpatialCell>();
+  const groups: SpatialCell[] = [];
+  for (const cell of cells) {
+    if (cell.north !== cell.south || cell.east !== cell.west) {
+      groups.push(cell);
+      continue;
+    }
+    const key = `${cell.latitude}:${cell.longitude}`;
+    const same = byPoint.get(key);
+    byPoint.set(key, same ? mergeCells(same, cell) : cell);
+  }
+  return [...groups, ...byPoint.values()];
+}
+
 /**
  * Groups only overlapping markers, including server cells that already represent multiple calls.
  * Groups of up to `ungroupedMax` calls go back to one pin per call (see splitSmallGroup).
@@ -113,7 +132,9 @@ export function clusterSpatialCells(cells: TypedMapCell[], zoom: number, iconFor
   const worldSize = 512 * 2 ** zoom;
   const buckets = new Map<string, Set<ProjectedCell>>();
   const visible = new Set<ProjectedCell>();
-  const ordered = cells.slice().sort((a, b) => b.count - a.count || (a.key < b.key ? -1 : Number(a.key > b.key)));
+  const sorted = cells.slice().sort(compareCells);
+  const grouped = groupCoincidentCells(sorted);
+  const ordered = grouped.length === sorted.length ? sorted : grouped.sort(compareCells);
   const overlapping = (marker: ProjectedCell) => {
     const col = Math.floor(marker.x / BUCKET_SIZE);
     const row = Math.floor(marker.y / BUCKET_SIZE);
@@ -162,13 +183,7 @@ export function clusterSpatialCells(cells: TypedMapCell[], zoom: number, iconFor
  */
 function splitSmallGroup(cell: SpatialCell, ungroupedMax: number): SpatialCell[] {
   if (!cell.members || cell.count > ungroupedMax) return [cell];
-  const byPoint = new Map<string, SpatialCell>();
-  for (const member of cell.members as SpatialCell[]) {
-    const key = `${member.latitude}:${member.longitude}`;
-    const same = byPoint.get(key);
-    byPoint.set(key, same ? mergeCells(same, member) : member);
-  }
-  return Array.from(byPoint.values());
+  return groupCoincidentCells(cell.members as SpatialCell[]);
 }
 
 /** Os identificadores de células da API são relativos à janela da consulta. */

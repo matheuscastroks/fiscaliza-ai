@@ -10,10 +10,10 @@ export const CLUSTER_MAX_ZOOM = 17;
 
 export type ClusterAction = 'carousel' | 'list' | 'zoom';
 
-export function clusterAction(count: number, zoom: number | undefined): ClusterAction {
+export function clusterAction(count: number, zoom: number | undefined, coincident = false): ClusterAction {
   if (count <= CLUSTER_CAROUSEL_MAX) return 'carousel';
   if (count <= CLUSTER_LIST_MAX) return 'list';
-  return (zoom ?? 0) >= CLUSTER_MAX_ZOOM ? 'list' : 'zoom';
+  return coincident || (zoom ?? 0) >= CLUSTER_MAX_ZOOM ? 'list' : 'zoom';
 }
 
 export function clusterZoomTarget(zoom: number | undefined) {

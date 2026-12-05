@@ -13,43 +13,36 @@ import { useFollowStore } from '@/stores/followStore';
 import { resolveServiceCategoryTheme } from '@/features/city/officialCategoryThemes';
 import { callMarkerIcon } from '@/features/territory/markerIcons';
 
-export type Entry = { type: 'official'; item: OfficialCall };
-
-export function entryLocation(entry: Entry) {
-  if (entry.type === 'official') {
-    const item = entry.item;
-    return item.latitude != null &&
-      item.longitude != null &&
-      Number.isFinite(item.latitude) &&
-      Number.isFinite(item.longitude) &&
-      Math.abs(item.latitude) <= 90 &&
-      Math.abs(item.longitude) <= 180
-      ? { latitude: item.latitude, longitude: item.longitude }
-      : undefined;
-  }
-  return undefined;
+export function entryLocation(entry: OfficialCall) {
+  return entry.latitude != null &&
+    entry.longitude != null &&
+    Number.isFinite(entry.latitude) &&
+    Number.isFinite(entry.longitude) &&
+    Math.abs(entry.latitude) <= 90 &&
+    Math.abs(entry.longitude) <= 180
+    ? { latitude: entry.latitude, longitude: entry.longitude }
+    : undefined;
 }
 
-export function entryToMarker(entry: Entry): MapMarker | null {
-  if (entry.type !== 'official') return null;
+export function entryToMarker(entry: OfficialCall): MapMarker | null {
   const point = entryLocation(entry);
   return point
     ? {
-        id: entry.item.id,
+        id: entry.id,
         latitude: point.latitude,
         longitude: point.longitude,
-        title: `1746 · ${entry.item.serviceSubtype || entry.item.serviceType}`,
+        title: `1746 · ${entry.serviceSubtype || entry.serviceType}`,
         // Cor e ícone da categoria geral do tipo; a situação aparece na prévia.
-        color: resolveServiceCategoryTheme(entry.item.serviceType, entry.item.serviceSubtype).color,
-        icon: callMarkerIcon(entry.item),
+        color: resolveServiceCategoryTheme(entry.serviceType, entry.serviceSubtype).color,
+        icon: callMarkerIcon(entry),
         kind: 'official',
       }
     : null;
 }
 
 interface TerritoryPreviewCardProps {
-  entry: Entry;
-  onOpen: (entry: Entry) => void;
+  entry: OfficialCall;
+  onOpen: (entry: OfficialCall) => void;
   onClose: () => void;
   bottomOffset?: number;
   embedded?: boolean;
@@ -61,14 +54,14 @@ export function TerritoryCardContent({
   onClose,
   hideClose = false,
 }: {
-  entry: Entry;
-  onOpen: (entry: Entry) => void;
+  entry: OfficialCall;
+  onOpen: (entry: OfficialCall) => void;
   onClose?: () => void;
   hideClose?: boolean;
 }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const officialId = entry.type === 'official' ? entry.item.id : '';
+  const officialId = entry.id;
   const saved = useFollowStore((s) =>
     officialId ? s.savedCalls.some((c) => c.id === officialId) : false,
   );
@@ -89,12 +82,11 @@ export function TerritoryCardContent({
       </Pressable>
     ) : null;
 
-  const official = entry.item;
+  const official = entry;
   const d = describeCall(official, colors);
   const { title, locationText: address } = d;
 
   const save = async () => {
-    if (!official) return;
     setFailedId(null);
     try {
       if (!(await toggleSavedCall(official))) setFailedId(official.id);

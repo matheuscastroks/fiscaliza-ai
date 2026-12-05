@@ -11,15 +11,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { TerritoryListRow } from '@/components/territory/TerritoryListRow';
-import type { Entry } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 import { createCityStyles } from '@/features/city/CityUI';
 import { ScreenState } from '@/components/ui/ScreenState';
 import { AppEmptyState } from '@/components/ui/AppEmptyState';
-import type { TerritoryLayer } from '@/features/territory/selectors';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 import { spacing } from '@/theme/spacing';
 
-const entryKey = (entry: Entry) => entry.type + ':' + entry.item.id;
+const entryKey = (entry: OfficialCall) => entry.id;
 
 function TerritoryRowSeparator() {
   const { colors } = useTheme();
@@ -33,20 +32,19 @@ export interface TerritoryListViewProps {
   onRetryMap?: () => void;
   onBackToMap?: () => void;
   onTapOutsideSearch: () => void;
-  listRef: React.RefObject<FlatList<Entry> | null>;
+  listRef: React.RefObject<FlatList<OfficialCall> | null>;
   listOffsetRef: React.MutableRefObject<number>;
   restoreListOffsetRef: React.MutableRefObject<boolean>;
-  listed: Entry[];
+  listed: OfficialCall[];
   unlocatedCount: number;
   areaOnly: boolean;
-  layers: TerritoryLayer[];
   totalCalls: number;
   hasMoreCalls: boolean;
   dataReady: boolean;
   refreshing: boolean;
   onRefresh: () => void;
-  onOpenEntry: (entry: Entry) => void;
-  onLocateEntry?: (entry: Entry) => void;
+  onOpenEntry: (entry: OfficialCall) => void;
+  onLocateEntry?: (entry: OfficialCall) => void;
   onResetFilters: () => void;
   officialQuery: {
     isLoading: boolean;
@@ -72,7 +70,6 @@ function TerritoryListViewComponent({
   listed,
   unlocatedCount,
   areaOnly,
-  layers,
   totalCalls,
   hasMoreCalls,
   dataReady,
@@ -89,7 +86,7 @@ function TerritoryListViewComponent({
   const cityStyles = useThemedStyles(createCityStyles);
 
   const renderEntry = useCallback(
-    ({ item }: { item: Entry }) => (
+    ({ item }: { item: OfficialCall }) => (
       <TerritoryListRow
         entry={item}
         onOpen={onOpenEntry}
@@ -102,10 +99,10 @@ function TerritoryListViewComponent({
   // Rolagem infinita: perto do fim, pede a próxima página (o botão abaixo continua como alternativa).
   const loadMore = useCallback(() => {
     if (offline) return;
-    if (layers.includes('official') && hasMoreCalls && !officialQuery.isFetching && !officialQuery.error) {
+    if (hasMoreCalls && !officialQuery.isFetching && !officialQuery.error) {
       officialQuery.fetchNextPage();
     }
-  }, [offline, layers, hasMoreCalls, officialQuery]);
+  }, [offline, hasMoreCalls, officialQuery]);
 
   const countLabel = useMemo(
     () =>
@@ -126,14 +123,14 @@ function TerritoryListViewComponent({
             {listed.length ? 'Mostrando os últimos chamados carregados.' : 'Vamos buscar de novo quando a internet voltar.'}
           </AppText>
         </View>
-      ) : layers.includes('official') && officialQuery.error ? (
+      ) : officialQuery.error ? (
         <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
           <AppText variant="label" color="risk">
             {listed.length ? 'Não conseguimos atualizar a lista.' : 'Não conseguimos carregar a lista.'}
           </AppText>
           <AppButton title="Tentar de novo" variant="secondary" onPress={officialQuery.refetch} />
         </View>
-      ) : layers.includes('official') && officialQuery.isLoading ? (
+      ) : officialQuery.isLoading ? (
         <ScreenState loading />
       ) : null}
       {(listed.length > 0 || unlocatedCount > 0) && (
@@ -151,7 +148,7 @@ function TerritoryListViewComponent({
 
   const footerContent = (
     <View style={{ gap: spacing.md, marginTop: spacing.md }}>
-      {!offline && layers.includes('official') && hasMoreCalls && (
+      {!offline && hasMoreCalls && (
         <AppButton
           title={officialQuery.isFetchingNextPage
             ? 'Carregando mais chamados…'
@@ -166,9 +163,7 @@ function TerritoryListViewComponent({
         />
       )}
       {!offline && dataReady &&
-        listed.length === 0 &&
-        layers.length === 1 &&
-        layers[0] === 'official' && (
+        listed.length === 0 && (
           <AppEmptyState
             icon="search-outline"
             title="Nenhum chamado com estes filtros"
@@ -221,7 +216,7 @@ function TerritoryListViewComponent({
         </View>
       )}
 
-      <FlatList<Entry>
+      <FlatList<OfficialCall>
         ref={listRef}
         data={listed}
         keyboardShouldPersistTaps="always"

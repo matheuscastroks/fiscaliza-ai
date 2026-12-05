@@ -10,7 +10,7 @@ test('territory results: uses a virtualized full-screen list with map entry navi
   assert.ok(fs.existsSync(listViewPath), 'TerritoryListView.tsx must exist');
 
   const content = fs.readFileSync(listViewPath, 'utf8');
-  assert.ok(content.includes('<FlatList<Entry>'), 'Must virtualize the results');
+  assert.ok(content.includes('<FlatList<OfficialCall>'), 'Must virtualize the results');
   assert.ok(!content.includes('BottomSheetFlatList'), 'Results must sit outside the map sheet');
   assert.ok(content.includes('onLocateEntry'), 'Must support locating entries directly onto the map');
 });
@@ -23,5 +23,5 @@ test('territory screen: bridges list item to map camera and preview card with ha
   assert.ok(content.includes('handleLocateEntry'), 'Must implement handleLocateEntry');
   assert.ok(content.includes('Haptics.impactAsync'), 'Must trigger tactile feedback on locate');
   assert.ok(content.includes('zoom: 16.5'), 'Must focus camera closely on located coordinate');
-  assert.ok(content.includes('setSelectedId(entry.item.id)'), 'Must select entry to immediately display preview card');
+  assert.ok(content.includes('setSelectedId(entry.id)'), 'Must select entry to immediately display preview card');
 });

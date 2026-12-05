@@ -59,7 +59,7 @@ import { useTerritoryStore, useTerritorySelection, useTerritoryFiltersModal } fr
 import { isMapboxAvailable } from '@/components/ui/MapboxMapView';
 
 
-import { type Entry } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 
 import { OPEN_STATUS } from '@/features/city/callStatus';
 import { useMunicipalityMapBounds } from '@/features/city/municipality';
@@ -94,7 +94,7 @@ export function useTerritoryQueries() {
   const mapAvailable = isMapboxAvailable();
 
   const listOffsetRef = useRef(0);
-  const listRef = useRef<FlatList<Entry>>(null);
+  const listRef = useRef<FlatList<OfficialCall>>(null);
   const restoreListOffsetRef = useRef(true);
   useEffect(() => {
     if (!isFocused) restoreListOffsetRef.current = true;
@@ -115,8 +115,6 @@ export function useTerritoryQueries() {
     setNeighborhood,
   } = useTerritorySelection();
   const neighborhoodId = routeNeighborhoodId || storedNeighborhoodId;
-  const layers = useTerritoryStore((s) => s.layers);
-  const setLayers = useTerritoryStore((s) => s.setLayers);
   const neighborhoods = useNeighborhoods();
   const boundary = useNeighborhoodBoundary(neighborhoodId);
 
@@ -172,7 +170,7 @@ export function useTerritoryQueries() {
       search: appliedSearch || undefined,
     };
   const { spatialMap, visibleViewport, viewportPending, spatialPending, setSpatialViewport } = useSpatialCalls(officialParams,
-    isFocused && mapAvailable && layers.includes('official') && territorialFilters.hydrated,
+    isFocused && mapAvailable && territorialFilters.hydrated,
     territorialFilters.cacheScope, INITIAL_REGION);
   const searchVisibleArea = () => {
     if (!visibleViewport) return;
@@ -185,7 +183,7 @@ export function useTerritoryQueries() {
   };
   const officialCalls = useInfiniteOfficialCalls(
     { ...officialParams, limit: 50, hasCoordinates: areaOnly ? true : undefined },
-    isFocused && layers.includes('official') && territorialFilters.hydrated,
+    isFocused && territorialFilters.hydrated,
     mapPerformanceEnabled,
     territorialFilters.cacheScope,
   );
@@ -206,8 +204,9 @@ export function useTerritoryQueries() {
     east: clusterCell?.east,
     west: clusterCell?.west,
     hasCoordinates: true,
+    includeTotal: false,
     limit: 50,
-  }, isFocused && Boolean(clusterCell) && layers.includes('official'), false, territorialFilters.cacheScope);
+  }, isFocused && Boolean(clusterCell), false, territorialFilters.cacheScope);
 
   const bairroOptions = useMemo(
     () => neighborhoods.data?.map((x) => x.name) || officialFilters.data?.bairros || [],
@@ -245,24 +244,18 @@ export function useTerritoryQueries() {
     setSearch('');
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAppliedBounds(null);
-    // Links antigos para escolas, saúde ou praças abrem os chamados.
-    setLayers(['official']);
   }, [
     routeNeighborhoodId, routeLayer, scopeRequest, startDate, endDate, neighborhoods.data, setNeighborhood,
-    setLayers, setSearch, setMacroTheme, setServiceType, setStatus,
+    setSearch, setMacroTheme, setServiceType, setStatus,
   ]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [selectedCluster, setSelectedCluster] = useState<{
-    ids: string[]; count?: number; latitude: number; longitude: number;
-  } | null>(null);
   const setSearchOpen = useTerritoryStore((s) => s.setSearchOpen);
   useFocusEffect(useCallback(() => {
     // A lupa de qualquer aba expande a busca inferior e mantém os filtros.
     if (lookup !== 'search' || !lookupRequest) return;
     setFiltersOpen(false);
     setSelectedId(null);
-    setSelectedCluster(null);
     setClusterCell(null);
     setSearchOpen(true);
     router.setParams({ lookup: undefined, lookupRequest: undefined });
@@ -281,9 +274,8 @@ export function useTerritoryQueries() {
   useEffect(() => {
     if (!isFocused || Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (selectedId !== null || selectedCluster !== null) {
+      if (selectedId !== null) {
         setSelectedId(null);
-        setSelectedCluster(null);
         return true;
       }
       if (areaOnly) {
@@ -293,9 +285,9 @@ export function useTerritoryQueries() {
       return false;
     });
     return () => sub.remove();
-  }, [isFocused, selectedId, selectedCluster, areaOnly]);
+  }, [isFocused, selectedId, areaOnly]);
 
-  const selectedCallQuery = useOfficialCall(selectedId, isFocused && Boolean(selectedId) && layers.includes('official'));
+  const selectedCallQuery = useOfficialCall(selectedId, isFocused && Boolean(selectedId));
   const focusedCallQuery = useOfficialCall(focusId, isFocused && Boolean(focusId));
 
   // O foco vindo de notificação/rota vale uma vez por chamado.
@@ -307,10 +299,8 @@ export function useTerritoryQueries() {
     }
     if (consumedFocusId.current === focusId) return;
     consumedFocusId.current = focusId;
-    if (!layers.includes('official')) setLayers(['official']);
      
     setSelectedId(focusId);
-    setSelectedCluster(null);
     setAppliedBounds(null);
     setHasMovedCamera(false);
     setStatus('all');
@@ -318,7 +308,7 @@ export function useTerritoryQueries() {
     setServiceType('all');
     setSearch('');
     if (paramNeighborhood) setNeighborhood(paramNeighborhood);
-  }, [focusId, paramNeighborhood, layers, setLayers, setNeighborhood, setSearch, setMacroTheme, setServiceType, setStatus]);
+  }, [focusId, paramNeighborhood, setNeighborhood, setSearch, setMacroTheme, setServiceType, setStatus]);
 
   useEffect(() => {
     if (!focusId) return;
@@ -359,8 +349,6 @@ export function useTerritoryQueries() {
     neighborhood,
     setNeighborhood,
     neighborhoodId,
-    layers,
-    setLayers,
     boundary,
     region,
     viewportRef,
@@ -396,8 +384,6 @@ export function useTerritoryQueries() {
     setFiltersOpen,
     selectedId,
     setSelectedId,
-    selectedCluster,
-    setSelectedCluster,
     captureLocation,
     locating,
     locationError,

@@ -2,7 +2,7 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CameraPadding } from '@/features/territory/useMapCamera';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
-import { mapPerformanceEnabled, mapPerformanceVariant } from '@/features/territory/mapPerformance';
+import { mapPerformanceEnabled } from '@/features/territory/mapPerformance';
 
 import { TerritoryFilterModal } from '@/components/territory/TerritoryFilterModal';
 import { AppliedTerritoryFilters } from '@/components/territory/AppliedTerritoryFilters';
@@ -45,7 +45,7 @@ import { MapboxMapView } from '@/components/ui/MapboxMapView';
 import { TerritoryClusterList } from '@/components/territory/TerritoryClusterList';
 import { TerritoryClusterCarousel } from '@/components/territory/TerritoryClusterCarousel';
 import { CLUSTER_CAROUSEL_MAX, clusterAction, clusterZoomTarget } from '@/features/territory/clusterAction';
-import type { Entry } from '@/components/territory/TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 import { belongsToSpatialCluster } from '@/features/territory/spatialFeatures';
 
 
@@ -81,7 +81,6 @@ export function TerritoryContent() {
 
     focusId,
     neighborhood,
-    layers,
     boundary,
     region,
     viewportRef,
@@ -114,7 +113,6 @@ export function TerritoryContent() {
     setFiltersOpen,
     selectedId,
     selectedCallQuery,
-    selectedCluster,
     locating,
     locationError,
     mapOverlay,
@@ -124,7 +122,6 @@ export function TerritoryContent() {
     unlocated,
     listed,
     selectedEntry,
-    selectedClusterEntries,
     municipalOverviewRegion,
     totalCalls,
     hasMoreCalls,
@@ -133,7 +130,6 @@ export function TerritoryContent() {
     handleLocateEntry,
     allMapMarkers,
     handleMarkerClick,
-    handleClusterClick,
     handleMapClick: clearMapSelection,
     handleRegionChange,
     locate,
@@ -155,7 +151,7 @@ export function TerritoryContent() {
   const [mapFailed, setMapFailed] = useState(false);
   // Chamado escolhido na lista de um grupo: o sheet troca para o resumo dele.
   // Guarda o grupo de origem: escolher outro grupo volta à lista sem efeito extra.
-  const [picked, setPicked] = useState<{ cluster?: string; entry: Entry } | null>(null);
+  const [picked, setPicked] = useState<{ cluster?: string; entry: OfficialCall } | null>(null);
   const mapAvailable = nativeMapAvailable && !mapFailed;
   const resultsOpen = mapAvailable && territoryResults === 'list';
   const avoidKeyboard = keyboardVisible && isFocused && mapAvailable && !filtersOpen && !resultsOpen;
@@ -163,14 +159,14 @@ export function TerritoryContent() {
     paddingBottom: avoidKeyboard ? Math.max(0, -keyboardOffset.value) : 0,
   }));
   const closeResults = useCallback(() => router.setParams({ territoryResults: undefined }), []);
-  const showCluster = Boolean(clusterCell || selectedClusterEntries.length);
-  const clusterTotal = clusterCell?.count ?? selectedCluster?.count ?? selectedClusterEntries.length;
+  const showCluster = Boolean(clusterCell);
+  const clusterTotal = clusterCell?.count ?? 0;
   const showCarousel = mapAvailable && !resultsOpen && showCluster && clusterTotal <= CLUSTER_CAROUSEL_MAX;
   const [carouselHeight, setCarouselHeight] = useState(0);
-  const clusterKey = clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : selectedCluster?.ids.join(',');
+  const clusterKey = clusterCell ? `cell:${clusterCell.key}:${clusterCell.latitude}:${clusterCell.longitude}` : undefined;
   const pickedEntry = picked && picked.cluster === clusterKey ? picked.entry : null;
   const setPickedEntry = useCallback(
-    (entry: Entry | null) => setPicked(entry ? { cluster: clusterKey, entry } : null),
+    (entry: OfficialCall | null) => setPicked(entry ? { cluster: clusterKey, entry } : null),
     [clusterKey],
   );
   const singleEntry = pickedEntry ?? selectedEntry;
@@ -192,7 +188,7 @@ export function TerritoryContent() {
   const showAppliedFilters = isFocused && !keyboardVisible && !showClusterSheet && !filtersOpen;
   const appliedInset = showAppliedFilters ? layout.touchTarget.minHeight + spacing.xs : 0;
   const showMapControls = isFocused && mapAvailable && !resultsOpen && !keyboardVisible && !filtersOpen;
-  const areaFeedback = showMapControls && !showClusterSheet && !showCards && layers.includes('official') ? mapAreaFeedback({
+  const areaFeedback = showMapControls && !showClusterSheet && !showCards ? mapAreaFeedback({
     ready: Boolean(visibleViewport) && !viewportPending && !searchPending,
     moved: hasMovedCamera,
     offline,
@@ -256,10 +252,9 @@ export function TerritoryContent() {
     : null;
 
   const clusterSnapPoints = useMemo(() => ['50%', '85%'], []);
-  const clusterEntries = useMemo<Entry[]>(() => clusterCell
+  const clusterEntries = useMemo<OfficialCall[]>(() => clusterCell
     ? (clusterCalls.data?.calls ?? []).filter((item) => belongsToSpatialCluster(item, clusterCell))
-      .map((item) => ({ type: 'official', item }))
-    : selectedClusterEntries, [clusterCell, clusterCalls.data?.calls, selectedClusterEntries]);
+    : [], [clusterCell, clusterCalls.data?.calls]);
 
   const { fetchNextPage: fetchMoreCluster, hasNextPage: clusterHasMore, isFetching: clusterFetching, isError: clusterError } = clusterCalls;
   useEffect(() => {
@@ -287,9 +282,10 @@ export function TerritoryContent() {
   }, [closeResults, isFocused, mapAvailable, filtersOpen, showClusterSheet, showCards, showCluster, pickedEntry, setPickedEntry, resultsOpen, handleMapClick]);
 
   // Grupos grandes aproximam o mapa em vez de abrir uma lista enorme.
-  const zoomIntoCluster = useCallback((point: { latitude: number; longitude: number; count: number }) => {
+  const zoomIntoCluster = useCallback((point: NonNullable<typeof clusterCell>) => {
     const zoom = viewportRef.current.zoom;
-    if (clusterAction(point.count, zoom) !== 'zoom') return false;
+    const coincident = point.north === point.south && point.east === point.west;
+    if (clusterAction(point.count, zoom, coincident) !== 'zoom') return false;
     void Haptics.selectionAsync();
     updateCameraRegion((prev) => ({
       ...prev,
@@ -330,7 +326,7 @@ export function TerritoryContent() {
           listOffsetRef={listOffsetRef}
           restoreListOffsetRef={restoreListOffsetRef}
           listed={listed} unlocatedCount={unlocated.length} areaOnly={areaOnly}
-          layers={layers} totalCalls={totalCalls} hasMoreCalls={hasMoreCalls}
+          totalCalls={totalCalls} hasMoreCalls={hasMoreCalls}
           offline={offline}
           dataReady={dataReady} refreshing={refreshing}
           onRefresh={() => { void refreshAll(); }} onOpenEntry={openEntry}
@@ -347,7 +343,7 @@ export function TerritoryContent() {
 
   return (
     <Animated.View
-      style={[styles.container, keyboardPadding, !isFocused && mapPerformanceVariant !== 'visible-surface' && { display: 'none' }]}
+      style={[styles.container, keyboardPadding, !isFocused && { display: 'none' }]}
     >
       <View style={styles.container}>
       <AppToast
@@ -369,7 +365,7 @@ export function TerritoryContent() {
             style={StyleSheet.absoluteFill}
             region={region}
             markers={searchPending ? [] : allMapMarkers}
-            spatialCells={layers.includes('official') ? (searchPending ? [] : spatialMap.data?.cells ?? []) : undefined}
+            spatialCells={searchPending ? [] : spatialMap.data?.cells ?? []}
             onSpatialCellPress={(cell) => {
               closeSearch();
               clearMapSelection();
@@ -382,7 +378,6 @@ export function TerritoryContent() {
             deviceLocation={mapOverlay.deviceLocation}
             fitSearchArea={!focusId}
             selectedId={selectedId}
-            selectedClusterIds={selectedCluster?.ids || null}
             isDark={mode === 'dark'}
             cameraPadding={cameraPadding}
             maxBounds={mapBounds}
@@ -394,12 +389,6 @@ export function TerritoryContent() {
               closeSearch();
               setClusterCell(null);
               handleMarkerClick(id);
-            }}
-            onClusterClick={(cluster) => {
-              closeSearch();
-              setClusterCell(null);
-              if (zoomIntoCluster(cluster)) { clearMapSelection(); return; }
-              handleClusterClick(cluster);
             }}
             onMapClick={() => { closeSearch(); handleMapClick(); }}
             onInitialLoadError={() => {
@@ -429,7 +418,7 @@ export function TerritoryContent() {
               }}
             />
           )}
-          {!areaFeedback && !showClusterSheet && !offline && layers.includes('official') && (spatialMap.isFetching || searchPending) && (
+          {!areaFeedback && !showClusterSheet && !offline && (spatialMap.isFetching || searchPending) && (
             <View accessibilityLiveRegion="polite" style={styles.loadingPill}>
               <ActivityIndicator size="small" color={colors.onFloatingInk} />
               <AppText variant="caption" style={{ color: colors.onFloatingInk, fontWeight: '600' }}>
@@ -498,7 +487,7 @@ export function TerritoryContent() {
 
       {showCards && (
         <TerritoryClusterCarousel
-          key={showSingleCard ? `call:${singleEntry?.item.id ?? selectedId}` : clusterKey}
+          key={showSingleCard ? `call:${singleEntry?.id ?? selectedId}` : clusterKey}
           entries={showSingleCard ? (singleEntry ? [singleEntry] : []) : clusterEntries}
           total={showSingleCard ? 1 : clusterTotal}
           loading={showSingleCard ? selectedCallQuery.isFetching : Boolean(clusterCell && clusterFetching)}

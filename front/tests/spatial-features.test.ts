@@ -145,3 +145,12 @@ test('chamados no mesmo ponto exato continuam juntos para não empilhar pinos', 
   const stacked = cells.find(({ count }) => count === 2);
   assert.deepEqual(stacked?.members?.map(({ id }) => id), ['a', 'b']);
 });
+
+test('coincident pins keep one count when a nearby pin overlaps their silhouettes', () => {
+  const latitude = -22.898497746426088;
+  const points = [cellAt('a', -43.2), cellAt('b', -43.2, 1, latitude), cellAt('c', -43.2, 1, latitude)];
+  const result = clusterSpatialCells(points, 14, () => 'icon', 5);
+  assert.deepEqual(result.map(({ id, count }) => [id, count]), [[null, 2], ['a', 1]]);
+  assert.deepEqual(result[0].members?.map(({ id }) => id), ['b', 'c']);
+  assert.deepEqual(clusterSpatialCells([...points].reverse(), 14, () => 'icon', 5), result);
+});

@@ -7,17 +7,17 @@ import { layout } from '@/theme/layout';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { TerritoryListRow } from './TerritoryListRow';
-import type { Entry } from './TerritoryPreviewCard';
+import type { OfficialCall } from '@/shared/contracts';
 import { spacing } from '@/theme/spacing';
 
 interface Props {
-  entries: Entry[];
+  entries: OfficialCall[];
   offline: boolean;
   total: number;
   loading: boolean;
   loadingMore: boolean;
   error: boolean;
-  onOpen: (entry: Entry) => void;
+  onOpen: (entry: OfficialCall) => void;
   onClose: () => void;
   onLoadMore?: () => void;
   onRetry: () => void;
@@ -52,9 +52,9 @@ export function TerritoryClusterList({ entries, offline, total, loading, loading
           <Ionicons name="close" size={layout.iconSize.md} color={colors.ink} />
         </Pressable>
       </View>
-      <BottomSheetFlatList<Entry>
+      <BottomSheetFlatList<OfficialCall>
         data={entries}
-        keyExtractor={(entry) => entry.type + ':' + entry.item.id}
+        keyExtractor={(entry) => entry.id}
         renderItem={({ item }) => <TerritoryListRow entry={item} onOpen={onOpen} />}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: insets.bottom + spacing.lg }}
