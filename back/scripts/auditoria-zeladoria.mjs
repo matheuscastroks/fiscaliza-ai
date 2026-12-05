@@ -3,15 +3,13 @@
 // Requer Node 22.18 ou mais novo, que importa o .ts compartilhado sem compilação
 // (em 22.13 a 22.17, rode com node --experimental-strip-types).
 //
-// Uso (na raiz do repositório):
-//
-// As datas entram literais (já validadas acima) para o BigQuery podar as
+// As datas entram como literais para o BigQuery podar as
 // partições; com parâmetros a estimativa varria a tabela inteira.
 //
 // Credenciais: GOOGLE_APPLICATION_CREDENTIALS (ou secrets/bigquery.json) e
 // GCP_PROJECT_ID; sem a variável, usa o project_id da chave. Nada é impresso.
 //
-// O BigQuery só agrega por tipo e subtipo. A classificação roda aqui com a
+// O BigQuery agrega por tipo e subtipo, também com recortes por mês e bairro. A classificação usa a
 // mesma função usada pela API (shared/zeladoria.ts), para que o número
 // publicado use exatamente o critério do código. Coordenada válida segue o
 // importador (back/src/integrations/rio1746/mapper.ts): latitude e longitude
@@ -50,20 +48,29 @@ const projectId =
 const bq = new BigQuery({ projectId, keyFilename });
 
 const TABLE = '`datario.adm_central_atendimento_1746.chamado`';
-const VALID_POINT = `(SAFE_CAST(latitude AS FLOAT64) IS NOT NULL AND SAFE_CAST(longitude AS FLOAT64) IS NOT NULL
-  AND SAFE_CAST(latitude AS FLOAT64) != 0 AND SAFE_CAST(longitude AS FLOAT64) != 0
-  AND SAFE_CAST(latitude AS FLOAT64) BETWEEN -23.15 AND -22.7
-  AND SAFE_CAST(longitude AS FLOAT64) BETWEEN -43.8 AND -43.1)`;
+const VALID_POINT = `(SAFE_CAST(c.latitude AS FLOAT64) IS NOT NULL AND SAFE_CAST(c.longitude AS FLOAT64) IS NOT NULL
+  AND SAFE_CAST(c.latitude AS FLOAT64) != 0 AND SAFE_CAST(c.longitude AS FLOAT64) != 0
+  AND SAFE_CAST(c.latitude AS FLOAT64) BETWEEN -23.15 AND -22.7
+  AND SAFE_CAST(c.longitude AS FLOAT64) BETWEEN -43.8 AND -43.1)`;
 
 const queries = {
   tiposNaFonte: {
     query: `SELECT COUNT(DISTINCT tipo) AS tipos FROM ${TABLE} WHERE tipo IS NOT NULL`,
   },
   porTipoESubtipo: {
-    query: `SELECT tipo, subtipo, COUNT(*) AS total, COUNTIF(${VALID_POINT}) AS com_ponto
-FROM ${TABLE}
-WHERE data_particao BETWEEN DATE '${inicio}' AND DATE '${fim}'
-GROUP BY tipo, subtipo`,
+    query: `WITH chamados AS (
+  SELECT c.tipo, c.subtipo, FORMAT_DATE('%Y-%m', c.data_particao) AS mes,
+    NULLIF(TRIM(b.nome), '') AS bairro, ${VALID_POINT} AS ponto_valido
+  FROM ${TABLE} c
+  LEFT JOIN \`datario.dados_mestres.bairro\` b ON c.id_bairro = b.id_bairro
+  WHERE c.data_particao BETWEEN DATE '${inicio}' AND DATE '${fim}'
+)
+SELECT tipo, subtipo, mes, bairro, GROUPING(mes) AS agrega_mes,
+  GROUPING(bairro) AS agrega_bairro, COUNT(*) AS total,
+  COUNTIF(ponto_valido) AS com_ponto,
+  COUNTIF(NOT ponto_valido AND bairro IS NOT NULL) AS sem_ponto_com_bairro
+FROM chamados
+GROUP BY GROUPING SETS ((tipo, subtipo), (tipo, subtipo, mes), (tipo, subtipo, bairro))`,
   },
 };
 
@@ -84,12 +91,18 @@ if (estimated > MAX_BYTES) {
 
 const run = async (q) => (await bq.query({ ...q, maximumBytesBilled: String(MAX_BYTES) }))[0];
 const [{ tipos: tiposNaFonte }] = await run(queries.tiposNaFonte);
-const rows = (await run(queries.porTipoESubtipo)).map((r) => ({
+const groups = (await run(queries.porTipoESubtipo)).map((r) => ({
   tipo: r.tipo ?? null,
   subtipo: r.subtipo ?? null,
+  mes: r.mes ?? null,
+  bairro: r.bairro ?? null,
+  agregaMes: Number(r.agrega_mes),
+  agregaBairro: Number(r.agrega_bairro),
   total: Number(r.total),
   comPonto: Number(r.com_ponto),
+  semPontoComBairro: Number(r.sem_ponto_com_bairro),
 }));
+const rows = groups.filter((r) => r.agregaMes && r.agregaBairro);
 
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 10000) / 100 : null);
 const sum = (list, key) => list.reduce((acc, r) => acc + r[key], 0);
@@ -102,6 +115,25 @@ const total = sum(rows, 'total');
 const totalComPonto = sum(rows, 'comPonto');
 const zTotal = sum(zeladoria, 'total');
 const zComPonto = sum(zeladoria, 'comPonto');
+const zSemPontoComBairro = sum(zeladoria, 'semPontoComBairro');
+
+function distribuicao(campo, agrega) {
+  const recortes = new Map();
+  for (const row of groups) {
+    if (row[agrega] || !isZeladoriaCall(row.tipo, row.subtipo)) continue;
+    const chave = row[campo];
+    const recorte = recortes.get(chave) ?? { [campo]: chave, total: 0, comCoordenadaValida: 0, semCoordenadaValidaComBairro: 0 };
+    recorte.total += row.total;
+    recorte.comCoordenadaValida += row.comPonto;
+    recorte.semCoordenadaValidaComBairro += row.semPontoComBairro;
+    recortes.set(chave, recorte);
+  }
+  return [...recortes.values()].map((recorte) => ({
+    ...recorte,
+    semCoordenadaValida: recorte.total - recorte.comCoordenadaValida,
+    percentualSemCoordenada: pct(recorte.total - recorte.comCoordenadaValida, recorte.total),
+  }));
+}
 
 const tiposNoPeriodo = new Set(rows.map((r) => r.tipo).filter(Boolean));
 const tiposIncluidos = [...new Set(zeladoria.map((r) => r.tipo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -126,6 +158,7 @@ const result = {
     tiposDaLista: [...ZELADORIA_SERVICE_TYPES],
     subtiposExcluidosPorPrefixo: EXCLUDED_SUBTYPE_RULES.map((r) => ({ ...r })),
     coordenadaValida: 'latitude e longitude numéricas, diferentes de zero, latitude entre -23,15 e -22,7 e longitude entre -43,8 e -43,1',
+    bairroIdentificado: 'id_bairro tem nome associado em datario.dados_mestres.bairro',
     documento: 'docs/classificacao-zeladoria.md',
   },
   consultas: Object.fromEntries(
@@ -142,6 +175,8 @@ const result = {
       percentualDoPeriodo: pct(zTotal, total),
       comCoordenadaValida: zComPonto,
       semCoordenadaValida: zTotal - zComPonto,
+      semCoordenadaValidaComBairro: zSemPontoComBairro,
+      semCoordenadaValidaSemBairro: zTotal - zComPonto - zSemPontoComBairro,
       percentualComCoordenada: pct(zComPonto, zTotal),
       percentualSemCoordenada: pct(zTotal - zComPonto, zTotal),
     },
@@ -169,6 +204,8 @@ const result = {
         return { tipo, total: t, comCoordenadaValida: c, percentualSemCoordenada: pct(t - c, t) };
       })
       .sort((a, b) => b.total - a.total),
+    zeladoriaPorMes: distribuicao('mes', 'agregaMes').sort((a, b) => a.mes.localeCompare(b.mes)),
+    zeladoriaPorBairro: distribuicao('bairro', 'agregaBairro').sort((a, b) => b.total - a.total),
   },
 };
 
