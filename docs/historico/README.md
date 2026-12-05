@@ -30,6 +30,4 @@ Aqui ficam os planos, relatórios e resultados de cada fase. Para saber como o a
 
 Especificações e planos de implementação datados ficam em [`especificacoes/`](especificacoes/) e [`implementacao/`](implementacao/); relatórios, em [`relatorios/`](relatorios/); evidências, em [`evidencias/`](evidencias/).
 
-## Arquivo legado
-
-Os documentos em [`arquivo-legado/`](arquivo-legado/) descrevem fases encerradas: o protótipo com dados simulados, a participação cidadã (ocorrências, propostas, consultas, fotos com análise por IA) e o roteiro de demonstração. O app não possui mais essas funções; os registros permanecem apenas como histórico.
+Para entender por que as antigas funções de participação e a seção Serviços Públicos saíram do app, consulte as [decisões de engenharia](../decisoes.md#5-funcionalidades-removidas).

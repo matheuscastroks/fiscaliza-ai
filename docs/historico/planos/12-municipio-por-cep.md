@@ -25,4 +25,4 @@ O cidadão informa CEP no primeiro acesso, confirma o município encontrado e pa
 - Manter a branch atual. Commits organizados foram autorizados posteriormente pelo usuário; push não foi solicitado.
 
 ## Resultado
-Implementação e revisão concluídas. Evidências atualizadas e limites de verificação em `13-validacao-municipal.md`.
+Implementação e revisão concluídas naquela etapa. A validação por CEP que o projeto usa hoje está descrita na [arquitetura da API](../../arquitetura.md#3-grupos-de-endpoints-http).

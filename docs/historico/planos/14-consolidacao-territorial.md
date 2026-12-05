@@ -41,4 +41,6 @@ Concluir as jornadas Android, tornar o recorte territorial comum à Home, mapa, 
 
 ## Encerramento da implementação
 
-Contrato territorial, indicadores, Home, filtros compartilhados, histórico autorizado e formulários de abrangência implementados. API: 22 testes; app: 28; painel: 6; Postman: 26 requisições e 53 assertions, sem falhas. Builds web, Android e painel aprovados. Ciclo gestão–cidadão e onboarding conferidos em navegador; validação nativa permanece pendente. Consulte `15-roteiro-demonstracao.md` e `16-validacao-consolidacao.md` para evidências e limites. Alterações concorrentes de navegação/identidade do usuário foram preservadas fora destes commits.
+Contrato territorial, indicadores, Home, filtros compartilhados, histórico autorizado e formulários de abrangência implementados. API: 22 testes; app: 28; painel: 6; Postman: 26 requisições e 53 assertions, sem falhas. Builds web, Android e painel aprovados. Ciclo gestão–cidadão e onboarding conferidos em navegador; validação nativa permaneceu pendente naquela etapa. Alterações concorrentes de navegação/identidade do usuário foram preservadas fora destes commits.
+
+Para entender o fluxo territorial do app atual, consulte o [documento de produto](../../../PRODUCT.md#jornada-do-cidadão).
