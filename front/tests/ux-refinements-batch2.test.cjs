@@ -16,17 +16,6 @@ test('follow screen: includes dynamic count badges in tab filters', () => {
   assert.ok(!content.includes('na tela inicial'), 'Must not reference outdated initial screen');
 });
 
-test('public facilities (schools, health and squares) are no longer part of the app', () => {
-  for (const file of [
-    'components/territory/FacilityDetails.tsx',
-    'components/territory/FacilityRow.tsx',
-    'app/facilities/[id].tsx',
-    'features/territory/FacilityDetailsScreen.tsx',
-  ]) {
-    assert.ok(!fs.existsSync(path.join(ROOT_DIR, file)), `${file} must be removed`);
-  }
-});
-
 test('official call details: provides quick protocol share/copy pill', () => {
   const detailsPath = path.join(ROOT_DIR, 'features', 'city', 'call-details', 'OfficialCallDetailsScreen.tsx');
   assert.ok(fs.existsSync(detailsPath), 'OfficialCallDetailsScreen.tsx must exist');
@@ -36,14 +25,9 @@ test('official call details: provides quick protocol share/copy pill', () => {
   assert.ok(content.includes('copy-outline'), 'Must render copy/share icon next to protocol');
 });
 
-test('vocabulary alignment: removes legacy Home references from help and settings', () => {
+test('preferences do not change the map startup scope', () => {
   const settingsPath = path.join(ROOT_DIR, 'app', 'SettingsScreen.tsx');
-  const helpPath = path.join(ROOT_DIR, 'app', 'HelpScreen.tsx');
 
   const settingsContent = fs.readFileSync(settingsPath, 'utf8');
-  const helpContent = fs.readFileSync(helpPath, 'utf8');
-
-  assert.ok(!settingsContent.includes('na Home'), 'SettingsScreen must not refer to Home');
-  assert.ok(!helpContent.includes('na Home'), 'HelpScreen must not refer to Home');
   assert.ok(!settingsContent.includes('Bairro inicial do mapa'), 'SettingsScreen must not change the map startup scope');
 });

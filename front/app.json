@@ -25,10 +25,6 @@
       "versionCode": 3,
       "googleServicesFile": "./google-services.json"
     },
-    "androidStatusBar": {
-      "barStyle": "dark-content",
-      "backgroundColor": "#F3F7F8"
-    },
     "plugins": [
       "expo-router",
       [

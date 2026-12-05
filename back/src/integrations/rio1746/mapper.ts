@@ -53,7 +53,6 @@ function parseOmbudsmanFlag(val: string | null | undefined): boolean | null {
 }
 
 export function mapRawRowToOfficialCall(row: RawBigQuery1746Row) {
-  // Validate coordinates: Rio de Janeiro bounding box is lat [-23.15, -22.70], lng [-43.80, -43.10]
   let lat: number | null = null;
   let lng: number | null = null;
 

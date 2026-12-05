@@ -1,10 +1,8 @@
-const { getSentryExpoConfig } = require('@sentry/react-native/metro');
+const { getDefaultConfig } = require('expo/metro-config');
 const path = require('node:path');
 
-// Mesma base do getDefaultConfig da Expo, com os ids de depuração do Sentry
-// nos bundles (para os erros apontarem a linha certa do código).
 /** @type {import('expo/metro-config').MetroConfig} */
-const config = getSentryExpoConfig(__dirname);
+const config = getDefaultConfig(__dirname);
 
 // Preserve conditional exports used by the installed Expo SDK.
 config.resolver.unstable_enablePackageExports = true;

@@ -83,7 +83,7 @@ Use o merge automático, que solicita **Release API**, ou execute esse workflow 
 
 ## Operação e recuperação
 
-No app, use `EXPO_PUBLIC_API_URL=https://fiscalizaai.matheuscastroks.com.br/api`. O túnel encaminha as requisições diretamente à API. Banco e uploads têm volumes persistentes. Containers antigos fora da configuração, como o cidadão web, são removidos por `--remove-orphans`; volumes não são apagados.
+No app, use `EXPO_PUBLIC_API_URL=https://fiscalizaai.matheuscastroks.com.br/api`. O túnel encaminha as requisições diretamente à API. Banco e uploads têm volumes persistentes.
 
 Uma execução de deploy por vez prepara o PostgreSQL sem recriar um contêiner existente. Antes de subir a API e aplicar as migrações, o script exige um backup com `BACKUP_ONCE=1`. Se o backup falhar, a execução para ali.
 

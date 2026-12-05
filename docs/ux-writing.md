@@ -25,7 +25,7 @@ O [guia de comunicação do Material Design](https://codelabs.developers.google.
 | SLA, prazo estourado | prazo; "passou do prazo" |
 | recorte, território, entorno | área, lugar, "perto daqui" |
 | município | cidade |
-| equipamentos públicos, zeladoria | o problema em si ("buraco", "poste apagado"); "chamados da rua" |
+| zeladoria | o problema em si ("buraco", "poste apagado"); "chamados da rua" |
 | camadas, domínio | tipos de problema |
 | raio | distância ("até 1 km") |
 | GPS, localização atual | minha localização |

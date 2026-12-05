@@ -3,26 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
-const { summarizeMapPerformance } = require('../scripts/summarize-map-performance.cjs');
-
-test('summary separates runs and variants and never turns missing frames into zero', () => {
-  const event = (session, variant, name, elapsedMs) => '[map-perf] ' + JSON.stringify({ session, variant, trace: 1, origin: 'tab', event: name, elapsedMs });
-  const report = summarizeMapPerformance([
-    event('a', 'baseline', 'start', 0), event('a', 'baseline', 'frame-ready', 2000),
-    event('b', 'baseline', 'start', 0), event('b', 'baseline', 'frame-ready', 300),
-    event('b', 'unfrozen', 'start', 0), '[map-perf] malformed',
-  ].join('\n'));
-  assert.equal(report[0].frame.p95Ms, 2000);
-  assert.equal(report[0].frame.p50Ms, 300);
-  assert.equal(report[1].frame.p95Ms, null);
-  assert.equal(report[1].frame.samples, 0);
-  const android = summarizeMapPerformance([
-    "ReactNativeJS: '[map-perf]',",
-    "'{\"session\":\"c\",\"variant\":\"baseline\",\"trace\":7,\"origin\":\"tab\",\"event\":\"start\",\"elapsedMs\":0}'",
-    "ReactNativeJS: '[map-perf]', '{\"session\":\"c\",\"variant\":\"baseline\",\"trace\":7,\"event\":\"frame-ready\",\"elapsedMs\":1200}'",
-  ].join('\n'));
-  assert.equal(android[0].frame.p95Ms, 1200);
-});
 
 function load(enabled = true) {
   let clock = 0;

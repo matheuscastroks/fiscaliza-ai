@@ -12,7 +12,6 @@ import type {
 import { DEFAULT_MUNICIPALITY_ID } from '@/features/city/municipalityId';
 import { lightColors } from '@/theme/colors';
 
-// Configura como as notificações são exibidas quando o app está em primeiro plano
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -62,7 +61,6 @@ export async function registerForPushNotificationsAsync(
   // Garante que o canal está configurado
   await setupNotificationChannels();
 
-  // Verifica se é um dispositivo físico
   if (!Device.isDevice) {
     // Em emuladores/simuladores sem Google Play Services, notificações push remotas não geram token nativo
     return null;

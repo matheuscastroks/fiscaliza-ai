@@ -4,8 +4,6 @@
 // (em 22.13 a 22.17, rode com node --experimental-strip-types).
 //
 // Uso (na raiz do repositório):
-//   node back/scripts/auditoria-zeladoria.mjs 2026-09-20 2026-09-20          # só estimativa (dry-run)
-//   node back/scripts/auditoria-zeladoria.mjs 2026-09-14 2026-09-20 --run    # executa e grava o JSON
 //
 // As datas entram literais (já validadas acima) para o BigQuery podar as
 // partições; com parâmetros a estimativa varria a tabela inteira.

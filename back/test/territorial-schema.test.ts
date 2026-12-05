@@ -23,7 +23,6 @@ test(
         "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename IN ('data_sources','public_facilities','territorial_boundaries','territorial_boundary_aliases')",
       );
       assert.equal(tables.rowCount, 4);
-      // O legado da participação não existe mais (0019).
       const legacy = await pool.query(
         "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename IN ('records','relations','answers','demo_engagement')",
       );

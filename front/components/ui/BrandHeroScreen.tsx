@@ -11,10 +11,6 @@ export interface BrandHeroScreenProps {
   children: React.ReactNode;
 }
 
-/**
- * Abas (Agir, Salvos, Perfil) com o mesmo topo das telas internas. O topo é sempre o
- * AppHeader, para a faixa azul ter exatamente a mesma altura em todas as telas.
- */
 export function BrandHeroScreen({ title, rightElement, hideUserAvatar = false, children }: BrandHeroScreenProps) {
   return (
     <AppScreen>

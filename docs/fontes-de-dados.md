@@ -1,6 +1,6 @@
 # Fontes de Dados Oficiais e Limites de Interpretação
 
-O app usa chamados publicados pelo 1746 e limites de bairros do SIURB. Veja abaixo o que cada fonte permite mostrar. Os detalhes estão no [diagnóstico do 1746](integracoes/rio1746-diagnostico.md), no [guia do SIURB](../back/src/integrations/siurb/README.md) e nas [evidências do SIURB](historico/evidencias/20-siurb-fontes.md).
+O app usa chamados publicados pelo 1746 e limites de bairros do SIURB. Veja abaixo o que cada fonte permite mostrar. Os detalhes estão no [diagnóstico do 1746](integracoes/rio1746-diagnostico.md) e no [guia do SIURB](../back/src/integrations/siurb/README.md).
 
 ## 1. Central 1746 / DATA.RIO (Google BigQuery)
 
@@ -16,9 +16,8 @@ O app usa chamados publicados pelo 1746 e limites de bairros do SIURB. Veja abai
 ## 2. Cadastros Territoriais SIURB / IPP (ArcGIS REST)
 
 - **Serviço:** [Mapa Básico Híbrido 2024](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Basicos/Mapa_B%C3%A1sico_H%C3%ADbrido_2024/MapServer) (Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro).
-- **Licença e atribuição:** **CC BY 4.0** (com atribuição ao Instituto Pereira Passos/PCRJ; item de escolas autoriza uso público com citação da fonte e preservação das informações originais).
+- **Licença e atribuição:** os [metadados da camada de bairros](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Basicos/Mapa_B%C3%A1sico_H%C3%ADbrido_2024/MapServer/18/iteminfo?f=json) indicam CC BY 4.0, com atribuição ao Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro.
 - **Camada em uso:** limites de bairros (`18`), 167 polígonos (`Polygon` / `MultiPolygon`), sincronizada pelo agendador (`SIURB_NEIGHBORHOOD_LAYER` em `back/src/integrations/siurb/catalog.ts`).
-- **Camadas desativadas em 12/2026:** escolas municipais (`1`, 1.540 pontos), saúde municipal (`2`, 344 pontos) e praças e espaços públicos (`16`, 2.387 polígonos). Saíram do app, da API e do agendador junto com a área Serviços Públicos; as definições continuam no catálogo e os registros já importados continuam na tabela `public_facilities`, sem leitura pelo produto. Ver [decisoes.md](decisoes.md).
 - **Requisitos técnicos:** banco PostgreSQL em codificação `UTF8` (nomes oficiais contêm caracteres Unicode como `U+200B`), publicação atômica por snapshot com preservação do `original_data` em GeoJSON e derivação de ponto interno apenas para marcador (sem indicar entrada ou endereço exato).
 
 ## 3. Limites Explícitos de Interpretação

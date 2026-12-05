@@ -27,10 +27,6 @@ type Destination = {
   icon: ComponentProps<typeof Ionicons>['name'];
   path: Href;
 };
-/**
- * Só o que não está na barra de abas: Explorar, Salvos, Agir e Perfil ficam sempre à
- * vista embaixo, e repeti-los aqui só alongava o menu.
- */
 export const citizenNavigationSections: {
   title: string;
   items: Destination[];

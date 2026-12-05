@@ -1,6 +1,6 @@
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Data sem horário ("2026-10-01") é dia civil local; com horário é um instante. */
+/** Datas sem horário representam o dia civil local. */
 export function isDateOnly(value?: string | null): boolean {
   return Boolean(value && DATE_ONLY.test(value.trim()));
 }

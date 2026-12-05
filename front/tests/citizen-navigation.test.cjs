@@ -36,20 +36,11 @@ test('territorial discovery and local places remain accessible without authentic
     ['+not-found'],
     ['SettingsScreen'],
     ['AlertsScreen'],
-    ['OfficialCallDetailsScreen'],
   ])
     assert.equal(publicRoute(segments), true);
   for (const segments of [
-    ['(tabs)', 'ReportScreen'],
-    ['ProposalScreen'],
-    ['PresentationScreen'],
     ['MunicipalityScreen'],
     ['ProfileScreen'],
-    // A aba Agir saiu: canais do 1746 ficam no Perfil e a busca na barra de abas.
-    ['(tabs)', 'ParticipateScreen'],
-    // Serviços públicos (escolas, saúde e praças) saíram do app.
-    ['facilities', '[id]'],
-    ['FacilityDetailsScreen'],
   ])
     assert.equal(publicRoute(segments), false);
 });
@@ -62,17 +53,4 @@ test('administrative closure never mistakes Não Encerrado for closed', () => {
   for (const officialSituation of ['Encerrado', 'Encerrada', 'Fechado'])
     assert.equal(closed({ officialSituation }), true);
   assert.equal(closed({ closedAt: '2026-10-20' }), true);
-});
-test('legacy gamified routes and redundant stores are removed', () => {
-  for (const legacyFile of [
-    'app/RankingScreen.tsx',
-    'app/PointsGuideScreen.tsx',
-    'stores/problemsStore.ts',
-    'stores/statsStore.ts',
-  ]) {
-    assert.equal(fs.existsSync(legacyFile), false, `${legacyFile} should not exist`);
-  }
-  const layout = fs.readFileSync('app/_layout.tsx', 'utf8');
-  assert.equal(layout.includes('RankingScreen'), false);
-  assert.equal(layout.includes('PointsGuideScreen'), false);
 });

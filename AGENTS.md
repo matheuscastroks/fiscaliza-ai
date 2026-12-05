@@ -9,7 +9,7 @@ Fiscaliza aí permite explorar dados oficiais do 1746 e Data.Rio, acompanhar cha
 - front/: aplicativo Expo; front/app/: rotas Expo Router; front/features/: jornadas; front/components/: UI compartilhada; front/theme/: tokens.
 - front/services/: transporte HTTP e compatibilidade; front/stores/: sessão, interface e adaptadores legados.
 - shared/: contratos públicos; back/: Fastify, PostgreSQL, Drizzle, migrações e testes.
-- front/tests/: testes puros e de componentes; front/assets/: arquivos estáticos; docs/: arquitetura, fontes, decisões, backlog e histórico.
+- front/tests/: testes puros e de componentes; front/assets/: arquivos estáticos; docs/: arquitetura, fontes, decisões e backlog.
 - package.json da raiz: atalhos; instalações npm independentes em front/ e back/, sem workspaces.
 
 ## Comandos
@@ -53,5 +53,5 @@ Verificação (como comprovar e em qual ambiente):
 
 ## Segurança e colaboração
 
-Nunca comite .env, credenciais ou android/ios gerados. Credenciais de integração (BigQuery, Sentry, Expo) ficam só no servidor ou nos secrets do EAS; a foto de perfil fica nesta aplicação. Atualize templates de ambiente. Commits seguem feat/fix/docs e escopo quando útil; sem prefixos de ferramenta na branch ou mensagem. PRs descrevem comportamento, validação e limitações reais.
+Nunca comite .env, credenciais ou android/ios gerados. Credenciais de integração (BigQuery e Expo) ficam só no servidor ou nos secrets do EAS; a foto de perfil fica nesta aplicação. Atualize templates de ambiente. Commits seguem feat/fix/docs e escopo quando útil; sem prefixos de ferramenta na branch ou mensagem. PRs descrevem comportamento, validação e limitações reais.
 Skills Expo selecionadas ficam em front/.agents/skills. Em tarefas do aplicativo, leia front/AGENTS.md e carregue primeiro front/.agents/skills/expo-overview/SKILL.md. As instruções do projeto prevalecem.

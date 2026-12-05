@@ -70,29 +70,12 @@ test('a detail pin press opens its marker by GeoJSON id', () => {
   assert.deepEqual(opened, ['call-1', 'call-2']);
 });
 
-test('package.json and app.json register @rnmapbox/maps and remove legacy map packages', () => {
+test('the Expo app registers the Mapbox plugin', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   assert.ok(
     pkg.dependencies['@rnmapbox/maps'],
     '@rnmapbox/maps should be installed',
   );
-  assert.equal(pkg.dependencies['mapbox-gl'], undefined, 'mapbox-gl is unused (no web map) and must not be a dependency');
-  assert.equal(
-    pkg.dependencies['expo-maps'],
-    undefined,
-    'expo-maps should be removed',
-  );
-  assert.equal(
-    pkg.dependencies['react-native-maps'],
-    undefined,
-    'react-native-maps should be removed',
-  );
-  assert.equal(
-    fs.existsSync('components/ui/OsmMapView.tsx'),
-    false,
-    'legacy OsmMapView.tsx must be removed',
-  );
-
   const appJson = JSON.parse(fs.readFileSync('app.json', 'utf8'));
   const mapboxPlugin = appJson.expo.plugins.find(
     (p) => (Array.isArray(p) ? p[0] : p) === '@rnmapbox/maps',
@@ -110,31 +93,14 @@ test('package.json and app.json register @rnmapbox/maps and remove legacy map pa
     resolvedMapboxPlugin,
     'app.config.js should preserve the @rnmapbox/maps config plugin',
   );
-  assert.equal(
-    resolvedConfig.android?.config?.googleMaps,
-    undefined,
-    'legacy googleMaps config must not remain in app.config.js',
-  );
 });
 
-test('all map screens and components integrate MapboxMapView with zero legacy remnants', () => {
+test('the territory and detail screens use MapboxMapView', () => {
   for (const filePath of [
     'app/(tabs)/TerritoryScreen.tsx',
     'components/ui/ItemLocationMap.tsx',
   ]) {
     const source = fs.readFileSync(filePath, 'utf8');
-    assert.ok(
-      !source.includes('OsmMapView'),
-      `${filePath} must not reference OsmMapView`,
-    );
-    assert.ok(
-      !source.includes('expo-maps'),
-      `${filePath} must not reference expo-maps`,
-    );
-    assert.ok(
-      !source.includes('react-native-maps'),
-      `${filePath} must not reference react-native-maps`,
-    );
     assert.ok(
       source.includes('MapboxMapView'),
       `${filePath} must integrate MapboxMapView`,

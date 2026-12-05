@@ -11,7 +11,6 @@ import { SIURB_NEIGHBORHOOD_LAYER } from './integrations/siurb/catalog.js';
 import { sessions } from './schema.js';
 import { uploadDirFrom } from './config.js';
 import { removeOrphanAttachments } from './orphans.js';
-import { flushMonitoring, reportError } from './monitoring.js';
 import type pg from 'pg';
 
 export type Job = {
@@ -213,7 +212,6 @@ export async function runDueJobs(
       log(
         `[scheduler] ${job.name} falhou: ${error instanceof Error ? error.message : 'erro desconhecido'}`,
       );
-      reportError(error, { job: job.name });
     }
   }
   // Um único resultado da rodada: uma limpeza bem-sucedida não pode apagar
@@ -221,11 +219,7 @@ export async function runDueJobs(
   if (attempted) await ping(pingUrl, failed ? '/fail' : '');
 }
 
-/**
- * Na subida, só dá por feita a tarefa que o banco confirma ter rodado hoje. A
- * que caiu no meio (deploy, reinício) ou falhou volta a rodar; antes, ela só
- * voltaria no dia seguinte (a semanal, uma semana depois).
- */
+/** Na inicialização, confirma no banco quais tarefas do dia já foram concluídas. */
 export async function initialLastRunDay(
   jobs: Job[],
   now: Date,
@@ -261,7 +255,6 @@ export async function startScheduler() {
       // Espera a tarefa em curso terminar (até 25 s, abaixo do prazo do Docker).
       const deadline = new Promise((resolve) => setTimeout(resolve, 25_000).unref());
       void Promise.race([current ?? Promise.resolve(), deadline])
-        .finally(() => flushMonitoring())
         .finally(() => pool.end().catch(() => undefined))
         .finally(() => process.exit(0));
     });

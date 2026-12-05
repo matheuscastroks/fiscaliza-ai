@@ -55,7 +55,7 @@ Troque "avaliar" por verbos que o texto sustenta, ou faça o teste com usuários
 - **O1** Descrever a sincronização controlada de dados públicos por backend próprio e o que ela cobre.
 - **O2** Medir a ausência de coordenadas na base do 1746 (um ano, por tipo, canal e bairro) e justificar o desenho de mapa mais lista a partir dessa medição.
 - **O3** Documentar o acompanhamento de chamados e o acesso aos canais oficiais, com os avisos de interpretação.
-- Retire "sem confundir o app com o serviço oficial" da pergunta ou diga que ela é tratada por desenho (avisos, Agir só abre canais), não por avaliação.
+- Retire "sem confundir o app com o serviço oficial" da pergunta ou diga que ela é tratada por desenho (avisos e links para canais oficiais), não por avaliação.
 
 ## 4. Edições nos resultados
 

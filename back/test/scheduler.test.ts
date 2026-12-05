@@ -45,7 +45,6 @@ test('agendador: roda uma vez por dia depois do horário e respeita o dia da sem
   const last = new Map<string, string>();
   assert.deepEqual(dueJobs(at('2026-11-10T06:59:00Z'), [daily, sunday], last), []); // 03:59
   assert.deepEqual(dueJobs(at('2026-11-10T07:00:00Z'), [daily, sunday], last).map((j) => j.name), ['diaria']);
-  // domingo 2026-11-15
   assert.deepEqual(
     dueJobs(at('2026-11-15T08:00:00Z'), [daily, sunday], last).map((j) => j.name),
     ['diaria', 'semanal'],

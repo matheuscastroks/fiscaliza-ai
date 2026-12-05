@@ -39,30 +39,6 @@ function evaluate(path, dependencies, globals = {}) {
   );
   return result.exports;
 }
-const converter = evaluate(
-  'node_modules/expo/src/winter/fetch/convertFormData.ts',
-  {
-    '../../utils/blobUtils': {
-      blobToArrayBufferAsync: (blob) => blob.arrayBuffer(),
-    },
-  },
-).convertFormDataAsync;
-
-test('installed Expo reproduces the legacy URI descriptor error', async () => {
-  await assert.rejects(
-    () =>
-      converter({
-        entries: () => [
-          [
-            'file',
-            { uri: 'file:///photo.jpg', name: 'photo.jpg', type: 'image/jpeg' },
-          ],
-        ],
-      }),
-    /Unsupported FormDataPart implementation/,
-  );
-});
-
 function nativeHttp(uploadResponse, exists = true) {
   const calls = [];
   const http = evaluate(

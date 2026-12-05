@@ -14,9 +14,7 @@ export async function queryOfficialOverview(
   const where = (extra: SQL) =>
     whereClause ? and(extra, whereClause) : extra;
 
-  // Cinco consultas independentes, em paralelo. Os dois "top 10" antigos de
-  // serviços e a velocidade por serviço saem da mesma agregação, e os 10 bairros
-  // mais frequentes são os 10 primeiros do ranking de 40.
+  // Os 10 bairros mais frequentes vêm do ranking de 40.
   const [
     [counts],
     services,

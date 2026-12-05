@@ -89,7 +89,7 @@ test('telas com abas usam o mesmo recuo da barra flutuante', () => {
 });
 
 test('reduzir movimento vem de um hook único', () => {
-  for (const file of [['components', 'ui', 'AppTabBar.tsx'], ['components', 'ui', 'SlidingTabs.tsx'], ['components', 'ui', 'DetailSheet.tsx'], ['components', 'ui', 'AppBrandGlyph.tsx'], ['features', 'onboarding', 'OnboardingFlow.tsx']]) {
+  for (const file of [['components', 'ui', 'AppTabBar.tsx'], ['components', 'ui', 'SlidingTabs.tsx'], ['components', 'ui', 'AppBrandGlyph.tsx'], ['features', 'onboarding', 'OnboardingFlow.tsx']]) {
     const text = read(...file);
     assert.ok(!text.includes('isReduceMotionEnabled'), file.join('/'));
     assert.match(text, /useReducedMotion\(\)/, file.join('/'));

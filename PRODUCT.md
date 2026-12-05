@@ -23,22 +23,20 @@ Você pode abrir o mapa e consultar chamados sem entrar. Nesse caso, os salvos f
 O Perfil permite informar o CEP residencial, e a aparência acompanha o sistema. Avisos no celular exigem conta. O app oferece um único tipo de conta, voltado à consulta dos dados. O servidor cuida das importações por comandos próprios.
 
 1. **Explorar (entrada map-first):** o app abre no mapa do município do Rio de Janeiro. A busca e os filtros mudam a área durante a sessão. Pontos abrem um cartão flutuante com o resumo do chamado. Grupos de até 19 chamados abrem cartões que podem ser percorridos na horizontal. De 20 a 30, o toque abre a lista. Acima de 30, o mapa aproxima até o zoom 17, quando passa a abrir a lista. Se todos estiverem no mesmo ponto, a lista abre direto.
-2. **Território:** mapa e lista equivalente (sem Mapbox, como no Expo Go, a lista é a visão principal) só com chamados de zeladoria do 1746. Atendimentos individuais da mesma base (Cadastro Único, IPTU, saúde, ônibus) e subtipos administrativos ou informativos ficam fora; o critério e as evidências estão em [`docs/classificacao-zeladoria.md`](docs/classificacao-zeladoria.md). Mapa, lista, filtros, contagens e resumo por bairro usam o mesmo critério; chamados sem coordenada continuam na lista. O atalho Buscar protocolo (aba Agir), que limpa os filtros e procura o número completo, o detalhe e os Salvos alcançam qualquer chamado; na barra do Explorar, a busca pelo protocolo respeita os filtros ativos. Alternância entre Mapa e Lista pela barra de busca e painel de filtros com rolagem interna.
+2. **Território:** mapa e lista equivalente (sem Mapbox, como no Expo Go, a lista é a visão principal) só com chamados de zeladoria do 1746. Atendimentos individuais da mesma base (Cadastro Único, IPTU, saúde, ônibus) e subtipos administrativos ou informativos ficam fora; o critério e as evidências estão em [`docs/classificacao-zeladoria.md`](docs/classificacao-zeladoria.md). Mapa, lista, filtros, contagens e resumo por bairro usam o mesmo critério; chamados sem coordenada continuam na lista. A lupa na barra inferior abre a busca de Explorar por assunto ou pelo protocolo completo. O detalhe e os Salvos também dão acesso ao chamado. Alternância entre Mapa e Lista pela barra de busca e painel de filtros com rolagem interna.
 3. **Detalhe do chamado:** priorizar problema, local, situação publicada, protocolo e datas; depois origem e limitações. Oferecer salvar/retirar dos salvos e acesso ao canal oficial, sem prometer integração de envio ou atualização em tempo real.
 4. **Salvos:** facilitar o retorno aos registros que a pessoa escolheu salvar. Distinguir interesses pessoais da consulta geral aos chamados do município.
-5. **Meu Perfil e Conta Cidadã:** visual suave com cartões sem sombras pesadas, alinhado ao padrão de navegação do menu lateral. Permite personalização de avatar com sanitização de imagem, métricas de chamados salvos e lugares configurados, além de exclusão permanente da conta (`DELETE /api/auth/profile`, com a senha) em conformidade com a LGPD, revogando sessões e apagando dados do servidor com confirmação segura.
+5. **Meu Perfil e Conta Cidadã:** visual suave com cartões sem sombras pesadas, alinhado ao padrão de navegação do menu lateral. Permite personalização de avatar com sanitização de imagem, atalho para chamados salvos, além de exclusão permanente da conta (`DELETE /api/auth/profile`, com a senha) em conformidade com a LGPD, revogando sessões e apagando dados do servidor com confirmação segura.
 
-## Capacidades atuais e limites de participação
+## Consulta e canais oficiais
 
 Em Explorar, a pessoa tem acesso ao mapa, aos chamados recentes e aos salvos. Em Perfil, “Solicitar serviço” abre o WhatsApp oficial do 1746. O botão “O problema continua”, nos chamados encerrados, leva ao mesmo canal. Como o atendimento por WhatsApp funciona com um menu numerado, a pessoa faz o pedido no próprio canal. O app abre a conversa sem montar mensagem, anexar foto ou acompanhar o envio.
 
-Em Preferências, a pessoa pode configurar avisos e apagar seus salvos após confirmar. Em Meu Perfil, pode trocar o avatar ou encerrar a conta e apagar os dados no servidor. A atualização dos salvos consulta só os IDs da lista e conserva o resumo anterior quando a consulta falha. Escolas, unidades de saúde e praças saíram do app em dezembro de 2026. Veja a [decisão](docs/decisoes.md).
+Em Preferências, a pessoa pode configurar avisos e apagar seus salvos após confirmar. Em Meu Perfil, pode trocar o avatar ou encerrar a conta e apagar os dados no servidor. A atualização dos salvos consulta só os IDs da lista e conserva o resumo anterior quando a consulta falha.
 
 Explorar permite consultar os chamados a 500 m, 1 km, 2 km ou 5 km de um ponto, com 1 km como padrão. A localização do aparelho só é solicitada por ação explícita; bairro manual continua disponível. O mapa volta ao município inteiro ao iniciar, e a localização fica disponível durante a sessão. O raio pode atravessar bairros e inclui somente chamados com ponto publicado; chamados sem ponto permanecem na consulta por bairro.
 
 A ação “Buscar nesta área” aparece no mapa depois de mover ou aproximar a câmera e quando a área visível está vazia. Ela aplica o enquadramento atual ao mapa e à lista, preservando texto e demais filtros. “Ver a cidade toda” volta ao recorte municipal. O raio é identificado como filtro de chamados 1746.
-
-Não existe integração de abertura de solicitações no 1746. O aplicativo não oferece cadastro de ocorrências, propostas, consultas ou ações públicas. Os endpoints legados de participação não são registrados na API. Migrações históricas são preservadas; as tabelas vazias de participação foram removidas pela migração `0019` após dump de segurança.
 
 ## Critérios de aceitação de produto
 
@@ -50,7 +48,7 @@ Não existe integração de abertura de solicitações no 1746. O aplicativo nã
 
 ## Fontes e responsabilidades
 
-SIURB/IPP: limites de bairros (camada 18). Central 1746/DATA.RIO: demandas via BigQuery. A evidência de uso e atribuição está em `docs/historico/evidencias/20-siurb-fontes.md` e consolidada em `docs/fontes-de-dados.md`.
+O SIURB/IPP fornece os limites de bairros (camada 18). A Central 1746/Data.Rio publica os chamados, consultados via BigQuery. A [documentação das fontes](docs/fontes-de-dados.md) reúne a atribuição e os limites dos dados.
 
 O servidor importa e valida os dados. O PostgreSQL guarda os cadastros e a origem de cada registro. A API Fastify entrega esses dados ao app Expo para Android e iOS, e o Mapbox desenha o mapa. O app consulta a API do projeto. A versão web segue sem publicação.
 

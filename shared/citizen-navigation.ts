@@ -8,7 +8,6 @@ const PUBLIC = new Set([
   'SettingsScreen',
   'AlertsScreen',
   'OfficialServicesScreen',
-  'OfficialCallDetailsScreen',
   '+not-found',
   'AccountScreen',
 ]);

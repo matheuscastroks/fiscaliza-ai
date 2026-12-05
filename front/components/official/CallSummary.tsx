@@ -174,7 +174,6 @@ export function CallSummary(props: CallSummaryProps) {
   return <CallCard {...props} />;
 }
 
-/** Prazo como data ("Prazo 12/12/2026"); null quando o chamado não tem previsão. */
 export function callDeadlineText(call: OfficialCall, isOverdue: boolean) {
   if (isOfficialCallClosed(call)) return null;
   const date = formatCallDate(call.targetDate);

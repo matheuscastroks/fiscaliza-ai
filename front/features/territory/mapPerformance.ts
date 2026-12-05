@@ -14,7 +14,7 @@ const now = () => performance.now();
 function record(event: Event) {
   events.push(event);
   if (events.length > 1000) events.shift();
-  console.info('[map-perf]', JSON.stringify({ session, variant: 'baseline', ...event }));
+  console.info('[map-perf]', JSON.stringify({ session, ...event }));
 }
 export function beginMapTrace(origin: 'tab' | 'direct' | 'focus-only' | 'list-to-map') {
   if (!enabled) return;

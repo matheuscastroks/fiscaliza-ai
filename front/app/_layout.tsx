@@ -1,4 +1,3 @@
-import { monitoringEnabled, navigationIntegration, identifyUser, Sentry } from '@/features/monitoring/sentry';
 import { CitizenStack } from '@/features/navigation/CitizenStack';
 import {
   OnboardingGate,
@@ -11,7 +10,6 @@ import * as SystemUI from 'expo-system-ui';
 import React, { useEffect, useRef } from 'react';
 import {
   router,
-  useNavigationContainerRef,
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
@@ -59,18 +57,11 @@ onReconnectOrForeground(() => {
 });
 
 /** Erro de renderização em qualquer tela: em vez de fechar o app, oferece tentar de novo. */
-export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
-  useEffect(() => {
-    if (monitoringEnabled) Sentry.captureException(error);
-  }, [error]);
+export function ErrorBoundary({ retry }: { retry: () => Promise<void> }) {
   return <ScreenErrorFallback onRetry={() => void retry()} />;
 }
 
-function RootLayout() {
-  const navigationRef = useNavigationContainerRef();
-  useEffect(() => {
-    if (monitoringEnabled) navigationIntegration.registerNavigationContainer(navigationRef);
-  }, [navigationRef]);
+export default function RootLayout() {
   const { colors, isDark } = useTheme();
   const onboardingReady = useOnboardingInitialization();
   useEffect(() => {
@@ -94,7 +85,6 @@ function RootLayout() {
     // Novo usuário (ou logout) nunca herda o token/inscrições do anterior.
     useNotificationStore.getState().reset();
     void useNotificationStore.getState().initialize(user?.municipality?.id || DEFAULT_MUNICIPALITY_ID);
-    identifyUser(user?.id ?? null);
   }, [user?.id, user?.municipality?.id]);
   useEffect(() => {
     // Filtros da exploração nunca atravessam usuário ou município.
@@ -118,8 +108,7 @@ function RootLayout() {
   ]);
   const appReady =
     onboardingReady && isReady && (fontsLoaded || Boolean(fontError));
-  // Toque num aviso, inclusive o que abriu o app: só navega depois que as telas
-  // existem (antes, um toque com o app fechado podia se perder).
+  // O toque em um aviso só navega quando as telas estiverem prontas.
   const lastResponse = Notifications.useLastNotificationResponse();
   const handledResponse = useRef<string | null>(null);
   useEffect(() => {
@@ -182,5 +171,3 @@ function RootLayout() {
     </GestureHandlerRootView>
   );
 }
-
-export default monitoringEnabled ? Sentry.wrap(RootLayout) : RootLayout;

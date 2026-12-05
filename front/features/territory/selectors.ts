@@ -1,4 +1,3 @@
-import type { SourceCoverage } from '../../../shared/public-data.ts';
 export function resolveNeighborhood<T extends { id: string; name: string }>(
   name: string,
   options: T[],
@@ -16,21 +15,6 @@ export function resolveNeighborhood<T extends { id: string; name: string }>(
   );
   return matches.length === 1 ? matches[0] : null;
 }
-export function scriptJson(value: unknown) {
-  return JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
-}
-
-export const TERRITORY_STATUS_OPTIONS = [
-  { value: 'all', label: 'Todas situações' },
-  { value: 'Não Encerrado', label: 'Em atendimento' },
-  { value: 'Encerrado', label: 'Encerrados' },
-];
-
 /** Contados a partir de hoje pela API (periodDays). */
 export const TERRITORY_PERIOD_OPTIONS = [
   { value: '7', label: 'Últimos 7 dias' },

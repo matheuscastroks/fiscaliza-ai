@@ -14,7 +14,7 @@ O app reúne dados públicos do 1746/DATA.RIO e usa os limites de bairros public
 - Ver o protocolo, a situação e as datas que a prefeitura publicou. Um chamado marcado como encerrado pode se referir a um problema que ainda existe na rua.
 - Salvar chamados para consultar depois. Sem conta, os salvos ficam no aparelho. Ao entrar, você pode acessá-los em outros aparelhos e configurar avisos.
 
-O app só pede sua localização quando você usa o botão correspondente. Os lugares que você marcar, como Casa e Trabalho, ficam no aparelho. Chamados sem coordenadas continuam disponíveis na consulta por bairro.
+O app só pede sua localização quando você usa o botão correspondente. Chamados sem coordenadas continuam disponíveis na consulta por bairro.
 
 ## Instalar no Android
 
@@ -108,4 +108,4 @@ O primeiro comando consulta metadados e amostras. O segundo importa a camada de 
 - [Arquitetura](docs/arquitetura.md) e [decisões](docs/decisoes.md) para consultar os fluxos de dados e os contratos.
 - [CI e merge](.github/CI.md) e [publicação da API](deploy/README.md) para acompanhar a validação e a release.
 - [Fluxo de contribuição](docs/fluxo-com-agentes.md) e [pendências](docs/backlog/pendencias.md) para trabalhar no projeto.
-- [Histórico do projeto](docs/historico/README.md) e [evidências do artigo](docs/artigo/README.md) para consultar relatórios, planos e medições.
+- [Referências do artigo](docs/artigo/README.md) para consultar fontes, critérios e evidências.

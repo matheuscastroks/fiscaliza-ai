@@ -6,7 +6,6 @@ import { fontSizes } from '@/theme/typography';
 
 export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
   return StyleSheet.create({
-    // Salvar e atendimento flutuam sobre o conteúdo, sem faixa de fundo.
     officialAction: {
       position: 'absolute',
       left: 0,
@@ -83,7 +82,6 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       gap: spacing.xxs,
     },
     actionRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
-    // Salvar e portal dividem a linha; salvar se destaca pela cor, não pela largura.
     saveAction: { flex: 1, ...elevation?.floating },
     actionSide: { flex: 1 },
     headerActions: {

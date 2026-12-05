@@ -1,58 +1,14 @@
 # Justificativa de UX por tela
 
-Antes de mudar uma tela, pergunte o que a pessoa veio fazer e quais elementos ajudam nessa tarefa. A orientação de 10/11/2026 também vale para telas prontas. Quando algo compete com a tarefa principal, ajuste a hierarquia e confira o efeito na navegação e na acessibilidade.
+Cada tela deve ajudar a pessoa a entender onde está, o que pode fazer e para onde vai em seguida. Para componentes, navegação e estados de interface, consulte o [guia visual do app](../front/DESIGN.md).
 
-Teste de cada tela: onde estou? o que posso fazer aqui? para onde vou depois?
-
-Este documento descreve o estado atual do código e o que foi observado no aparelho em 2026-11-10. Não é validação com usuários.
-
-## Explorar (mapa)
-
-- **Tarefa:** descobrir o que o 1746 publicou perto de mim e abrir um chamado.
-- **Elementos justificados:** mapa (é a tarefa); recorte atual no topo (responde "onde estou"); busca (achar um chamado conhecido); botão de resultados na base (acesso à lista equivalente, necessário para acessibilidade e para chamados sem ponto); prévia do marcador (próximo passo); abas.
-- **Revelação progressiva:** filtros ficam num sheet; a lista fica atrás do botão de resultados; o detalhe completo só abre ao tocar.
-- **Fontes de sobrecarga:** o topo empilha menu, recorte, busca, filtros e uma faixa de chips (domínio, situação, filtros) mais o botão "Buscar nesta área"; na base há ainda dois controles de mapa e o botão de resultados. São cinco camadas de controle em volta do mapa.
-- **Decisão pendente:** avaliar juntar os chips de domínio e situação dentro do sheet de filtros e deixar na faixa só o domínio. Não fiz isso sem validar em aparelho, porque a faixa de chips é o atalho mais usado de filtro.
-
-## Salvos
-
-- **Tarefa:** reencontrar os chamados que escolhi acompanhar e ver se mudaram.
-- **Justificado:** contagem e atualização; filtro Todos/Em aberto/Encerrados; lista de `CallSummary`; aviso de que encerrado não prova resolução.
-- **Sobrecarga:** aviso reduzido a uma linha (antes eram três). Resta o botão de atualização e a contagem, que dividem a mesma linha.
-
-## Agir
-
-- **Tarefa:** achar o canal oficial certo para o problema.
-- **Ordem justificada:** 1) já existe chamado? (evita duplicar e é o caminho de menor esforço); 2) canais oficiais; 3) montador de mensagem recolhido (revelação progressiva); 4) serviços frequentes.
-- **Sobrecarga cortada:** o cartão "Verifique o mapa" repetia o atalho do topo e saiu.
-
-## Perfil
-
-- **Tarefa:** conferir quem sou, meus números e chegar a configurações.
-- **Justificado:** identidade, duas métricas que levam a Salvos e Lugares, domicílio (define o município), menu de cinco linhas.
-- **Cortado:** últimos chamados salvos (duplicavam a aba Salvos) e as ações destrutivas, que foram para `AccountScreen`.
-
-## Conta e privacidade
-
-- **Tarefa:** sair ou apagar a conta. Decisão rara e irreversível, por isso isolada, com a ação destrutiva separada ("zona de risco") e confirmada em sheet.
-
-## Dados do bairro
-
-- **Tarefa:** entender como o 1746 está atendendo o recorte (prazos, desfechos, problemas frequentes).
-- **Justificado:** o KPI de prazo agora responde a uma pergunta, mostra a base e a fonte; desfechos e problemas mais frequentes explicam o número.
-- **Cortado:** lista de bairros (virou `NeighborhoodVolumeScreen`, sem numeração), bloco de transparência e citação regulatória não verificada, rankings de desempenho.
-- **Sobrecarga que resta:** a tela ainda é longa (KPI de prazo, conclusão, total, desfechos, velocidade, problemas). Candidata a ser dividida em "Prazos" e "Tipos de problema" se a validação mostrar abandono no meio da rolagem.
-
-## Preferências
-
-- **Tarefa:** ajustar aparência, bairro de referência, alertas e apagar salvos.
-- **Cortado:** bloco de acessibilidade sem função e com promessa não verificada.
-- **Corrigido:** sem `projectId` do EAS os alertas não existem; a linha passa a dizer "Ainda não disponíveis nesta versão" e o botão não aparece.
-
-## Onboarding
-
-- **Tarefa:** dizer com um exemplo concreto o que o app faz e o que não faz, e deixar a pessoa escolher onde começar (perto de mim, bairro ou cidade toda) para chegar ao mapa já com chamados relevantes. "Pular" sempre visível; nada promete envio de pedido. Conta e notificações ficam para o momento em que fazem sentido: o primeiro chamado salvo.
-
-## Detalhe do chamado
-
-- **Tarefa:** entender situação e prazo e decidir salvar ou ir ao atendimento oficial. O rodapé fixo traz "Salvar chamado" como ação principal (vira "Salvo" depois de salvo) e "Portal 1746" ao lado, como ação secundária, para não depender de rolagem.
+| Tela | Tarefa e organização |
+| --- | --- |
+| **Explorar** | Descobrir chamados próximos. O recorte e a busca aparecem no topo. O mapa e a lista compartilham os filtros. A lista também dá acesso a chamados sem coordenadas. |
+| **Detalhe do chamado** | Entender o problema, a situação e o prazo. As ações para salvar e acessar o atendimento oficial ficam no rodapé. |
+| **Salvos** | Reencontrar os chamados guardados. A lista usa os mesmos rótulos de situação do detalhe. |
+| **Perfil** | Acessar Salvos, consultar o CEP residencial, abrir as configurações da conta e encontrar os canais do 1746. |
+| **Conta e privacidade** | Sair ou apagar a conta. A exclusão exige confirmação com a senha. |
+| **Dados do bairro** | Consultar o volume, os prazos e os problemas mais frequentes em um período. O mapa pode abrir no mesmo recorte. |
+| **Preferências** | Configurar avisos e apagar todos os salvos com confirmação. A aparência acompanha o sistema. |
+| **Apresentação inicial** | Explicar os chamados do 1746, o que a pessoa pode salvar e onde pedir um serviço. |

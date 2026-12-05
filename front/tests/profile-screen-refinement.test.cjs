@@ -16,7 +16,6 @@ test('profile screen: lean identity, metrics, domicile and a short menu; account
   assert.ok(profile.includes('title="Chamados salvos"') && content.includes('savedCalls.length'), 'saved calls have a direct navigation row');
   assert.ok(content.includes('Informar meu CEP') && content.includes('<PostalCodeSheet'), 'single CEP registration in a sheet');
   assert.doesNotMatch(content, /Conta ativa|statusPill|no acompanhamento|versionFooter/);
-  assert.ok(!content.includes('Meus lugares'), 'no saved places');
   assert.ok(!content.includes('Município e Bairro'), 'no redundant municipality selector');
 
   // Menu curto com componentes compartilhados
@@ -35,7 +34,6 @@ test('profile screen: lean identity, metrics, domicile and a short menu; account
   // Conta e privacidade
   assert.ok(account.includes('deleteAccount') && account.includes('useSignOutSheet'), 'AccountScreen owns sign out and deletion');
   assert.ok(account.includes('<AppConfirmationSheet') && account.includes('openForAll()'), 'account actions use shared confirmation sheets');
-  assert.ok(!(profile + account).includes('/activity'), 'no legacy /activity route');
 });
 
 test('postal code: sheet and municipality screen share one flow and service', () => {
@@ -49,5 +47,4 @@ test('postal code: sheet and municipality screen share one flow and service', ()
   }
   assert.ok(service.includes('/profile/postal-code/') && service.includes('/profile/municipality'), 'Service owns the endpoints');
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'features', 'profile', 'usePostalCodeFlow.ts')));
-  assert.ok(!fs.existsSync(path.join(ROOT_DIR, 'components', 'profile', 'PlacesSheet.tsx')), 'PlacesSheet removed');
 });

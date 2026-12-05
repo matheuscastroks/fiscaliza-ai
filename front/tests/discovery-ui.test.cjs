@@ -248,7 +248,7 @@ test('sidebar groups destinations, marks the current tab and closes before navig
     new Set(ui.exports.citizenDestinations.map((x) => x.path)).size,
     3,
   );
-  for (const tab of ['/(tabs)/TerritoryScreen', '/(tabs)/FollowScreen', '/(tabs)/ParticipateScreen', '/(tabs)/ProfileScreen']) {
+  for (const tab of ['/(tabs)/TerritoryScreen', '/(tabs)/FollowScreen', '/(tabs)/ProfileScreen']) {
     assert.ok(!ui.exports.citizenDestinations.some((x) => x.path === tab), tab + ' já está na barra de abas');
   }
   assert.ok(ui.exports.citizenDestinations.every((x) => x.icon && x.hint));

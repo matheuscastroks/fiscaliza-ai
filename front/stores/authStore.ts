@@ -107,9 +107,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initialize: async () => {
     const version = get().sessionVersion;
     await restoreToken().catch(() => undefined);
-    // Abre com a conta guardada no aparelho, sem esperar a rede; a sessão é
-    // conferida no servidor em seguida. Antes, a abertura esperava /auth/me
-    // (até 15 s numa rede ruim).
+    // Restaura a sessão local enquanto o servidor a confere em segundo plano.
     const cached = await readCachedSessionUser();
     if (cached) set({ user: cached, isAuthenticated: true, isReady: true });
     try {

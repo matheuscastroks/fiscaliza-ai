@@ -24,12 +24,6 @@ export interface AppHeaderProps {
   hideUserAvatar?: boolean;
 }
 
-/**
- * Topo das telas internas, no mesmo modelo de Agir, Salvos e Perfil: faixa da marca
- * (headerBand) até atrás da barra de status, voltar (ou menu) e título flutuando em
- * pills, ações úteis à direita e o conteúdo começando numa folha arredondada.
- * Fica dentro de AppScreen com a borda superior segura, que a faixa cobre.
- */
 export const AppHeader: React.FC<AppHeaderProps> = ({
   title,
   onBack,
