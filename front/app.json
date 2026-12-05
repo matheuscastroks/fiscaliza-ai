@@ -3,7 +3,7 @@
     "name": "Fiscaliza aí",
     "slug": "fiscaliza-ai",
     "owner": "couks",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fiscalizaai",
@@ -22,7 +22,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.anonymous.fiscalizaai",
-      "versionCode": 2,
+      "versionCode": 3,
       "googleServicesFile": "./google-services.json"
     },
     "androidStatusBar": {
