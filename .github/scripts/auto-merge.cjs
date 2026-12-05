@@ -62,7 +62,7 @@ async function autoMerge({ api, repository, runId, policy = defaultPolicy, sleep
   if (run.workflow_id !== workflow.id) return blocked('Workflow diferente do CI obrigatório.');
   const jobs = await api.all(`${prefix}/actions/runs/${runId}/attempts/${run.run_attempt}/jobs`, 'jobs');
   if (!completeJobs(jobs, policy)) return blocked('Há jobs obrigatórios ausentes, duplicados, incompletos ou sem sucesso.');
-  if (!await protectedMain(api, prefix, policy)) return blocked('Configure o ruleset de main: PR, CI gate estrito e nenhum bypass. Consulte .github/README.md.');
+  if (!await protectedMain(api, prefix, policy)) return blocked('Configure o ruleset de main: PR, CI gate estrito e nenhum bypass. Consulte .github/CI.md.');
   const marker = `<!-- fiscaliza-auto:${policy.repositoryId}:${policy.ownerId} -->`;
   const prs = await api.all(`${prefix}/pulls?state=all&base=${policy.baseBranch}&head=${encodeURIComponent(repo.owner.login + ':' + run.head_branch)}`);
   const previous = prs.find(pr => pr.merged_at && allowedPr(pr, repo, run, policy, marker));

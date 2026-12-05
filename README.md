@@ -26,7 +26,7 @@ A partir da versão 1.0.1, o APK usa uma chave de produção. Se você instalou 
 
 No Explorar, escolha um bairro ou consulte chamados a 500 m, 1 km, 2 km ou 5 km de um ponto. A localização só é solicitada pelo botão correspondente; Casa, Trabalho e outros lugares ficam no aparelho, com endereço/referência e ponto confirmado no mapa ou por coordenadas. Não há autocomplete de endereços nessa versão. O raio é calculado na API antes da paginação; chamados sem coordenadas continuam acessíveis por bairro. O Explorar mostra só chamados de zeladoria urbana; o critério está em [classificação de zeladoria](docs/classificacao-zeladoria.md). Escolas, saúde e praças saíram do app em 12/2026 ([decisões](docs/decisoes.md#5-funcionalidades-removidas)). Implementação e validação em [evidências do entorno](docs/historico/evidencias/2026-11-06-home-entorno-configuravel.md).
 
-CI, merge automático das suas branches e ativação das proteções: [.github/README.md](.github/README.md). A release publica somente a API; instruções de VPS em [deploy/README.md](deploy/README.md).
+CI, merge automático das suas branches e ativação das proteções: [.github/CI.md](.github/CI.md). A release publica somente a API; instruções de VPS em [deploy/README.md](deploy/README.md).
 
 ## Organização
 
