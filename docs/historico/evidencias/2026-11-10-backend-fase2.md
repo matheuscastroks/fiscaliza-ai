@@ -1,5 +1,7 @@
 # Backend, Fase 2 — evidência
 
+Leia os resultados identificando o ambiente de cada verificação. As medições desta fase usaram o PostgreSQL local.
+
 Tipos de evidência: **C** código e testes (banco `fiscaliza_test`), **L** medição local (Postgres do Docker, base de desenvolvimento com 27.814 chamados). Nada foi medido em produção.
 
 ## Painel `/overview` (consulta principal)

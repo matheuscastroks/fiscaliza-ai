@@ -1,5 +1,7 @@
 # Dados dinâmicos: avaliação e plano objetivo
 
+O plano acompanha o que acontecia quando a pessoa buscava, filtrava ou carregava páginas no app.
+
 Data: 2026-11-02. Escopo: app Expo, filtros, listas, detalhes e cálculos compartilhados.
 Estado: implementação em andamento; processamento local e virtualização implementados.
 As correções anteriores de bairros já estão na worktree e não foram generalizadas automaticamente.

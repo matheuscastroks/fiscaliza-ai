@@ -1,6 +1,6 @@
 # Arquitetura Técnica — Fiscaliza aí
 
-Visão consolidada da arquitetura atual do sistema. Para escopo de produto e limites de interpretação, consulte [PRODUCT.md](../PRODUCT.md); para escolhas tecnológicas e trade-offs detalhados, consulte [decisoes.md](decisoes.md).
+O app consulta a API do Fiscaliza aí, que lê os dados já importados no PostgreSQL. Veja o que o app entrega e até onde os dados permitem ir no [documento de produto](../PRODUCT.md). As razões das escolhas técnicas estão nas [decisões de engenharia](decisoes.md).
 
 ## 1. Visão Geral dos Componentes
 
@@ -22,7 +22,7 @@ flowchart LR
   API --> ExpoPush["Expo Push Service"]
 ```
 
-O aplicativo móvel nunca consulta BigQuery ou ArcGIS diretamente. Toda leitura passa pelo PostgreSQL sincronizado no servidor.
+O servidor consulta BigQuery e ArcGIS durante a sincronização. Quando alguém abre o app, a API consulta o que já está no PostgreSQL.
 
 ## 3. Grupos de Endpoints HTTP
 

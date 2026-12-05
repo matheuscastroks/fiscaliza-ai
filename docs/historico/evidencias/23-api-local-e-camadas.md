@@ -1,5 +1,7 @@
 # API local e camadas territoriais
 
+O caso mostra por que é importante identificar qual API o celular está consultando antes de avaliar as camadas.
+
 Data: 20/10/2026. O celular utiliza a API Docker na porta 3001; a API isolada de validação utiliza a porta 3003.
 
 ## Falha confirmada

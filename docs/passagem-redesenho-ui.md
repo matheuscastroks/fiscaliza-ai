@@ -1,6 +1,6 @@
 # Passagem — redesenho do Fiscaliza aí
 
-O redesenho das telas do Fiscaliza aí adota hierarquia clara, menos ícones decorativos e ações principais ao alcance do polegar. A revisão usou as orientações de tipografia, layout, navegação, cor e ícones do Apple HIG. O aplicativo consulta dados oficiais e encaminha a pessoa ao canal oficial, sem registrar pedidos.
+Nas telas revisadas, a ação principal aparece primeiro e fica perto do polegar. Retiramos ícones que repetiam o texto. As seções abaixo registram os padrões de tipografia, contraste, espaçamento e navegação adotados na revisão.
 
 ## Implementado
 

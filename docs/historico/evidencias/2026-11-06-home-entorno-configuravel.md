@@ -1,5 +1,7 @@
 # Execução — Home e entorno configurável
 
+O registro acompanha a implementação da consulta do entorno em novembro e aponta as verificações feitas nessa entrega.
+
 Plano: ../implementation/2026-11-06-home-entorno-configuravel.md
 
 ## Registro

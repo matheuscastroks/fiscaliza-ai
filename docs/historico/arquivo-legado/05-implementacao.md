@@ -1,5 +1,7 @@
 # 05 — Implementação incremental
 
+Aqui está a sequência pensada para construir o protótipo em partes. À época, as especificações ainda estavam em aberto.
+
 **Estado:** aguardando especificações. Este arquivo é o roteiro da fase, não um plano executável de `writing-plans`.
 
 ## Formação dos planos executáveis

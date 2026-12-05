@@ -1,5 +1,7 @@
 # 02 — Estratégia, requisitos e experiência
 
+Este roteiro foi escrito para a fase em que o app e o painel municipal ainda estavam sendo definidos.
+
 **Estado:** planejada. **Entrada:** diagnóstico e contexto acadêmico. **Skills:** `superpowers:brainstorming`; entrevista `grill-me` opcional quando solicitada.
 
 ## Checklist e artefatos

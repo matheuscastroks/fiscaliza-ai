@@ -1,5 +1,7 @@
 # Roteiro de demonstração
 
+Este roteiro segue a versão usada na demonstração do TCC. Os comandos e as interfaces abaixo pertencem àquela montagem.
+
 ## Preparação
 
 Requer Node 22.18+, PostgreSQL e as dependências dos três projetos (`npm install`, `npm install --prefix backend`, `npm install --prefix municipal`). Configure `DATABASE_URL` e `DEMO_PASSWORD` no terminal da API, conforme `backend/.env.example`. Execute:

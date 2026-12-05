@@ -1,5 +1,7 @@
 # Demonstração integrada por cenários — especificação da primeira entrega
 
+A especificação descreve os cenários simulados da primeira entrega e como app e painel se relacionavam naquele momento.
+
 Autorizada pelo usuário para implementação coordenada por subagentes, diretamente na main. Sem publicação, novos serviços ou backend. Cenários independentes aceitos pelo usuário.
 
 ## Objetivo

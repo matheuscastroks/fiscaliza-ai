@@ -1,5 +1,7 @@
 # Revisão do Dependabot — 14/11/2026
 
+O registro reúne as atualizações analisadas e as decisões sobre a automação de dependências em novembro de 2026.
+
 Revisão e limpeza autorizadas pelo usuário, incluindo branches locais e remotas.
 
 ## Atualizações selecionadas

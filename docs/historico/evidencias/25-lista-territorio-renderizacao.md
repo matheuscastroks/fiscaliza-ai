@@ -1,5 +1,7 @@
 # Renderização da lista de Explorar
 
+O relatório descreve o problema ao carregar a lista do Explorar e a correção feita no ambiente local.
+
 Data: 20/10/2026. Correção local, sem commit ou push.
 
 ## Diagnóstico

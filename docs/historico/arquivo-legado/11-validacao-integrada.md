@@ -1,5 +1,7 @@
 # Validação da participação integrada
 
+Veja aqui o que foi testado em 17/10/2026 na entrega de participação integrada e quais etapas ficaram fora daquela validação.
+
 Verificação local em 17/10/2026, branch `feat/participacao-urbana`, base `dd34ebf`. Implementação concluída; os limites de execução abaixo fazem parte da entrega.
 
 ## Verificações executadas

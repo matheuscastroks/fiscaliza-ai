@@ -1,6 +1,6 @@
 # Fontes de Dados Oficiais e Limites de Interpretação
 
-Consolidação das fontes integradas ao Fiscaliza aí, seus contratos de acesso, licenciamento e restrições semânticas. Detalhes técnicos de inspeção constam em [rio1746-diagnostico.md](integracoes/rio1746-diagnostico.md), [back/src/integrations/siurb/README.md](../back/src/integrations/siurb/README.md) e [20-siurb-fontes.md](historico/evidencias/20-siurb-fontes.md).
+O app usa chamados publicados pelo 1746 e limites de bairros do SIURB. Veja abaixo o que cada fonte permite mostrar. Os detalhes estão no [diagnóstico do 1746](integracoes/rio1746-diagnostico.md), no [guia do SIURB](../back/src/integrations/siurb/README.md) e nas [evidências do SIURB](historico/evidencias/20-siurb-fontes.md).
 
 ## 1. Central 1746 / DATA.RIO (Google BigQuery)
 
@@ -23,7 +23,7 @@ Consolidação das fontes integradas ao Fiscaliza aí, seus contratos de acesso,
 
 ## 3. Limites Explícitos de Interpretação
 
-1. **Encerramento administrativo não comprova resolução efetiva** do problema urbano no local.
+1. **Um chamado encerrado ainda pode corresponder a um problema na rua.** O status informa como a prefeitura registrou o atendimento.
 2. **Ausência na base sincronizada não prova ausência no 1746:** o sincronizador mantém um recorte temporal recente e chamados acompanhados, não o histórico integral de ~20,2 milhões de registros.
 3. **O recorte de zeladoria é uma decisão de tratamento dos dados:** chamados fora dele continuam na fonte e no banco; o Explorar apenas não os mostra.
 4. **Proximidade espacial não estabelece causalidade:** concentração de chamados num lugar não implica responsabilidade de quem está perto.

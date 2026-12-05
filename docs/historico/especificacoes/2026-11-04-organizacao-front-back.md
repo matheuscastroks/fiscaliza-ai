@@ -1,12 +1,14 @@
 # Organização do repositório em front, back e shared
 
-**Data:** 04/11/2026. **Estado:** estrutura implementada em 05/11/2026; validações e limites no [registro de evidências](../evidence/2026-11-04-migracao-front-back.md).
+Este documento explica a divisão do projeto em app, API e contratos compartilhados, feita em novembro de 2026.
+
+**Data:** 04/11/2026. **Estado:** estrutura implementada em 05/11/2026; validações e limites no [registro de evidências](../evidencias/2026-11-04-migracao-front-back.md).
 
 ## Objetivo e escopo
 
 Organizar o aplicativo em `front/`, renomear `backend/` para `back/` e manter `shared/` na raiz. O resultado deve preservar as jornadas, os contratos HTTP, as rotas do Expo Router, a identidade nativa, os dados persistidos e a operação local e em containers.
 
-Esta especificação formaliza a proposta discutida na conversa, cuja execução foi autorizada depois da criação do plano. Durante a execução o usuário restringiu as validações ao aplicativo móvel e à API: não criar interface web nem executar exportações ou testes de navegador. Ajustar somente os caminhos da infraestrutura web preexistente; esses testes deixam de ser critérios de conclusão desta execução. As regras vigentes são [AGENTS.md](../../AGENTS.md), [PRODUCT.md](../../PRODUCT.md) e [DESIGN.md](../../front/DESIGN.md). Decisões históricas de execução exclusivamente mockada não se aplicam.
+Esta especificação formaliza a proposta discutida na conversa, cuja execução foi autorizada depois da criação do plano. Durante a execução o usuário restringiu as validações ao aplicativo móvel e à API: não criar interface web nem executar exportações ou testes de navegador. Ajustar somente os caminhos da infraestrutura web preexistente; esses testes deixam de ser critérios de conclusão desta execução. As regras vigentes são [AGENTS.md](../../../AGENTS.md), [PRODUCT.md](../../../PRODUCT.md) e [DESIGN.md](../../../front/DESIGN.md). Decisões históricas de execução exclusivamente mockada não se aplicam.
 
 ## Decisões
 
@@ -88,6 +90,6 @@ Workspaces, consolidação de lockfiles, upgrades de SDK ou bibliotecas, extraç
 
 ## Entrega e reversão
 
-A execução recomendada é sequencial pelo mesmo implementador, porque Docker, testes e comandos dependem dos caminhos definidos na etapa anterior. O plano executável está em [migração front/back](../implementation/2026-11-04-migracao-front-back.md).
+A execução recomendada é sequencial pelo mesmo implementador, porque Docker, testes e comandos dependem dos caminhos definidos na etapa anterior. O plano executável está em [migração front/back](../implementacao/2026-11-04-migracao-front-back.md).
 
 Reverter os commits da migração em ordem inversa restaura a organização de código. Dados não exigem reversão de esquema, pois esta entrega não cria migrações. Ambientes locais, uploads e projetos nativos precisam seguir o inventário da linha de base; a reversão de Git não restaura arquivos ignorados. Produção permanece fora desta execução.

@@ -1,6 +1,6 @@
 # Referências e Evidências para Publicação
 
-Guia de consulta rápida para fundamentar descrições técnicas, metodológicas e empíricas sobre o Fiscaliza aí em publicações acadêmicas ou relatórios técnicos.
+Ao escrever sobre o Fiscaliza aí, use este índice para encontrar a fonte de cada afirmação e saber como o resultado foi verificado.
 
 ## 1. Mapa de Fontes por Tópico
 
@@ -27,7 +27,7 @@ Não atribua ganhos de desempenho, métricas de usabilidade com moradores ou fun
 ## 3. Cuidados Pré-Publicação
 
 > [!WARNING]
-> **Ilustrações locais (`front/assets/illustrations/`):** o pacote gratuito de origem não possui arquivo formal de licença ou autoria identificável (ver [front/assets/illustrations/README.md](../../front/assets/illustrations/README.md)). Evite reproduzir essas ilustrações diretamente em figuras de artigos sem confirmação de direitos de uso.
+> **Ilustrações locais (`front/assets/illustrations/`):** o pacote gratuito de origem não possui arquivo formal de licença ou autoria identificável (ver [front/assets/illustrations/README.md](https://github.com/matheuscastroks/fiscaliza-ai/blob/9261b0d7301ba97f8dcb8deeef413e087fd05ca6/front/assets/illustrations/README.md)). Evite reproduzir essas ilustrações diretamente em figuras de artigos sem confirmação de direitos de uso.
 
 - **Capturas de tela:** nunca publique capturas armazenadas localmente em `.validation/` sem revisar e ocultar eventuais notificações ou dados pessoais do aparelho.
 - **Atribuição de dados públicos:** ao exibir mapas ou estatísticas do SIURB/IPP, cite a fonte oficial (*Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro — CC BY 4.0*) e, para demandas urbanas, *Central 1746 / DATA.RIO*.

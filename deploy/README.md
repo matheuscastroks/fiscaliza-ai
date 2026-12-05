@@ -1,16 +1,16 @@
 # Publicação da API com Cloudflare Tunnel
 
-O CI valida o app móvel e a API. A release publica somente a imagem `ghcr.io/matheuscastroks/fiscaliza-ai-api:SHA` e faz deploy por SSH quando `VPS_DEPLOY_ENABLED=true`. Sem essa variável, publica a imagem e pula o deploy. Não há publicação web nem nas lojas. A ativação do merge automático está em [CI/CD](../.github/CI.md).
+O GitHub testa o app e a API. A release publica a imagem `ghcr.io/matheuscastroks/fiscaliza-ai-api:SHA`. Para fazer deploy por SSH, configure `VPS_DEPLOY_ENABLED=true`. Com a variável ausente, a imagem fica disponível no registro. Veja também o [guia de CI e merge](../.github/CI.md). O app móvel é distribuído separadamente.
 
 ## Modo público no PC (enquanto não há VPS)
 
-`docker compose up` comum **não** liga o túnel e roda a API em modo de desenvolvimento. Para publicar o domínio a partir do PC, use o override endurecido:
+Para expor a API pelo túnel usando o próprio computador, rode o Compose com o perfil `public`. O comando padrão sobe o ambiente de desenvolvimento.
 
 ```sh
 docker compose -f compose.yaml -f compose.public.yaml --profile public up -d
 ```
 
-Ele liga o `cloudflared` (versão fixada), roda a API com `NODE_ENV=production` (CORS só para `https://$PUBLIC_DOMAIN`, cookie de sessão `Secure`, sem origens `null`, LAN ou `exp://`) e limita o tamanho dos logs. A API recusa subir em produção sem `DATABASE_URL`, `WEB_ORIGINS` e `TRUST_PROXY`, e recusa a senha de exemplo do banco.
+Esse perfil liga o `cloudflared`, limita o tamanho dos logs e roda a API com `NODE_ENV=production`. Em produção, a API aceita a origem `https://$PUBLIC_DOMAIN` e usa cookie de sessão `Secure`. Antes de subir, confira `DATABASE_URL`, `WEB_ORIGINS` e `TRUST_PROXY`. O servidor também rejeita a senha de exemplo do banco.
 
 Antes da primeira vez, no `.env.compose` (nunca versionado):
 
@@ -21,10 +21,12 @@ Antes da primeira vez, no `.env.compose` (nunca versionado):
 O compose de desenvolvimento não traz mais o domínio público em `WEB_ORIGINS`. Com `--profile public` sobem também o `scheduler` e o `backup` descritos abaixo.
 
 ## Imagem, migrações e sinais
-A imagem da API é feita em dois estágios (compila e depois copia só `dist/`, as migrações e os dados; sem testes nem fontes) com base fixada por digest e `HEALTHCHECK`. O processo principal é o Node, então `docker stop` encerra a API na hora. As migrações rodam no serviço de uma execução `migrate` (Compose local) ou antes do Node no `command` da API (Compose de produção, para funcionar com `up --wait`).
+O Docker compila a API em um estágio e copia `dist/`, as migrações e os dados para a imagem que será publicada. A imagem base está fixada por digest e a API tem `HEALTHCHECK`. No Compose local, as migrações rodam no serviço `migrate`. Em produção, elas rodam antes do Node no comando da API para que `up --wait` aguarde a inicialização.
 
 ## Backup e restauração
-O serviço `backup` (perfil `public` no PC; sempre ligado na VPS) faz, todo dia depois das 2h de Brasília, um `pg_dump -Fc` e um `tar` dos uploads em `BACKUP_DIR` (padrão `./backups`; na VPS `/opt/fiscaliza-ai/backups`), mantendo 7 cópias diárias e 4 semanais (domingos). O arquivo só aparece completo (escrita em temporário e renomeação). **Copie essa pasta para fora do computador** (OneDrive, Google Drive ou outro disco): sem isso, uma falha de disco perde tudo.
+O serviço `backup` roda depois das 2h de Brasília. Ele faz um `pg_dump -Fc` do banco e um `tar` dos uploads. No PC, o perfil `public` liga esse serviço e usa `./backups` por padrão. Na VPS, o serviço fica ligado e usa `/opt/fiscaliza-ai/backups`. São guardadas sete cópias diárias e quatro semanais, feitas aos domingos. O arquivo final só aparece depois que a cópia termina.
+
+Guarde outra cópia fora do computador. Se o disco falhar, o backup no mesmo disco também pode ser perdido.
 
 Para restaurar num banco novo e conferir:
 
@@ -37,10 +39,16 @@ docker compose exec postgres psql -U fiscaliza -d postgres -c 'DROP DATABASE fis
 Para substituir a produção, pare a API, rode com `DB=fiscaliza` (o script pede a palavra SUBSTITUIR) e suba de novo. Restauração testada em 10/11/2026 no ambiente local: backup da base de desenvolvimento restaurado em banco descartável, com as mesmas contagens (30 usuários, 27.814 chamados, 4 anexos, 1 município), e o tar dos uploads listado. Não foi testada na VPS.
 
 ## Sincronização agendada
-O serviço `scheduler` (mesma imagem) roda no horário de Brasília: `rio1746` às 8h (os últimos `RIO1746_SYNC_DAYS` dias fechados, padrão 4, porque o Data.Rio publica por volta das 6h30 e com até dois dias de atraso; avisa quem segue chamados que mudaram de situação), `siurb` aos domingos às 5h e limpeza de sessões vencidas às 3h30. Ao subir, não repete o que já passou do horário no dia. Precisa de uma credencial de service account do BigQuery em `BIGQUERY_CREDENTIALS_FILE` (padrão `./secrets/bigquery.json` no PC; `/opt/fiscaliza-ai/secrets/bigquery.json` na VPS) e de `GCP_PROJECT_ID`. O arquivo deve existir mesmo que ainda esteja vazio (`{}`); sem credencial válida a tarefa falha e fica registrada no log. O lock por fonte impede sobreposição com execuções manuais.
+O serviço `scheduler` usa a mesma imagem da API e segue o horário de Brasília.
+
+- Às 8h, o job do 1746 lê os últimos dias fechados. O padrão de `RIO1746_SYNC_DAYS` é 4 porque o DATA.RIO publica por volta das 6h30 e pode atrasar até dois dias. A rotina avisa quem acompanha chamados cuja situação mudou.
+- Aos domingos, às 5h, roda o job do SIURB.
+- Às 3h30, a rotina remove sessões vencidas.
+
+Ao subir, o serviço segue as regras de execução do dia. Uma trava por fonte evita rodar o mesmo trabalho junto com uma importação manual. Para o BigQuery, configure `GCP_PROJECT_ID` e o arquivo da conta de serviço em `BIGQUERY_CREDENTIALS_FILE`. O caminho padrão é `./secrets/bigquery.json` no PC e `/opt/fiscaliza-ai/secrets/bigquery.json` na VPS. O arquivo precisa existir, mesmo que tenha apenas `{}`. Enquanto faltar uma credencial válida, o job falha e registra o motivo no log.
 
 ## Monitoramento
-Crie dois monitores gratuitos de "job" no Healthchecks.io (um para a sincronização, outro para o backup) e coloque as URLs de ping em `HEALTHCHECK_SYNC_URL` e `HEALTHCHECK_BACKUP_URL`; o agendador chama a URL ao concluir e `/fail` ao falhar, e o monitor alerta quando o ping para de chegar. Para a API, aponte um monitor externo (UptimeRobot, por exemplo) para `https://<domínio>/api/health`. Não criei esses monitores: dependem da sua conta.
+Se for configurar alertas, crie um monitor para a sincronização e outro para o backup no Healthchecks.io. Informe as URLs em `HEALTHCHECK_SYNC_URL` e `HEALTHCHECK_BACKUP_URL`. O agendador envia um ping ao concluir e chama `/fail` se a tarefa falhar. O monitor também alerta se parar de receber pings. Para a API, aponte um monitor externo para `https://<domínio>/api/health`. Esses monitores dependem da conta de quem opera o projeto.
 
 O Compose local já possui `cloudflared`. Nos logs consultados em 05/11/2026, a configuração recebida da Cloudflare aponta `fiscalizaai.matheuscastroks.com.br` para `http://api:3001`, com fallback `http_status:404`. O healthcheck público `/api/health` respondeu 200 OK. O Compose de produção usa os mesmos nomes de serviço e porta para preservar essa rota. A configuração remota do túnel não foi alterada.
 
@@ -77,7 +85,9 @@ Use o merge automático, que solicita **Release API**, ou execute esse workflow 
 
 No app, use `EXPO_PUBLIC_API_URL=https://fiscalizaai.matheuscastroks.com.br/api`. O túnel encaminha as requisições diretamente à API. Banco e uploads têm volumes persistentes. Containers antigos fora da configuração, como o cidadão web, são removidos por `--remove-orphans`; volumes não são apagados.
 
-O deploy serializa execuções, inicia somente o PostgreSQL sem recriar um contêiner existente e exige um backup único (`BACKUP_ONCE=1`) antes de subir a API e suas migrações. Se o backup falhar, o deploy para antes das migrações. Depois, aguarda os healthchecks, confere `/api/health` no domínio público e só então grava `/opt/fiscaliza-ai/current-release`. A verificação pública depende da rota Cloudflare e de suas políticas permitirem esse endpoint. Uma falha pode deixar serviços parcialmente atualizados; confira os logs. Não há rollback automático do banco.
+Uma execução de deploy por vez prepara o PostgreSQL sem recriar um contêiner existente. Antes de subir a API e aplicar as migrações, o script exige um backup com `BACKUP_ONCE=1`. Se o backup falhar, a execução para ali.
+
+Depois de subir os serviços, o script aguarda os healthchecks e testa `/api/health` no domínio público. Só depois grava `/opt/fiscaliza-ai/current-release`. Se o túnel bloquear essa rota ou alguma etapa falhar, confira os logs e quais serviços chegaram a ser atualizados. A recuperação do banco é manual.
 
 Mantenha backups externos de banco e uploads e teste a restauração. Não use `docker compose down -v` para atualizar. Para voltar a uma release já publicada e compatível com as migrações atuais:
 

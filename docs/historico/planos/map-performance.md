@@ -1,5 +1,7 @@
 # Abertura do mapa: experimento reproduzível
 
+O experimento permite repetir a medição de abertura do mapa com o mesmo fluxo e comparar os resultados.
+
 ## Estado e decisão
 
 As variantes de navegação foram retiradas do app. `EXPO_PUBLIC_MAP_PERF=1` continua habilitando os registros do comportamento padrão.

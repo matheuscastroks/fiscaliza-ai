@@ -1,5 +1,7 @@
 # Implementação da jornada cidadã sem login
 
+O roteiro registra as tarefas para explorar sem conta e conservar as preferências locais.
+
 Spec: `plan/specs/2026-10-20-jornada-cidada-sem-login.md`.
 Execução: inline, autorizada pelo usuário. Sem commits ou push.
 

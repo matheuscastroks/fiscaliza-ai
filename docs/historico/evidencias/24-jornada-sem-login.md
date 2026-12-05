@@ -1,5 +1,7 @@
 # Jornada cidadã sem login — validação local
 
+Este registro cobre a verificação local da experiência de quem abre o app sem entrar na conta.
+
 Data: 20/10/2026. Alterações locais, sem commit ou push, conforme instrução do usuário.
 
 ## Entrega

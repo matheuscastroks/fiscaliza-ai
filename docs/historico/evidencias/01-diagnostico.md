@@ -1,5 +1,7 @@
 # Diagnóstico inicial da implementação
 
+Este foi o ponto de partida da primeira entrega. O registro separa o que a auditoria técnica e a análise de interface observaram na época.
+
 Auditorias independentes de base técnica e UX realizadas antes de implementar a primeira entrega. Estado observado em 29/09/2026, antes dos commits de código.
 
 ## Base técnica

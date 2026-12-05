@@ -1,5 +1,7 @@
 # Fiscaliza aí — plano de melhorias do frontend
 
+A auditoria listou problemas encontrados na interface e organizou as correções propostas por etapa.
+
 ## Contexto
 
 Boa parte do frontend (`front/`) foi gerada com outra IA. A auditoria (código, design e fluxos) mostrou:

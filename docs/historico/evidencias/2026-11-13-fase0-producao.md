@@ -1,5 +1,7 @@
 # Fase 0 da revisão geral — produção (13/11/2026)
 
+A Fase 0 conferiu os arquivos e os passos necessários para publicar a API. A tabela indica de onde vem cada evidência.
+
 Plano: revisão geral do projeto (backend, app, infra), Fase 0. Evidência: **C** = código e testes automatizados; **L** = ambiente local (Docker do PC, banco `fiscaliza_test`); **P** = produção (domínio público).
 
 ## Encontrado em produção antes da correção

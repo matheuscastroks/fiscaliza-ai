@@ -1,6 +1,6 @@
 # Pendências Abertas (Backlog)
 
-Consolidação das pendências reais extraídas da revisão geral (`docs/historico/planos/40`, `41` e `42`).
+Use esta lista para ver o que ainda falta. Ela reúne as pendências registradas nos planos `40`, `41` e `42` da [revisão geral](../historico/README.md).
 
 ## 1. Ações Operacionais do Mantenedor
 

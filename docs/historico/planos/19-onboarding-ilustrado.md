@@ -1,5 +1,7 @@
 # Onboarding ilustrado
 
+A entrega introduziu uma apresentação ilustrada no primeiro acesso, seguindo o fluxo de conta e município da época.
+
 Implementado em 19/10/2026 sobre o fluxo de login e município existente.
 
 ## Comportamento

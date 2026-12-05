@@ -1,5 +1,7 @@
 # Revisão geral (13/11/2026) — o que foi feito e o que falta
 
+Em 13/11/2026, esta lista separava o que já tinha entrado na `main` das tarefas abertas naquela revisão.
+
 Plano local aprovado da revisão geral (cópia das decisões abaixo). Evidências em `../evidencias/2026-11-13-*`.
 
 ## Feito e integrado na `main` (sem push)

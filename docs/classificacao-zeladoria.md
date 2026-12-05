@@ -1,6 +1,6 @@
 # Classificação de zeladoria do Explorar
 
-O Explorar (mapa, lista, filtros, contagens e resumo por bairro) mostra só chamados do 1746 sobre problemas na rua: vias e calçadas, iluminação, limpeza e coleta, drenagem e encostas, árvores, praças e parques, e sinalização. A base aberta do 1746 mistura esses chamados com atendimentos individuais (Cadastro Único, IPTU, saúde, ônibus) que não têm lugar a mostrar no mapa. Esta página registra o critério, os casos ambíguos e as evidências. O código do critério fica em [`shared/zeladoria.ts`](../shared/zeladoria.ts) e é aplicado pela API; o script de auditoria usa as mesmas funções.
+No Explorar, aparecem chamados sobre problemas da rua, como buracos, calçadas, iluminação, limpeza, coleta, drenagem, encostas, árvores, praças, parques e sinalização. Mapa, lista, filtros, contagens e resumo por bairro usam a mesma regra. A base do 1746 também tem atendimentos individuais, como Cadastro Único, IPTU, saúde e ônibus. Esses registros têm outro propósito e ficam fora do Explorar. O código do critério está em [`shared/zeladoria.ts`](../shared/zeladoria.ts). A API e o script de auditoria usam as mesmas funções.
 
 ## Regra
 

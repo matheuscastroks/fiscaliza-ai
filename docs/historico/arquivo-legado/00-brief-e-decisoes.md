@@ -1,5 +1,7 @@
 # Brief e decisões — Fiscaliza aí
 
+O projeto começou como um protótipo de TCC, com dados simulados e duas interfaces. As decisões abaixo registram esse primeiro recorte.
+
 ## Escopo confirmado
 
 TCC sobre cidades inteligentes. Aplicativo Android/iOS do cidadão e painel web separado da prefeitura, ambos com dados mockados. O usuário excluiu backend e implementação real das integrações: o objetivo é apresentar a experiência.

@@ -1,5 +1,7 @@
 # Fase 3 da revisão geral — app: robustez, dados e registro de erros (13/11/2026)
 
+A Fase 3 conferiu como o app tratava falhas de dados e registrava erros. A evidência de aparelho tinha critérios próprios.
+
 Evidência: **C** = código e testes automatizados; **A** = aparelho. Nada desta fase foi visto no aparelho ainda: o Sentry e o `expo-network` são módulos nativos e pedem um build de desenvolvimento novo, que fica para depois de juntar a Fase 4.
 
 | Item | O que mudou | Evidência |

@@ -1,6 +1,6 @@
 # Correções de regressões do backend
 
-**Objetivo:** corrigir os cinco achados da revisão, com testes que falham antes das mudanças e passam depois.
+O plano reúne cinco falhas observadas no backend. Para cada caso, o teste deve reproduzir o problema antes da correção e confirmar o comportamento esperado depois.
 
 **Escopo aprovado:** fila de avisos, revisita do 1746, retomada do SIURB, monitoramento de sincronização parcial e idempotência nos limites. Implementação nesta sessão, sem deploy.
 

@@ -1,5 +1,7 @@
 # Validação da identidade e das fotografias
 
+A entrega comparou a identidade e o uso de fotos do protótipo com as referências visuais aprovadas em 18/10/2026.
+
 Entrega de 18/10/2026. Referências: três imagens fornecidas pelo usuário; contrato em `17-identidade-referencia.md`. A ampliação solicitada durante a execução inclui fotos enviadas em propostas e exemplos persistidos no banco.
 
 ## Resultado
@@ -28,7 +30,7 @@ Entrada direta em ocorrência, proposta e Resultados seguida de Voltar chegou ao
 
 ## Banco local e fontes
 
-Três fotografias CC0 foram pesquisadas, baixadas e versionadas. [Fontes, autores, licença e hashes](../backend/data/demo-media/README.md) acompanham os arquivos. São exemplos ilustrativos do cenário, identificados em Sobre; não são fotos dos endereços fictícios dos registros.
+Três fotografias CC0 foram pesquisadas, baixadas e versionadas. [Fontes, autores, licença e hashes](https://github.com/matheuscastroks/fiscaliza-ai/blob/99a57d1903f965d1fe0ce015102fad339f483ef8/backend/data/demo-media/README.md) acompanham os arquivos. São exemplos ilustrativos do cenário, identificados em Sobre; não são fotos dos endereços fictícios dos registros.
 
 O seed foi executado sem reset em `fiscaliza_preview`. Havia oito registros antes e depois; hashes de todos os campos não relacionados à mídia permaneceram iguais. Fotos existentes do cidadão não são substituídas. A API reiniciada respondeu health e login com 200; os três JPEGs responderam 200 por `192.168.1.38:3001`, usado no celular. Não foi alterado o endereço local do Expo nem restaurado o cenário do usuário.
 

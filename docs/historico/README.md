@@ -1,6 +1,6 @@
 # Histórico de Planejamento e Evidências — Fiscaliza aí
 
-Este diretório preserva os planos, especificações, relatórios e evidências acumulados durante o desenvolvimento. A fonte da verdade do produto é o [`PRODUCT.md`](../../PRODUCT.md); as regras de trabalho estão no [`AGENTS.md`](../../AGENTS.md); a documentação técnica vigente fica na raiz de [`docs/`](../).
+Aqui ficam os planos, relatórios e resultados de cada fase. Para saber como o app funciona hoje, comece pelo [documento de produto](../../PRODUCT.md) e pela [documentação atual](../). As regras de trabalho estão em [AGENTS.md](../../AGENTS.md).
 
 ## Documentação vigente (fora do histórico)
 

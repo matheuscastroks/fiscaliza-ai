@@ -1,5 +1,7 @@
 # 06 — Validação e entrega acadêmica
 
+O roteiro lista o que seria conferido antes da apresentação do TCC e qual evidência guardar de cada verificação.
+
 **Estado:** planejada. Aplicar superpowers:verification-before-completion às evidências da demonstração.
 
 ## Checklist

@@ -2,9 +2,9 @@
 
 ## Posicionamento
 
-Fiscaliza aí ajuda moradores do Rio a descobrir o que está acontecendo no seu bairro, acompanhar a atuação da prefeitura e saber como agir para melhorar sua região.
+O Fiscaliza aí ajuda quem mora no Rio a ver o que o 1746 publicou sobre problemas no bairro, acompanhar chamados e encontrar o canal oficial quando precisa pedir um serviço.
 
-**Regra de produto:** o Fiscaliza aí utiliza dados públicos para tornar a fiscalização e a participação cidadã mais acessíveis. Cada funcionalidade deve ajudar o morador a descobrir, fiscalizar ou agir. A disponibilidade de um dataset, sozinha, não justifica uma funcionalidade.
+Uma informação entra no app quando ajuda alguém a encontrar um chamado, entender seu andamento ou decidir o que fazer. Antes de usar uma base nova, precisamos saber que dúvida ela responde e quais são os limites dos dados.
 
 O território organiza a experiência. Os chamados de zeladoria do 1746 (buracos, iluminação, limpeza, drenagem, árvores, praças e sinalização) dão contexto às necessidades dos moradores. A aplicação é independente, não representa a prefeitura e não encaminha contribuições ao 1746.
 
@@ -14,11 +14,13 @@ O território organiza a experiência. Os chamados de zeladoria do 1746 (buracos
 - **Fiscalizar — o que a prefeitura publicou sobre o atendimento?** Consultar protocolo, situação, datas, prazo e desfecho quando disponíveis; salvar o chamado para voltar a ele. Encerramento administrativo não comprova resolução efetiva.
 - **Agir — o que posso fazer depois?** Encontrar o canal oficial de atendimento, ou acompanhar um registro. Abrir um canal externo não significa enviar uma solicitação.
 
-Exemplo orientador: diante de uma rua sem iluminação, o morador procura relatos próximos, consulta o andamento de um chamado existente e o salva. Se não encontrar um registro, consegue acessar o atendimento oficial. Ausência na base sincronizada não prova ausência de chamado no 1746.
+Se a rua está sem iluminação, a pessoa pode buscar chamados próximos, ver o andamento de um registro e salvá-lo para voltar depois. Se a busca vier vazia, ela ainda pode abrir o canal oficial. A base do app cobre apenas parte dos registros do 1746.
 
 ## Jornada do cidadão
 
-O fluxo cidadão funciona sem conta. Sem conta, os salvos ficam só no aparelho. Com conta, os chamados salvos ficam na conta (`/api/v1/saved-calls`) e voltam em qualquer aparelho em que a pessoa entrar; a lista feita antes do login é adotada pela conta uma vez. Mudanças sem internet ficam pendentes no aparelho e chegam à conta depois. O CEP residencial pode ser registrado no Perfil. A aparência acompanha o sistema. Avisos no celular exigem conta. Contas possuem apenas o perfil cidadão; importações são operadas pelos comandos do servidor. As jornadas legadas de escrita foram removidas do aplicativo.
+Você pode abrir o mapa e consultar chamados sem entrar. Nesse caso, os salvos ficam no aparelho. Ao entrar, a lista local é adotada pela conta uma vez, e os salvos passam a aparecer nos outros aparelhos (`/api/v1/saved-calls`). Mudanças feitas sem internet ficam pendentes até o app conseguir sincronizar.
+
+O Perfil permite informar o CEP residencial, e a aparência acompanha o sistema. Avisos no celular exigem conta. O app oferece um único tipo de conta, voltado à consulta dos dados. O servidor cuida das importações por comandos próprios.
 
 1. **Explorar (entrada map-first):** o app abre no mapa do município do Rio de Janeiro. A busca e os filtros mudam a área durante a sessão. Pontos abrem um cartão flutuante com o resumo do chamado. Grupos de até 19 chamados abrem cartões que podem ser percorridos na horizontal. De 20 a 30, o toque abre a lista. Acima de 30, o mapa aproxima até o zoom 17, quando passa a abrir a lista. Se todos estiverem no mesmo ponto, a lista abre direto.
 2. **Território:** mapa e lista equivalente (sem Mapbox, como no Expo Go, a lista é a visão principal) só com chamados de zeladoria do 1746. Atendimentos individuais da mesma base (Cadastro Único, IPTU, saúde, ônibus) e subtipos administrativos ou informativos ficam fora; o critério e as evidências estão em [`docs/classificacao-zeladoria.md`](docs/classificacao-zeladoria.md). Mapa, lista, filtros, contagens e resumo por bairro usam o mesmo critério; chamados sem coordenada continuam na lista. O atalho Buscar protocolo (aba Agir), que limpa os filtros e procura o número completo, o detalhe e os Salvos alcançam qualquer chamado; na barra do Explorar, a busca pelo protocolo respeita os filtros ativos. Alternância entre Mapa e Lista pela barra de busca e painel de filtros com rolagem interna.
@@ -28,7 +30,9 @@ O fluxo cidadão funciona sem conta. Sem conta, os salvos ficam só no aparelho.
 
 ## Capacidades atuais e limites de participação
 
-Já existem consulta de chamados, salvamento persistente (local sem conta; na conta quando há login), mapa e lista de chamados de zeladoria. Escolas, unidades de saúde e praças (Serviços Públicos) saíram do app em 12/2026; ver [`docs/decisoes.md`](docs/decisoes.md). A entrada em Explorar prioriza mapa, salvos e demandas recentes; o Perfil oferece "Solicitar serviço", que abre a conversa do WhatsApp do 1746, e uma tela com os canais oficiais; num chamado encerrado, "O problema continua" abre a mesma conversa. O atendimento do 1746 no WhatsApp é um menu numerado que ignora texto livre, então o app não monta mensagem nem anexa foto; quem pede é o morador, e o app não registra nem acompanha o envio. Preferências dão acesso a Avisos e permitem apagar os salvos com confirmação. O Meu Perfil oferece personalização de avatar e encerramento voluntário definitivo da conta com limpeza no servidor. A atualização dos salvos consulta somente seus identificadores, preservando o resumo anterior em caso de falha.
+Em Explorar, a pessoa tem acesso ao mapa, aos chamados recentes e aos salvos. Em Perfil, “Solicitar serviço” abre o WhatsApp oficial do 1746. O botão “O problema continua”, nos chamados encerrados, leva ao mesmo canal. Como o atendimento por WhatsApp funciona com um menu numerado, a pessoa faz o pedido no próprio canal. O app abre a conversa sem montar mensagem, anexar foto ou acompanhar o envio.
+
+Em Preferências, a pessoa pode configurar avisos e apagar seus salvos após confirmar. Em Meu Perfil, pode trocar o avatar ou encerrar a conta e apagar os dados no servidor. A atualização dos salvos consulta só os IDs da lista e conserva o resumo anterior quando a consulta falha. Escolas, unidades de saúde e praças saíram do app em dezembro de 2026. Veja a [decisão](docs/decisoes.md).
 
 Explorar permite consultar os chamados a 500 m, 1 km, 2 km ou 5 km de um ponto, com 1 km como padrão. A localização do aparelho só é solicitada por ação explícita; bairro manual continua disponível. O mapa volta ao município inteiro ao iniciar, e a localização fica disponível durante a sessão. O raio pode atravessar bairros e inclui somente chamados com ponto publicado; chamados sem ponto permanecem na consulta por bairro.
 
@@ -48,7 +52,7 @@ Não existe integração de abertura de solicitações no 1746. O aplicativo nã
 
 SIURB/IPP: limites de bairros (camada 18). Central 1746/DATA.RIO: demandas via BigQuery. A evidência de uso e atribuição está em `docs/historico/evidencias/20-siurb-fontes.md` e consolidada em `docs/fontes-de-dados.md`.
 
-O backend importa e valida; PostgreSQL conserva cadastros e proveniência; Fastify serve contratos públicos; Expo apresenta as evidências em Android e iOS (não há versão web publicada). O cliente não consulta os provedores de importação diretamente. O mapa utiliza Mapbox.
+O servidor importa e valida os dados. O PostgreSQL guarda os cadastros e a origem de cada registro. A API Fastify entrega esses dados ao app Expo para Android e iOS, e o Mapbox desenha o mapa. O app consulta a API do projeto. A versão web segue sem publicação.
 
 Importações administrativas são limitadas, auditadas e protegidas por trava por fonte. Publicações cadastrais são atômicas; falhas preservam a versão anterior. Builds e abertura de telas não sincronizam dados.
 

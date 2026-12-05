@@ -1,5 +1,7 @@
 # Jornada cidadã sem login
 
+A mudança permitia explorar os dados antes de entrar, com verificação em aparelho ainda pendente naquele registro.
+
 Status: implementada localmente após autorização; validação nativa pendente. Evidência: `plan/evidence/24-jornada-sem-login.md`. Sem commit ou push desta implementação.
 Data: 20/10/2026.
 

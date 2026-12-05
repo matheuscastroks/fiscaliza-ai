@@ -1,5 +1,7 @@
 # Validação do vínculo municipal
 
+A revisão verificou como o app passava a escolher o município a partir do CEP e como isso afetava os fluxos já testados.
+
 Verificação local em 17/10/2026, na branch `feat/participacao-urbana`. Este registro atualiza os resultados de `11-validacao-integrada.md` após a implementação do onboarding por CEP.
 
 ## Evidências

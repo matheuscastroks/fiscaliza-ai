@@ -1,5 +1,7 @@
 # SIURB — contratos e consultas verificadas
 
+Em outubro de 2026, as consultas confirmaram quais camadas e campos o serviço do SIURB entregava para leitura.
+
 Verificação em 20/10/2026. Consultas HTTP reais e somente de leitura; nenhum cadastro foi importado no PostgreSQL nesta etapa. Evidência local integral em `.validation/territorial-execution/siurb-probe.json` e `siurb-terms.json` (arquivos de trabalho ignorados pelo Git). O probe reproduzível está em `backend/src/integrations/siurb/probe.ts`; comando: `npm run probe:siurb --prefix backend`.
 
 Serviço: [Mapa Básico Híbrido 2024](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Basicos/Mapa_B%C3%A1sico_H%C3%ADbrido_2024/MapServer). Ano no nome do serviço não representa atualização dos cadastros.

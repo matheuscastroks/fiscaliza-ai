@@ -18,7 +18,9 @@ O app só pede sua localização quando você usa o botão correspondente. Os lu
 
 ## Instalar no Android
 
-**Versão disponível no Expo EAS:** 1.0.1 para Android. [Baixar APK (218 MB)](https://expo.dev/artifacts/eas/L53JsJyb3nVcsYKnmeWNYIO9DBoDgn-AdlSYv_-dDeE.apk)
+O APK 1.0.2 está disponível no Expo EAS. [Baixar para Android (217 MB)](https://expo.dev/artifacts/eas/Cp9eVzAgePKhI6x0IgpBwAt6-qGleJCyFAR6ZXOQWGU.apk)
+
+Se você já usa a 1.0.1 do Expo, pode instalar a atualização por cima.
 
 Se você instalou o APK 1.0.0 pelo GitHub, o Android exige desinstalá-lo antes de instalar a versão assinada com a chave de produção. A desinstalação apaga os dados que você guardou apenas no aparelho.
 

@@ -1,5 +1,7 @@
 # Disponibilização sem backend
 
+Nesta fase, o objetivo era mostrar o app e o painel com dados simulados, sem depender de um servidor compartilhado.
+
 ## Escopo
 Aplicativo do cidadão e painel web da prefeitura com dados simulados. A proposta anterior de backend compartilhado foi descartada. Não contratar Supabase, Firebase, banco remoto, armazenamento remoto de fotos ou autenticação.
 

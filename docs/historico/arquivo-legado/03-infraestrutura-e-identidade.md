@@ -1,5 +1,7 @@
 # 03 — Mocks e disponibilização
 
+Na etapa do protótipo, o plano era rodar a demonstração com dados simulados e reaproveitar o app Expo.
+
 **Estado:** planejada. Sem backend, banco remoto ou autenticação real.
 
 ## Arquitetura proposta

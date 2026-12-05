@@ -1,5 +1,7 @@
 # Fase 1 da revisão geral — privacidade, segurança e legado (13/11/2026)
 
+A Fase 1 revisou privacidade, segurança e funções antigas. O nível de evidência ao lado de cada item indica onde a verificação ocorreu.
+
 Evidência: **C** = código e testes automatizados; **L** = ambiente local (Docker do PC, banco `fiscaliza_test`); **P** = produção.
 
 ## Legado da participação

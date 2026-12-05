@@ -1,6 +1,6 @@
 # Justificativa de UX por tela
 
-Diretriz (do usuário, 2026-11-10): ao projetar ou modificar interfaces, reduzir a carga cognitiva e a complexidade desnecessária. Identificar a tarefa principal de cada tela, priorizar conteúdos e ações, aplicar revelação progressiva e cortar o que não contribui. Não sacrificar acessibilidade, descoberta de funcionalidades nem eficiência de navegação só por minimalismo. Antes de implementar, justificar os elementos principais e identificar fontes de sobrecarga.
+Antes de mudar uma tela, pergunte o que a pessoa veio fazer e quais elementos ajudam nessa tarefa. A orientação de 10/11/2026 também vale para telas prontas. Quando algo compete com a tarefa principal, ajuste a hierarquia e confira o efeito na navegação e na acessibilidade.
 
 Teste de cada tela: onde estou? o que posso fazer aqui? para onde vou depois?
 

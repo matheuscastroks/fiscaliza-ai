@@ -1,5 +1,7 @@
 # Fase 2 da revisão geral — backend: contratos, robustez e consistência (13/11/2026)
 
+Esta fase revisou contratos, persistência e tratamento de falhas no backend. Os cenários abaixo distinguem código de teste com banco.
+
 Evidência: **C** = código e testes automatizados; **L** = ambiente local (banco `fiscaliza_test`).
 
 | Item | O que mudou | Evidência |

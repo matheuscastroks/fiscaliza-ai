@@ -1,6 +1,6 @@
 # Proposta: resultados de chamados sem rolagem infinita
 
-Revisão solicitada pelo usuário em 13/11/2026, feita por subagente em leitura. Proposta ainda não implementada.
+Em 13/11/2026, a revisão levantou opções para percorrer resultados sem depender de rolagem infinita. A proposta ainda está em aberto.
 
 ## Diagnóstico
 

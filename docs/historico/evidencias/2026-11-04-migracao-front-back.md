@@ -1,6 +1,8 @@
 # Evidências da migração front/back
 
-Plano: [migração](../implementation/2026-11-04-migracao-front-back.md). Execução iniciada em 04/11/2026 e validada em 05/11/2026 na branch `refactor/organizacao-front-back`. Estrutura implementada; validação em aparelho/emulador permanece pendente.
+Veja o que foi verificado depois de separar app, API e tipos compartilhados, e o que ainda dependia de outra validação.
+
+Plano: [migração](../implementacao/2026-11-04-migracao-front-back.md). Execução iniciada em 04/11/2026 e validada em 05/11/2026 na branch `refactor/organizacao-front-back`. Estrutura implementada; validação em aparelho/emulador permanece pendente.
 
 ## Preservação e decisões de execução
 

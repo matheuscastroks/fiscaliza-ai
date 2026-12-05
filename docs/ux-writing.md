@@ -1,6 +1,6 @@
 # Guia de UX Writing — Fiscaliza aí
 
-Público: moradores do Rio de Janeiro, de todas as idades e níveis de escolaridade, usando o celular na rua, muitas vezes com pressa. A linguagem precisa ser simples, direta e sem termo técnico. Isto é um guia de redação com base em práticas de linguagem simples (conteúdo para serviços públicos) e de UX Writing; não substitui teste de compreensão com moradores.
+Escreva para quem mora no Rio e pode estar usando o celular na rua, com pouco tempo para ler. Use frases curtas e palavras comuns. Sempre que possível, confira com moradores se o texto ajuda a concluir a tarefa.
 
 O [guia de comunicação do Material Design](https://codelabs.developers.google.com/codelabs/material-communication-guidance) orienta as escolhas de linguagem. Use palavras que as pessoas conhecem, dê nomes claros às ações e explique como recuperar uma tarefa quando algo falhar.
 

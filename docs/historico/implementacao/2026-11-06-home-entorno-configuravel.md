@@ -1,6 +1,8 @@
 # Home territorial e entorno configurável — plano de implementação
 
-Implementação autorizada em 06/11/2026. Código e validações estão registrados nas [evidências de execução](../evidence/2026-11-06-home-entorno-configuravel.md); este roteiro conserva os passos originais e os commits sugeridos, sem implicar que houve commit ou publicação.
+O plano detalha a escolha do lugar de referência e a consulta aos chamados próximos, conforme a proposta daquele mês.
+
+Implementação autorizada em 06/11/2026. Código e validações estão registrados nas [evidências de execução](../evidencias/2026-11-06-home-entorno-configuravel.md); este roteiro conserva os passos originais e os commits sugeridos, sem implicar que houve commit ou publicação.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Delegação somente se autorizada pelo usuário ou pelas instruções aplicáveis.
 
@@ -10,7 +12,7 @@ Implementação autorizada em 06/11/2026. Código e validações estão registra
 
 **Tech Stack:** Expo 57, React Native, Expo Router, expo-location já instalado, Mapbox existente, Zustand, AsyncStorage, TanStack Query, Fastify, Drizzle e PostgreSQL sem exigência de PostGIS. npm e lockfiles independentes em front/ e back/.
 
-**Spec:** [Home e entorno configurável](../specs/2026-11-06-home-entorno-configuravel.md). Implementação autorizada pelo usuário; resultados e limites de validação estão nas evidências de execução.
+**Spec:** [Home e entorno configurável](../especificacoes/2026-11-06-home-entorno-configuravel.md). Implementação autorizada pelo usuário; resultados e limites de validação estão nas evidências de execução.
 
 ## Global Constraints
 

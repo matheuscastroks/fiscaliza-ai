@@ -1,5 +1,7 @@
 # Registro de execução — participação integrada
 
+Este registro acompanha a implementação da fase de participação integrada, da base inicial aos resultados de cada tarefa.
+
 ## Estado
 - Base: `dd34ebf`; branch: `feat/participacao-urbana`.
 - Fundação: contratos compartilhados, PRODUCT, DESIGN, guia de contribuição e infraestrutura implementados.

@@ -1,5 +1,7 @@
 # Task 2 — Painel municipal web
 
+Neste plano do protótipo, a segunda tarefa construía o painel municipal com os mesmos dados da demonstração.
+
 Leia Task 2 e Global Constraints de plan/implementation/demo-v1.md e o contrato em plan/evidence/task-1-report.md. Implementar na main, sem branches ou subagentes. Relatório em plan/evidence/task-2-report.md.
 
 ## Interface

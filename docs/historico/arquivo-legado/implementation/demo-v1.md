@@ -1,5 +1,7 @@
 # Demonstração TCC — Implementation Plan
 
+Este é o plano da primeira demonstração do TCC, escrito para uma versão do projeto com dados de cenário.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development. Steps use checkbox syntax for tracking. Implementar na main por instrução explícita do usuário.
 
 **Goal:** ciclo demonstrativo local consistente no app existente e novo painel municipal.

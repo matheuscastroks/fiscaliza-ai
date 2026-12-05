@@ -1,5 +1,7 @@
 # Auditoria de desempenho — Fiscaliza Aí
 
+A auditoria mediu a versão de outubro de 2026 para encontrar onde busca e carregamento gastavam mais tempo.
+
 Data: 20/10/2026. Escopo: código atual, API e PostgreSQL locais, documentação técnica oficial. Nenhuma otimização foi implementada nesta auditoria; sem migrações, alterações de dados, commit ou push.
 
 ## Conclusão

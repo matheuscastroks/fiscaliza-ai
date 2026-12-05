@@ -1,6 +1,6 @@
 # Revisão do artigo: contribuição, objetivos e correções
 
-Base: auditoria nova no BigQuery (1746, `data_particao` de 2025-09-21 a 2026-09-20), script `back/scripts/audit-coordenadas.mjs`, resultado bruto `docs/artigo/auditoria-coordenadas-2025-09-21_2026-09-20.json`. Custo: 531 MB processados (dry-run antes). "Sem ponto" = latitude ou longitude nula ou zero.
+Esta revisão parte de uma auditoria dos chamados do 1746 no BigQuery, com `data_particao` de 21/09/2025 a 20/09/2026. O script é `back/scripts/audit-coordenadas.mjs`. O [resultado bruto](auditoria-coordenadas-2025-09-21_2026-09-20.json) registra a extração. A consulta processou 531 MB após o dry run. Na análise, “sem ponto” significa latitude ou longitude nula ou igual a zero.
 
 ## 1. O que a auditoria de um ano mostrou
 

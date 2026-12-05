@@ -1,10 +1,10 @@
 # CI, merge automático e release
 
-Push em uma branch deste repositório inicia o CI. Somente pushes autenticados de `matheuscastroks` (ID imutável `49662686`) podem gerar merge automático em `main`. Autor do commit não concede autorização. Forks, outros usuários e reexecuções por terceiros são recusados.
+Quando você envia uma branch ao GitHub, o CI começa a rodar. O merge automático só aceita pushes autenticados de `matheuscastroks` (ID `49662686`). Ele verifica a conta que fez o push e recusa forks, outros usuários e reexecuções por terceiros.
 
 O CI roda testes, tipos, lint e exportação JavaScript Android; a API compila e testa em Node 22 e 24 com PostgreSQL 17 descartável. Também valida workflows e configuração de produção. A exportação Android não é APK nem substitui teste em dispositivo. Não há build ou publicação web nem publicação nas lojas.
 
-Após sucesso, um controlador confiável da `main` verifica novamente usuário, execução, todos os jobs, regras e SHA atual. Abre um PR e faz squash somente desse commit. Respeita drafts, PRs encerrados e conflitos. A branch precisa conter a `main` atual; se ficar atrasada, atualize-a e faça novo push. Branches não são apagadas automaticamente.
+Quando o CI passa, a automação da `main` confere quem fez o push, quais jobs rodaram, as regras da branch e o SHA testado. Depois, abre o PR e faz squash merge desse commit. Se o PR estiver em rascunho, encerrado ou com conflito, ele para. A branch tem de estar em dia com a `main`. As branches ficam no GitHub após o merge.
 
 ## Ativação única
 
@@ -20,7 +20,7 @@ O controlador recusa merges se as regras efetivas de PR e CI estrito não estive
 
 Depois da ativação: crie a branch a partir da `main` atual, trabalhe e faça push. O PR e o squash são automáticos após o CI passar. Para revisão antes do merge, abra um PR como draft antes do push.
 
-O merge pelo `GITHUB_TOKEN` não dispara o workflow de push da release; por isso o controlador solicita explicitamente **Release API** via `workflow_dispatch`. A release valida novamente o código, publica somente a imagem da API no GHCR e faz deploy quando `VPS_DEPLOY_ENABLED=true`. Veja [deploy](../deploy/README.md).
+Depois de um merge feito com `GITHUB_TOKEN`, o controlador solicita a execução de **Release API** na `main`. A release confere o SHA novamente e publica sua imagem Docker no GHCR. O job de deploy só roda com `VPS_DEPLOY_ENABLED=true`. A imagem fica em **Packages** no GitHub e pode servir para implantar ou voltar a uma versão da API. O APK Android vem do Expo EAS. Veja o [guia de deploy](../deploy/README.md).
 
 Se a solicitação de release falhar depois do merge, reexecute **Merge owner branch** na `main`, informando `run_id` do CI de push original. PR já integrado não é recriado; a release da `main` atual é solicitada se ainda não houver uma em andamento ou bem-sucedida. Para falhas de build/deploy, também é possível reexecutar **Release API** na `main`.
 

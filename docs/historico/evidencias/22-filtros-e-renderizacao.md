@@ -1,5 +1,7 @@
 # Filtros e renderização — correção
 
+A investigação começou com travamentos no Android ao mudar os filtros. Abaixo estão os cenários reproduzidos e as correções da época.
+
 Data: 20/10/2026. Base: 5ee07dd. Relato: travamentos ao filtrar na Home e Território, pelo Expo Go Android conectado por USB.
 
 ## Causas reproduzidas

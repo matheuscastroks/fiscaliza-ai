@@ -1,5 +1,7 @@
 # Fase 3 — migração visual (evidência de código)
 
+O registro mostra quais mudanças visuais foram verificadas no código, nos testes e na geração do bundle Android.
+
 Data: 2026-11-10. Tipo de evidência: **código, testes automatizados e bundle Android de JavaScript (`expo export --platform android`)**. Não houve inspeção visual na web (o projeto não instala `react-native-web`) nem em dispositivo.
 
 ## Contagem de valores literais fora de `theme/`

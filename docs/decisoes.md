@@ -1,6 +1,6 @@
 # Decisões de arquitetura e engenharia — Fiscaliza aí
 
-Síntese das escolhas técnicas, dos limites assumidos e de como o sistema cresce. O produto está descrito em [`PRODUCT.md`](../PRODUCT.md); a arquitetura consolidada, em [`arquitetura.md`](arquitetura.md); as fontes oficiais, em [`fontes-de-dados.md`](fontes-de-dados.md); e as regras de trabalho, em [`AGENTS.md`](../AGENTS.md). Atualizado após a revisão geral (`historico/evidencias/2026-11-13-*`).
+Estas são as decisões que orientam o código e a operação hoje. Veja o que o app precisa entregar no [documento de produto](../PRODUCT.md) e como as peças se encaixam na [arquitetura](arquitetura.md).
 
 ## 1. Escolhas tecnológicas
 

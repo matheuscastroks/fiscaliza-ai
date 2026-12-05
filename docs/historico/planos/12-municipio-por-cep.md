@@ -1,5 +1,7 @@
 # Município vinculado por CEP
 
+Nesta fase, o app vinculava a conta a um município após a pessoa conferir o resultado do CEP.
+
 ## Direção aprovada
 O cidadão informa CEP no primeiro acesso, confirma o município encontrado e passa a participar nesse território. Pode atualizar o vínculo ao mudar de residência; registros antigos conservam município e autoria. Gestão pertence ao município autorizado pela conta e não pode trocá-lo pelo onboarding cidadão. CEP indica referência territorial, não comprova residência.
 

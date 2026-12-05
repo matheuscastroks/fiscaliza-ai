@@ -1,5 +1,7 @@
 # 01 — Diagnóstico e recorte do TCC
 
+Esta foi a primeira etapa do TCC. O trabalho começava por definir o que a demonstração precisava mostrar.
+
 **Estado:** planejada. **Processo:** descoberta orientada por `superpowers:brainstorming`; `systematic-debugging` somente diante de falha reproduzida.
 
 ## Checklist e evidência

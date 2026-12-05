@@ -1,5 +1,7 @@
 # Desktop alinhado ao aplicativo móvel
 
+O teste comparou a navegação web daquela versão com o aplicativo móvel, quando o painel municipal ainda fazia parte da proposta.
+
 Validação local em 19/10/2026. Escopo: aplicativo cidadão Expo web e painel municipal React/Vite.
 
 ## Implementação

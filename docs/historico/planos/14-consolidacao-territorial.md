@@ -1,5 +1,7 @@
 # Consolidação da experiência cívica
 
+A proposta reunia a escolha da área em um só fluxo para evitar comportamentos diferentes entre mapa, listas e indicadores.
+
 ## Objetivo aprovado
 
 Concluir as jornadas Android, tornar o recorte territorial comum à Home, mapa, listas e indicadores e distinguir visualmente os acontecimentos da cidade. Preservar API/PostgreSQL, município da sessão, participação persistente e resposta institucional. A aprovação do usuário em 17/10/2026 autoriza executar os três ciclos apresentados na revisão.

@@ -1,5 +1,7 @@
 # Fiscaliza aí: participação integrada
 
+A proposta de outubro de 2026 ligava as jornadas de participação do app a uma estrutura comum de dados. Ela pertence a uma fase anterior do produto.
+
 Plano aprovado na conversa de 17/10/2026. Substitui decisões anteriores de execução exclusivamente mockada.
 
 ## Produto e experiência

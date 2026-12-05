@@ -1,5 +1,7 @@
 # Remoção da participação legada
 
+Este registro explica quando o app deixou de oferecer as antigas jornadas de participação e o que continuou disponível.
+
 Escopo autorizado: remover do aplicativo as jornadas antigas de ocorrências, propostas, consultas e ações públicas. Preservar chamados 1746, equipamentos Data.Rio, salvos locais e canais oficiais.
 
 - Remover rotas, formulários, comentários, apoios e componentes exclusivos dessas jornadas.

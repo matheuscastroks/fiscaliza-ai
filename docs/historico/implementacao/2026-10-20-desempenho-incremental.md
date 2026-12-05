@@ -1,5 +1,7 @@
 # Desempenho: entrega incremental
 
+O plano priorizou busca e carregamento mais leves com as fontes, os contratos e as regras de autenticação daquela versão.
+
 Escopo autorizado após a auditoria: reduzir o custo de busca e carregamento sem alterar fontes, autenticação ou significado dos dados.
 
 1. Trocar o carregamento cumulativo de 300/600/900 chamados por páginas de 50, com cursor estável por data e protocolo. Manter paginação antiga para consumidores existentes. A primeira página informa o total; continuações dispensam COUNT.

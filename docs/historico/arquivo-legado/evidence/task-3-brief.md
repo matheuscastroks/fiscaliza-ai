@@ -1,5 +1,7 @@
 # Task 3 — Jornada móvel da demonstração
 
+A terceira tarefa do protótipo tratava da experiência no celular durante a demonstração.
+
 Ler Global Constraints de plan/implementation/demo-v1.md e o contrato final no relatório Task 1. Main apenas; sem branches, backend, publicação ou subagentes. Relatório em plan/evidence/task-3-report.md.
 
 ## Entrega

@@ -1,5 +1,7 @@
 # 04 — Wireframes, protótipo e sistema visual
 
+O plano descreve como sair dos fluxos já escolhidos para os primeiros desenhos das telas.
+
 **Estado:** planejada. **Entrada:** jornadas e navegação revisadas. **Skills:** `brainstorming` para alternativas; `frontend-design` para direção visual após a definição dos fluxos.
 
 ## Checklist de design e revisão

@@ -1,5 +1,7 @@
 # Migração front/back Implementation Plan
 
+Este roteiro mostra como mover os arquivos para três áreas e conferir se o app, a API e os tipos ainda funcionavam juntos.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans para executar este plano sequencialmente. Steps use checkbox (`- [ ]`) syntax for tracking. Não iniciar a execução apenas pela existência deste documento.
 
 **Goal:** Organizar o aplicativo em `front/`, a API em `back/` e manter `shared/` na raiz, preservando comportamento, instalação e operação.
@@ -8,9 +10,9 @@
 
 **Tech Stack:** Expo SDK 57, Expo Router, React Native 0.86, TypeScript 6 no app, Fastify 5, TypeScript 5.9/NodeNext na API, PostgreSQL 17, Drizzle, npm, Metro, Docker Compose e GitHub Actions. Preservar as versões e imagens existentes, inclusive Node 24 no CI/web e Node 22 na imagem da API.
 
-**Spec:** [Organização do repositório em front, back e shared](../specs/2026-11-04-organizacao-front-back.md).
+**Spec:** [Organização do repositório em front, back e shared](../especificacoes/2026-11-04-organizacao-front-back.md).
 
-**Estado:** estrutura implementada e checagens automáticas de código aprovadas em 05/11/2026. Validação em aparelho/emulador pendente por indisponibilidade do ambiente. Resultados e limitações em [registro da migração](../evidence/2026-11-04-migracao-front-back.md).
+**Estado:** estrutura implementada e checagens automáticas de código aprovadas em 05/11/2026. Validação em aparelho/emulador pendente por indisponibilidade do ambiente. Resultados e limitações em [registro da migração](../evidencias/2026-11-04-migracao-front-back.md).
 
 **Resumo da execução:**
 

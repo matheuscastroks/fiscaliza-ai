@@ -1,5 +1,7 @@
 # Plano de Implementação: Migração Completa para Mapbox
 
+A migração descreve como trocar a biblioteca do mapa, carregar as chaves certas e reencontrar os mesmos caminhos de uso.
+
 ## 1. Diagnóstico e Erros Identificados
 
 1. **Variáveis de ambiente (`.env`, `.env.example`, `app.config.js`)**:

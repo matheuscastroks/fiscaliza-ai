@@ -1,5 +1,7 @@
 # Raio e posição no mapa — 06/11/2026
 
+A entrega registrou como a distância escolhida aparecia no mapa e como ela se relacionava com os demais filtros.
+
 ## Comportamento
 
 O mapa desenha o raio selecionado em metros, com preenchimento discreto e contorno tracejado. A seleção de bairro ou a busca pelo retângulo visível remove esse círculo para não sugerir um filtro que não está aplicado. O enquadramento do círculo preserva espaço para os controles.

@@ -1,5 +1,7 @@
 # Task 1 — domínio demonstrativo persistente
 
+O relatório descreve a base de dados do protótipo e os campos que as próximas tarefas podiam usar.
+
 ## Entrega
 
 - `demo/types.ts` preserva o formato de `Problem` e acrescenta `statusHistory` nos relatos do domínio. `User` recebeu apenas um registro fictício adicional em `data/mockData.ts` (`demo-citizen`); campos e assinaturas existentes foram mantidos.

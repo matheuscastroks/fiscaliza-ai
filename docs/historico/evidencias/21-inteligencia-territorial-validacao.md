@@ -1,5 +1,7 @@
 # Inteligência territorial — validação da entrega
 
+O registro indica o que a primeira implementação territorial entregou e como os resultados foram conferidos.
+
 Data: 20/10/2026. Base: 4f150da. Execução inline, tarefa por tarefa, na main; commits por responsabilidade. AGENTS.md preservado.
 
 ## Entregue

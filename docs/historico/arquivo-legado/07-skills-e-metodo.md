@@ -1,5 +1,7 @@
 # Skills avaliadas e método de trabalho
 
+Este registro mostra quais ferramentas de apoio foram examinadas no início do projeto e para que tipo de tarefa serviam.
+
 ## Instalações verificadas em 29/09/2026
 
 Instalação pessoal em `~/.codex/skills`, reutilizável em outros projetos. Foram examinados os arquivos SKILL.md das cinco candidatas e o catálogo curado; isso é revisão de finalidade e instruções, não auditoria integral de todos os arquivos dos repositórios.

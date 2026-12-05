@@ -1,5 +1,7 @@
 # Fase 4 — refatoração estrutural e testes (evidência de código)
 
+Esta etapa registrou mudanças na estrutura do app e nos testes, com as verificações disponíveis no ambiente de desenvolvimento.
+
 Data: 2026-11-10. Tipo de evidência: **código, testes automatizados e bundle Android de JavaScript**. Nada foi validado em dispositivo ou na web. Nenhuma alegação de desempenho: as mudanças de "performance" abaixo reduzem trabalho óbvio (seletores, tamanho de arquivo), mas não foram medidas.
 
 ## O que mudou

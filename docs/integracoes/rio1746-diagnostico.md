@@ -1,6 +1,6 @@
 # Diagnóstico e Validação da Base Central 1746 (DATA.RIO)
 
-Este documento registra a inspeção técnica, empírica e segura realizada diretamente sobre o Google BigQuery da Prefeitura do Rio de Janeiro / DATA.RIO em **20/10/2026**.
+Em **20/10/2026**, consultamos a base do 1746 no BigQuery para entender como as partições estão organizadas, quantos registros aparecem e quais informações podem ser usadas pelo app.
 
 ---
 

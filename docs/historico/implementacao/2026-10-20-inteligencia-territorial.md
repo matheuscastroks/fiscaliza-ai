@@ -1,5 +1,7 @@
 # Inteligência territorial — Implementation Plan
 
+Este plano detalha a sequência de trabalho para a primeira entrega territorial, dos dados até as telas.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Plano aprovado; execução inline, tarefa por tarefa, autorizada pelo usuário.
 
 **Goal:** Permitir explorar equipamentos públicos e chamados do 1746 por bairro do Rio, com origem, datas e cobertura verificáveis.
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Expo 57, React Native 0.86, Expo Router, TanStack Query, Zustand, Fastify 5, PostgreSQL, Drizzle, Node test runner e TypeScript. Reutilizar o mapa Leaflet/WebView atual, sem trocar o motor.
 
-**Spec:** [Especificação aprovada](../specs/2026-10-20-inteligencia-territorial-design.md). Base deste plano: `5a3b7d2`.
+**Spec:** [Especificação aprovada](../especificacoes/2026-10-20-inteligencia-territorial-design.md). Base deste plano: `5a3b7d2`.
 
 ## Global Constraints
 

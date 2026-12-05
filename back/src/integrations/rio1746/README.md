@@ -1,6 +1,6 @@
 # Módulo de Integração DATA.RIO / Central 1746
 
-Este módulo implementa a ingestão segura, idempotente e delimitada de chamados públicos da Central 1746 da Prefeitura do Rio de Janeiro a partir do Google BigQuery (`datario.adm_central_atendimento_1746.chamado`).
+O servidor importa os chamados públicos do 1746 do BigQuery para o PostgreSQL. Cada execução respeita o orçamento configurado e pode ser repetida sem duplicar chamados.
 
 ## Arquitetura de Dados
 

@@ -1,6 +1,6 @@
 # Estratégia de Profundidade, Contraste Tonal e Iluminação Direcional — `fiscaliza-ai`
 
-> **Objetivo:** Substituir a divisão estrutural baseada em bordas (`borderWidth: 1` + `colors.border`) por uma hierarquia física baseada em **camadas tonais (tonal layering)**, **iluminação direcional (luz vinda de cima)** e **sombras multicamadas (`boxShadow` nativo do React Native 0.88.1)** — mantendo a identidade *"A cidade em primeiro plano"* e o tema *Azul-Petróleo Urbana* do `fiscaliza-ai`.
+> Use diferenças de tonalidade, luz vinda de cima e sombras em camadas para separar os planos da interface. A proposta reduz a dependência de `borderWidth: 1` e `colors.border`, usa `boxShadow` do React Native 0.88.1 e mantém a identidade visual e o tema azul-petróleo do app.
 >
 > **Escopo:** Este documento guia a refatoração geral de UI no app mobile (`front/`), cobrindo tokens em `front/theme/`, componentes em `front/components/ui/`, auditoria dos 28 arquivos com `borderWidth`, atualização de `front/DESIGN.md`, regras do ratchet test (`front/tests/design-literals.test.cjs`) e plano de execução em fases.
 

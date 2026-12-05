@@ -1,5 +1,7 @@
 # Identidade visual de referência
 
+Este registro identifica as referências visuais usadas na primeira definição da identidade do app cidadão.
+
 ## Direção aprovada
 
 As três imagens fornecidas pelo usuário em 18/10/2026 são a autoridade visual desta entrega. Aplicar a linguagem ao aplicativo cidadão, mantendo conteúdos, permissões e jornadas existentes. O menu está sendo editado pelo Gemini em outra sessão e fica fora da escrita durante essa edição.

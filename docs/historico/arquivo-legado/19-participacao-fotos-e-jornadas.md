@@ -1,5 +1,7 @@
 # Participação, fotos e jornadas
 
+A demonstração desta etapa incluía ocorrências e propostas simuladas com fotos e históricos próprios.
+
 ## Escopo implementado
 
 - Mais seis ocorrências e quatro propostas no seed, com território e histórico coerentes. Fotos distintas para os treze registros controlados; fontes e hashes em `backend/data/demo-media/`.

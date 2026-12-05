@@ -1,5 +1,7 @@
 # Fase 4 — interface no aparelho e acessibilidade (13/11/2026)
 
+Esta etapa cobre a verificação da interface e da acessibilidade no Samsung S22 dentro do escopo listado abaixo.
+
 Branch `fix/app-fase-4-interface`. Escopo: só `front/` (telas, componentes, theme). Ficaram de fora `_layout.tsx`, `services/http.ts`, `stores/*`, `back/`, `shared/` e `deploy/`.
 
 ## Evidência de código

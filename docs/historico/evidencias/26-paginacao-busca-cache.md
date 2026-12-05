@@ -1,5 +1,7 @@
 # Paginação, índices de busca e cache de navegação
 
+A entrega reuniu três formas de reduzir trabalho: páginas menores, índices para a busca e reaproveitamento dos dados ao navegar.
+
 Data: 20/10/2026. Base: auditoria de desempenho e commits `fefaa0c`/`da19ae6`.
 
 ## Mudanças

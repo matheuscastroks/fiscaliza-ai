@@ -1,6 +1,8 @@
 # Home territorial e entorno configurável
 
-Status: implementação autorizada em 06/11/2026; código e validações registrados nas [evidências](../evidence/2026-11-06-home-entorno-configuravel.md).
+A proposta descreve como a tela inicial usaria um lugar escolhido pela pessoa para consultar o entorno.
+
+Status: implementação autorizada em 06/11/2026; código e validações registrados nas [evidências](../evidencias/2026-11-06-home-entorno-configuravel.md).
 
 ## Intenção e escopo
 

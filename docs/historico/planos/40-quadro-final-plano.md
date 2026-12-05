@@ -1,5 +1,7 @@
 # Quadro final do plano de melhorias do frontend
 
+Use a tabela para ver o que foi entregue e onde cada item foi conferido: no código, nos testes ou no aparelho.
+
 Data: 2026-11-10. Cada linha cita o que existe no código e o tipo de evidência (C = código/testes automatizados; A = aparelho Android via adb; — = não feito). Estado de `main` no commit do quadro: app 159 testes e 30 testes `.ts` passando, typecheck passando, lint sem erros e sem avisos, `back/` 32 testes passando.
 
 ## Fase 0 — bugs

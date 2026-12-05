@@ -1,5 +1,7 @@
 # Validação da consolidação territorial
 
+O registro mostra as verificações da consolidação territorial feitas em outubro, enquanto a navegação e a identidade visual ainda estavam em revisão.
+
 Executada em 17–18/10/2026, sobre `main` a partir de `285d7a5`. A navegação, ícones, menu lateral e tokens visuais estão sendo alterados pelo usuário em outra sessão; esses arquivos foram preservados e excluídos dos commits desta entrega. Builds e capturas refletem o checkout naquele instante, não certificam alterações concorrentes posteriores.
 
 ## Evidências executadas

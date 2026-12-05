@@ -1,5 +1,7 @@
 # SDD ledger — plan: plan/implementation/demo-v1.md
 
+Este diário acompanha as decisões e verificações da implementação do protótipo de demonstração.
+
 Planejamento inicial: cc5e793. Usuário autorizou implementação por subagentes e, em seguida, commits exclusivamente na main.
 
 ## Decisões de coordenação

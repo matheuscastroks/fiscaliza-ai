@@ -1,6 +1,6 @@
 # Revisão de Explorar e Agir no Android
 
-A faixa do login usa uma fotografia do Rio de Janeiro de Wilfredor, em CC0. [Fonte da fotografia](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset,_Brazil.jpg).
+Este registro reúne os passos para conferir Explorar e Agir no Android. A faixa do login usa uma fotografia do Rio de Janeiro de Wilfredor, em CC0. [Fonte da fotografia](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset,_Brazil.jpg).
 
 No cadastro, a árvore do Samsung mostrou Confirmar senha, Criar conta e Já tenho uma conta inteiros a 135%. Ao abrir o login pelo Perfil na mesma escala e tocar em Senha, a área rolou para cima e Entrar continuou inteiro na árvore da interface. A escala foi restaurada para 100%. Nenhuma credencial foi inserida.
 
