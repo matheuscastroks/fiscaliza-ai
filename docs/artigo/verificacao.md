@@ -17,10 +17,12 @@ A referência de código é o commit [`ed271e9`](https://github.com/matheuscastr
 
 ## Operação e distribuição
 
-Em 05/12/2026, a API pública respondeu, mas a última tentativa registrada do 1746, em 04/12, falhou antes de consultar o BigQuery. O contêiner registrou erro de DNS ao acessar `oauth2.googleapis.com`. A última partição publicada era de 02/12. DNS e HTTPS responderam no contêiner durante a checagem posterior. A próxima execução está prevista para as 8h de Brasília. [Saúde da API](https://fiscalizaai.matheuscastroks.com.br/api/health/deep) · [Estado da sincronização](https://fiscalizaai.matheuscastroks.com.br/api/rio1746/sync-status)
+Na primeira checagem de 05/12/2026, a última partição publicada era de 02/12. A tentativa de 04/12 havia falhado por um erro de DNS ao acessar `oauth2.googleapis.com`, antes da consulta ao BigQuery. DNS e HTTPS responderam no contêiner em uma checagem posterior.
+
+Às 21h33 de 05/12/2026 (horário de Brasília), a API respondeu com saúde `ok`. O estado da sincronização do 1746 era `partial` para a janela solicitada de 01/12 a 04/12, com última partição publicada de 04/12. A execução, concluída às 8h01, registrou 17.055 linhas recebidas, 11.518 importadas e 815 atualizadas. O endpoint de saúde informou 27/11 como a data do último sucesso completo. [Saúde da API](https://fiscalizaai.matheuscastroks.com.br/api/health/deep) · [Estado da sincronização](https://fiscalizaai.matheuscastroks.com.br/api/rio1746/sync-status)
 
 Na ficha, “Atualizado pelo 1746” e “Atualizado no app” se referem ao chamado exibido. A última sincronização da base é consultada pela API. [Ficha do chamado](../../front/features/city/call-details/OfficialCallDetailsScreen.tsx)
 
-O APK do Expo tem versão `1.0.2`, código `3` e SHA-256 `5cb176c768d3b355ef8a95f0e298aeb12e9862c340adf4f54dc16b93d67c6b5b`. Sua assinatura é diferente da assinatura do APK de desenvolvimento instalado no Samsung. O Android exigiria desinstalar o pacote atual, com perda dos dados locais. [Distribuição no Android](../../README.md#instalar-no-android)
+O APK do Expo tem versão `1.0.2`, código `3` e SHA-256 `5cb176c768d3b355ef8a95f0e298aeb12e9862c340adf4f54dc16b93d67c6b5b`. Em 05/12/2026, a tentativa de atualizar a instalação no Samsung com `adb install -r` retornou `INSTALL_FAILED_UPDATE_INCOMPATIBLE` por diferença de assinatura. O aparelho manteve a versão de desenvolvimento `1.0.1`. O teste funcional do APK distribuído exige outro aparelho ou a desinstalação da versão de desenvolvimento, com perda dos dados locais. [Distribuição no Android](../../README.md#instalar-no-android)
 
 Continuam pendentes a execução do APK distribuído em aparelho físico, novas medições da versão atual e uma avaliação completa de contraste, ampliação de fonte e navegação com TalkBack em um aparelho de entrada.

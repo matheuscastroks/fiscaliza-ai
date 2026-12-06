@@ -23,12 +23,12 @@ node back/scripts/auditoria-zeladoria.mjs 2025-09-21 2026-09-20
 node back/scripts/auditoria-zeladoria.mjs 2025-09-21 2026-09-20 --run
 ```
 
-A extração de 05/12/2026 selecionou 695.794 chamados. O retângulo de importação é um critério de plausibilidade, e o vínculo com o bairro usa o cadastro de referência do Data.Rio. Os totais se referem à fonte pública. Setembro de 2025 e setembro de 2026 são meses parciais nesta janela.
+A extração de 05/12/2026 selecionou 695.794 registros da fonte pública. A consulta agrega linhas com `COUNT(*)` e o relatório não contém a contagem de protocolos distintos. O retângulo de importação testa a plausibilidade dos pontos, e o vínculo com o bairro usa o cadastro de referência do Data.Rio. Setembro de 2025 e setembro de 2026 são meses parciais nesta janela.
 
-Para renderizar os três gráficos, instale `matplotlib` no ambiente Python e obtenha os 167 limites da [camada 18 do SIURB/IPP](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Basicos/Mapa_B%C3%A1sico_H%C3%ADbrido_2024/MapServer/18) em GeoJSON, com `nome` e `codbairro`, em WGS84 (`outSR=4326`). O script exporta PNG e SVG e informa bairros que não puderam ser associados pelo nome. O mapa colore bairros com pelo menos 1.000 chamados no recorte, para evitar a comparação visual de percentuais calculados sobre poucos registros.
+Para reproduzir as Figuras 4 e 5, instale `matplotlib` no ambiente Python e use o JSON publicado. O comando gera PNG e SVG com os totais por tipo de serviço e os oito bairros identificados com mais registros no recorte. As contagens por bairro são absolutas, sem ajuste por população ou área.
 
 ```powershell
-python docs/artigo/gerar-figuras.py docs/artigo/auditoria-zeladoria-2025-09-21_2026-09-20.json limites-siurb.geojson .validation/figuras-artigo
+python docs/artigo/gerar-figuras.py docs/artigo/auditoria-zeladoria-2025-09-21_2026-09-20.json .validation/figuras-artigo
 ```
 
 ## 2. Separação de Níveis de Evidência
