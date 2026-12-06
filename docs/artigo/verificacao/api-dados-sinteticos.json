@@ -1,0 +1,35 @@
+{
+  "ambiente": "API local e banco PostgreSQL descartável com 7 registros sintéticos",
+  "selecao": 6,
+  "mapaLocalizaveis": 2,
+  "mapaSemLocalizacao": 4,
+  "filtroServicoIncluido": 1,
+  "protocoloForaDoRecorte": "990174607",
+  "ocorrenciasProtegidas": [
+    {
+      "protocolo": 990174603,
+      "subtipo": "Resgate de animais silvestres",
+      "camposProtegidos": true,
+      "bairro": "Tijuca"
+    },
+    {
+      "protocolo": 990174604,
+      "subtipo": "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)",
+      "camposProtegidos": true,
+      "bairro": "Tijuca"
+    },
+    {
+      "protocolo": 990174605,
+      "subtipo": "Vistoria técnica em local onde há maus-tratos de animais domésticos",
+      "camposProtegidos": true,
+      "bairro": "Tijuca"
+    },
+    {
+      "protocolo": 990174606,
+      "subtipo": "Fiscalização sanitária em serviços de alimentos e ensino",
+      "camposProtegidos": true,
+      "bairro": "Tijuca"
+    }
+  ],
+  "buscaPorJustificativaProtegida": 0
+}

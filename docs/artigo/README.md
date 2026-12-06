@@ -1,47 +1,39 @@
-# Referências e Evidências para Publicação
+# Evidências da pesquisa Fiscaliza Aí
 
-Ao escrever sobre o Fiscaliza aí, use este índice para encontrar a fonte de cada afirmação e saber como o resultado foi verificado.
+Esta versão acompanha o manuscrito preparado para a Revista Hambatu Science. A unidade de contagem é o chamado identificado na Central 1746. A janela compreende as partições de **21/09/2025 a 20/09/2026**, inclusive.
 
-## 1. Mapa de Fontes por Tópico
+Dos **1.449.469 chamados distintos** da fonte, **738.243** foram selecionados pela classificação do estudo, em **48 tipos e 184 pares de tipo e subtipo**. A auditoria encontrou **457.308** coordenadas válidas na fonte, das quais **19.779** estão protegidas. Das **300.714** ocorrências sem coordenadas publicáveis, **297.871** possuem bairro identificado. A base sustenta análises do atendimento registrado e de sua disponibilidade territorial.
 
-| Tópico | Documentos primários no repositório |
+| Material | Onde consultar |
 | --- | --- |
-| **Propósito, pilares e escopo do produto** | [PRODUCT.md](../../PRODUCT.md) |
-| **Arquitetura técnica e fluxo de dados** | [arquitetura.md](../arquitetura.md), [decisoes.md](../decisoes.md) |
-| **Integração 1746/DATA.RIO e SIURB/IPP** | [fontes-de-dados.md](../fontes-de-dados.md), [rio1746-diagnostico.md](../integracoes/rio1746-diagnostico.md) |
-| **Sistema visual, UX e linguagem simples** | [front/DESIGN.md](../../front/DESIGN.md), [ux-justificativa-telas.md](../ux-justificativa-telas.md), [ux-writing.md](../ux-writing.md) |
-| **Cobertura espacial do mapa e paginação** | [Arquitetura da API](../arquitetura.md), [classificação de zeladoria](../classificacao-zeladoria.md) |
-| **Cobertura e qualidade dos dados** | [Auditoria geral de coordenadas](auditoria-coordenadas-2025-09-21_2026-09-20.json), [auditoria anual de zeladoria](auditoria-zeladoria-2025-09-21_2026-09-20.json), [amostra semanal de zeladoria](auditoria-zeladoria-2026-09-14_2026-09-20.json) |
-| **Validação de backend e aparelho** | [Matriz de verificação](verificacao.md), [testes da API](../../back/test), [CI](../../.github/CI.md), [verificações no Android](../evidencia-ux-android.md) |
+| Critérios de inclusão, exclusão e exposição | [Classificação](classificacao.md) e [regra compartilhada](../../shared/zeladoria.ts) |
+| Metodologia e diferenças entre as extrações | [Relatório metodológico](metodologia.md) |
+| Dados da execução e SQL | [Auditoria definitiva](dados/auditoria-definitiva.json) e [consulta agregada](dados/consulta-agregada.sql) |
+| Distribuições | [Serviços](dados/por-servico.csv) e [bairros](dados/por-bairro.csv). Bairro vazio indica ausência de identificação |
+| Decisões humanas e vínculos | [Decisões usadas na implementação](dados/decisoes-do-autor.csv) e [rastreabilidade do piloto](dados/rastreabilidade-piloto.csv) |
+| Testes e validação em aparelho físico | [Verificação](verificacao.md), [resumo automatizado](verificacao/testes-automatizados.json) e [metadados do Android](verificacao/android.json) |
+| Figuras | [Disponibilidade por bairro, Figura 4](figuras/coordenadas-por-bairro.svg), [por tipo de serviço](figuras/coordenadas-por-servico.svg) e [comparação das regras](figuras/coordenadas-por-regra.svg). Também disponíveis em PNG |
 
-## Reproduzir a auditoria anual de zeladoria
+## Reproduzir as tabelas e figuras com o JSON publicado
 
-Rode na raiz com Node 22.18 ou superior e uma credencial autorizada no BigQuery. O primeiro comando estima o volume. O segundo executa a consulta e grava o relatório em `docs/artigo/`.
-
-```powershell
-node back/scripts/auditoria-zeladoria.mjs 2025-09-21 2026-09-20
-node back/scripts/auditoria-zeladoria.mjs 2025-09-21 2026-09-20 --run
-```
-
-A extração de 05/12/2026 selecionou 695.794 registros da fonte pública. A consulta agrega linhas com `COUNT(*)` e o relatório não contém a contagem de protocolos distintos. O retângulo de importação testa a plausibilidade dos pontos, e o vínculo com o bairro usa o cadastro de referência do Data.Rio. Setembro de 2025 e setembro de 2026 são meses parciais nesta janela.
-
-Para reproduzir as Figuras 4 e 5, instale `matplotlib` no ambiente Python e use o JSON publicado. O comando gera PNG e SVG com os totais por tipo de serviço e os oito bairros identificados com mais registros no recorte. As contagens por bairro são absolutas, sem ajuste por população ou área.
+Na raiz do repositório, use Python 3.10 ou superior. As tabelas usam apenas a biblioteca padrão. As figuras foram geradas com Matplotlib e a malha de bairros do SIURB/IPP fornecida no pacote.
 
 ```powershell
-python docs/artigo/gerar-figuras.py docs/artigo/auditoria-zeladoria-2025-09-21_2026-09-20.json .validation/figuras-artigo
+python -m pip install matplotlib
+python docs/artigo/exportar-tabelas.py docs/artigo/dados/auditoria-definitiva.json .validation/reproducao/dados
+python docs/artigo/gerar-figuras-definitivas.py docs/artigo/dados/auditoria-definitiva.json docs/artigo/dados/limites-siurb.geojson .validation/reproducao/figuras
 ```
 
-## 2. Separação de Níveis de Evidência
+A Figura 4 mostra a proporção de coordenadas **válidas na fonte** sobre o total selecionado em cada bairro. Os indicadores de coordenadas **publicáveis** usam a política de proteção descrita na metodologia. As outras duas figuras são complementares.
 
-Ao citar resultados deste repositório, mantenha a distinção explícita entre:
-- **Código / testes automatizados:** executados via Node (`node --test`), Jest + React Native Testing Library, TypeScript (`tsc --noEmit`) e `expo lint`.
-- **Banco local isolado:** testes de integração Fastify + PostgreSQL 17 em banco terminado em `_test`.
-- **Dispositivo físico Android:** [verificações manuais no Samsung](../evidencia-ux-android.md).
-- **Produção:** registre a versão avaliada e os resultados das [checagens de operação](../../deploy/README.md).
+## Reexecutar a auditoria no BigQuery
 
-Não atribua ganhos de desempenho, métricas de usabilidade com moradores ou funcionamento em produção sem registro correspondente nesses documentos.
+Use Node.js 22.18 ou superior, instale as dependências de `back/` e configure `GOOGLE_APPLICATION_CREDENTIALS` para sua credencial de leitura. Defina `GCP_PROJECT_ID` ou `BIGQUERY_PROJECT_ID` se o projeto de execução for diferente do projeto da credencial. Rode primeiro a estimativa. Para executar, passe em bytes o limite aprovado para a consulta e um caminho de saída fora dos dados publicados.
 
-## 3. Cuidados Pré-Publicação
+```powershell
+npm ci --prefix back
+node back/scripts/comparar-classificacao-1746.mjs
+node back/scripts/comparar-classificacao-1746.mjs --run LIMITE_BYTES CAMINHO_DO_JSON
+```
 
-- **Capturas de tela:** nunca publique capturas armazenadas localmente em `.validation/` sem revisar e ocultar eventuais notificações ou dados pessoais do aparelho.
-- **Atribuição de dados públicos:** ao exibir mapas ou estatísticas do SIURB/IPP, cite a fonte oficial (*Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro — CC BY 4.0*) e, para demandas urbanas, *Central 1746 / DATA.RIO*.
+O script agrega na fonte e aplica a função compartilhada pela API. Uma reexecução depende do estado da base pública naquele momento. Para reconstruir os resultados do artigo, use o [JSON registrado na execução](dados/auditoria-definitiva.json). Atribuição dos dados à Central 1746/Data.Rio e da malha de bairros ao SIURB/IPP, Prefeitura da Cidade do Rio de Janeiro.

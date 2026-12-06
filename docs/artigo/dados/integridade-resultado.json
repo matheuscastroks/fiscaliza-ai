@@ -1,0 +1,29 @@
+{
+  "receipt": {
+    "name": "integridade",
+    "jobId": "88ce385b-020f-449f-abd8-9bafaff6ce7e",
+    "timestamp": "2026-12-06T02:51:04.011Z",
+    "estimatedBytes": 33835702,
+    "processedBytes": 33835702,
+    "billedBytes": 34603008,
+    "cacheHit": false,
+    "resultRows": 1
+  },
+  "rows": [
+    {
+      "linhas_fonte": 1449469,
+      "protocolos_distintos": 1449469,
+      "linhas_sem_protocolo": 0,
+      "protocolos_repetidos": 0,
+      "linhas_excedentes_por_protocolo": 0,
+      "linhas_cadastro_bairros": 167,
+      "chaves_bairro_distintas": 167,
+      "linhas_cadastro_sem_chave": 0,
+      "chaves_bairro_repetidas": 0,
+      "linhas_com_bairro_sem_correspondencia": 0,
+      "linhas_com_chave_bairro_repetida": 0,
+      "linhas_apos_join": 1449469,
+      "linhas_acrescidas_pelo_join": 0
+    }
+  ]
+}
