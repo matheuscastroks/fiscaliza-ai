@@ -45,3 +45,5 @@ node back/scripts/comparar-classificacao-1746.mjs --run LIMITE_BYTES SAIDA.json
 Use credenciais do BigQuery em `GOOGLE_APPLICATION_CREDENTIALS`. O primeiro comando faz apenas dry-run. O segundo exige o limite de bytes aceito e um caminho de saída. A auditoria histórica em `back/scripts/auditoria-zeladoria.mjs` continua consumindo a regra compartilhada.
 
 [Decisões do autor](https://docs.google.com/spreadsheets/d/1tdRw7ubmcY-Q9FYOWGzT10fTYjNhYVXQdqHfc6Ds0JM/edit#gid=2092303943)
+
+[Resultado da auditoria definitiva](resultado-auditoria-classificacao-1746.md)
