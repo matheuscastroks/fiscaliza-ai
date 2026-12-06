@@ -1,9 +1,11 @@
-import { and, eq, inArray, notInArray, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { normalizedSubtype } from './official-call-exposure.js';
 import { RIO_MUNICIPALITY_ID } from './constants.js';
 import type { ReadDatabase } from './db.js';
 import { officialCalls } from './schema.js';
 import {
-  isExcludedZeladoriaSubtype,
+  EXCLUDED_SUBTYPE_RULES,
+  isBaselineZeladoriaCall,
   isZeladoriaCall,
   isZeladoriaServiceType,
   normalizeServiceType,
@@ -16,10 +18,9 @@ const CATALOG_TTL_MS = 60 * 1000;
 type Pair = { type: string; subtype: string };
 type Catalog = {
   at: number;
-  /** Tipos da base que têm ao menos um subtipo de zeladoria. */
-  types: string[];
-  /** Subtipos administrativos ou informativos publicados dentro desses tipos. */
-  excludedSubtypes: string[];
+  types: Set<string>;
+  baselineTypes: Set<string>;
+  exceptions: Map<string, string[]>;
 };
 let catalogCache: Catalog | null = null;
 let pending: Promise<Catalog> | null = null;
@@ -49,21 +50,25 @@ async function zeladoriaCatalog(db: ReadDatabase): Promise<Catalog> {
 async function buildCatalog(db: ReadDatabase): Promise<Catalog> {
   const pairs = await distinctPairs(db);
   const types = new Set<string>();
-  const excluded = new Set<string>();
+  const baselineTypes = new Set<string>();
+  const exceptions = new Map<string, string[]>();
   for (const { type, subtype } of pairs) {
-    if (!isZeladoriaServiceType(type)) continue;
-    if (isZeladoriaCall(type, subtype)) types.add(type);
-    else if (isExcludedZeladoriaSubtype(subtype)) excluded.add(subtype);
+    if (isZeladoriaServiceType(type)) baselineTypes.add(type);
+    if (!isZeladoriaCall(type, subtype)) continue;
+    types.add(type);
+    if (isBaselineZeladoriaCall(type, subtype)) continue;
+    const accepted = exceptions.get(type);
+    if (accepted) accepted.push(subtype);
+    else exceptions.set(type, [subtype]);
   }
-  const catalog = { at: Date.now(), types: [...types], excludedSubtypes: [...excluded] };
-  // Base vazia (antes da primeira sincronização) não fica em cache.
+  const catalog = { at: Date.now(), types, baselineTypes, exceptions };
   catalogCache = types.size > 0 ? catalog : null;
   return catalog;
 }
 
 /** Tipos da base que o Explorar mostra. */
 export async function zeladoriaServiceTypes(db: ReadDatabase): Promise<string[]> {
-  return (await zeladoriaCatalog(db)).types;
+  return [...(await zeladoriaCatalog(db)).types];
 }
 
 /**
@@ -88,13 +93,20 @@ export async function serviceTypeSpellings(db: ReadDatabase, tipo: string): Prom
 }
 
 /**
- * Restringe consultas de descoberta (lista, mapa, panoramas, filtros) à
- * zeladoria: tipo da lista e subtipo que não seja administrativo.
+ * Novos subtipos regulares dos tipos já indexados entram sob a regra histórica.
+ * Subtipos excetuados só entram nos pares aprovados.
  */
 export async function zeladoriaCondition(db: ReadDatabase): Promise<SQL> {
-  const { types, excludedSubtypes } = await zeladoriaCatalog(db);
-  if (types.length === 0) return sql`false`;
-  const byType = inArray(officialCalls.serviceType, types);
-  if (excludedSubtypes.length === 0) return byType;
-  return and(byType, notInArray(officialCalls.serviceSubtype, excludedSubtypes))!;
+  const { baselineTypes, exceptions } = await zeladoriaCatalog(db);
+  const prefixes = EXCLUDED_SUBTYPE_RULES.map(({ prefix }) => sql`${prefix + '%'}`);
+  const historical = baselineTypes.size > 0
+    ? and(
+        inArray(officialCalls.serviceType, [...baselineTypes]),
+        sql`NOT (${normalizedSubtype} LIKE ANY(ARRAY[${sql.join(prefixes, sql`, `)}]::text[]))`,
+      )
+    : undefined;
+  const approved = [...exceptions].map(([type, subtypes]) =>
+    and(eq(officialCalls.serviceType, type), inArray(officialCalls.serviceSubtype, subtypes)),
+  );
+  return or(historical, ...approved) ?? sql`false`;
 }

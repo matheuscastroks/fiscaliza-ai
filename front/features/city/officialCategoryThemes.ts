@@ -110,6 +110,8 @@ export const OFFICIAL_CATEGORIES_THEMES: Record<string, ServiceCategoryTheme> = 
 
 export const CIVIC_MACRO_THEMES = [
   { id: 'all', label: 'Todos' },
+  { id: 'health', label: 'Saúde Coletiva' },
+  { id: 'animals', label: 'Animais' },
   {
     id: 'road',
     label: 'Vias e Asfalto',

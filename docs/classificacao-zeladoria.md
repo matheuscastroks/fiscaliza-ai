@@ -1,15 +1,10 @@
 # Classificação de zeladoria do Explorar
 
-No Explorar, aparecem chamados sobre problemas da rua, como buracos, calçadas, iluminação, limpeza, coleta, drenagem, encostas, árvores, praças, parques e sinalização. Mapa, lista, filtros, contagens e resumo por bairro usam a mesma regra. A base do 1746 também tem atendimentos individuais, como Cadastro Único, IPTU, saúde e ônibus. Esses registros têm outro propósito e ficam fora do Explorar. O código do critério está em [`shared/zeladoria.ts`](../shared/zeladoria.ts). A API e o script de auditoria usam as mesmas funções.
+A regra vigente parte da lista histórica de zeladoria e acrescenta os pares de tipo e subtipo aprovados pelo autor. Consulte a [classificação revisada do 1746](classificacao-1746-revisada.md) para ver as decisões, a política de exposição e a reprodução da auditoria.
 
 ## Regra
 
-Um chamado entra no Explorar quando:
-
-1. o **tipo** está na lista `ZELADORIA_SERVICE_TYPES`, comparado sem diferença de espaços e caixa; e
-2. o **subtipo** não começa por um dos prefixos de `EXCLUDED_SUBTYPE_RULES`, comparado sem acento e sem caixa.
-
-Os grupos da tabela abaixo são também as categorias do filtro do Explorar (`shared/service-themes.ts`); Drenagem e encostas aparece como "Drenagem e Esgoto". A lista diz o que entra. Um tipo novo publicado pela Prefeitura fica fora até ser avaliado e incluído aqui. A regra de subtipo vale só dentro dos tipos incluídos.
+A decisão por par é compartilhada pela API e pelos scripts de auditoria em [shared/zeladoria.ts](../shared/zeladoria.ts). As doze exceções aprovadas valem para seus pares específicos. Nos demais serviços, a regra histórica admite tipos de zeladoria da lista e exclui subtipos administrativos ou informativos pelos prefixos documentados abaixo.
 
 Ficam fora do recorte, mas continuam acessíveis:
 
@@ -17,9 +12,9 @@ Ficam fora do recorte, mas continuam acessíveis:
 - **Detalhe** (`/calls/:id`) e **Salvos:** mostram qualquer chamado já salvo ou aberto por link.
 - **Banco:** nada é apagado; o recorte é aplicado na consulta.
 
-Chamados sem coordenada válida continuam na lista e nas contagens. O mapa informa quantos ficaram sem ponto.
+Chamados sem coordenada publicável continuam na lista e nas contagens. O mapa informa quantos ficaram sem ponto.
 
-## Tipos incluídos
+## Tipos da regra histórica
 
 | Grupo | Tipos |
 | --- | --- |
@@ -45,7 +40,7 @@ Chamados sem coordenada válida continuam na lista e nas contagens. O mapa infor
 | Acidentes com veículos ou equipamentos | Reclamação de dano causado pelo órgão | Acidentes com veículos ou equipamentos da COMLURB |
 | Fiscalização do atendimento prestado | Reclamação sobre o atendimento da concessionária | Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento |
 
-## Casos ambíguos e decisões
+## Casos avaliados na regra histórica
 
 **Tipos que ficaram fora** porque costumam apontar para uma casa ou uma pessoa, e não para a rua:
 

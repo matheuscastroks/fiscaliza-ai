@@ -1,4 +1,5 @@
 import { and, desc, isNotNull, sql, type SQL } from 'drizzle-orm';
+import { publicCallCoordinates } from './official-call-exposure.js';
 import type { ReadDatabase } from './db.js';
 import type { OfficialCallsOverview } from '../../shared/contracts.js';
 import { officialCalls } from './schema.js';
@@ -28,7 +29,7 @@ export async function queryOfficialOverview(
         total: sql<number>`count(*)::int`,
         open: sql<number>`count(case when ${officialCalls.officialSituation} = 'Não Encerrado' then 1 end)::int`,
         closed: sql<number>`count(case when ${officialCalls.officialSituation} = 'Encerrado' then 1 end)::int`,
-        withCoords: sql<number>`count(case when ${officialCalls.latitude} is not null then 1 end)::int`,
+        withCoords: sql<number>`count(*) FILTER (WHERE ${publicCallCoordinates})::int`,
         withinDeadline: sql<number>`count(${withinDeadlineCase})::int`,
         overdue: sql<number>`count(${overdueCase})::int`,
         minOpenedAt: sql<string>`min(${officialCalls.openedAt})::text`,

@@ -1,3 +1,5 @@
+import { publicCallCoordinates, publicCallDetails } from './official-call-exposure.js';
+import { hasRestrictedCallLocation } from '../../shared/zeladoria.js';
 import { queryOfficialMap } from './official-call-map.js';
 import { RIO_MUNICIPALITY_ID } from './constants.js';
 import {
@@ -49,6 +51,7 @@ import {
 export function formatOfficialCall(
   row: typeof officialCalls.$inferSelect,
 ): OfficialCall {
+  const restricted = hasRestrictedCallLocation(row.serviceSubtype);
   return {
     id: row.id,
     externalId: row.externalId,
@@ -61,7 +64,7 @@ export function formatOfficialCall(
     officialStatus: row.officialStatus,
     officialSituation: row.officialSituation,
     officialSituationType: row.officialSituationType,
-    statusJustification: row.statusJustification,
+    statusJustification: restricted ? null : row.statusJustification,
     openedAt: row.openedAt.toISOString(),
     closedAt: row.closedAt ? row.closedAt.toISOString() : null,
     targetDate: row.targetDate ? row.targetDate.toISOString() : null,
@@ -78,12 +81,12 @@ export function formatOfficialCall(
     timeUnit: row.timeUnit,
     deadlineType: row.deadlineType,
     complaintsCount: row.complaintsCount,
-    streetName: row.streetName,
+    streetName: restricted ? null : row.streetName,
     neighborhoodId: row.neighborhoodId,
     neighborhoodName: row.neighborhoodName,
     subprefecture: row.subprefecture,
-    latitude: row.latitude,
-    longitude: row.longitude,
+    latitude: restricted ? null : row.latitude,
+    longitude: restricted ? null : row.longitude,
     sourcePartitionDate: row.sourcePartitionDate
       ? String(row.sourcePartitionDate)
       : null,
@@ -227,15 +230,14 @@ export function registerOfficialCallsRoutes(
       query,
       query.search?.trim() || undefined,
     );
-    if (radius) conditions.push(officialRadiusCondition(radius));
+    if (radius) conditions.push(publicCallCoordinates, officialRadiusCondition(radius));
     if (query.subtipo) {
       conditions.push(
         eq(officialCalls.serviceSubtype, query.subtipo.trim()),
       );
     }
     if (query.hasCoordinates === 'true') {
-      conditions.push(isNotNull(officialCalls.latitude));
-      conditions.push(isNotNull(officialCalls.longitude));
+      conditions.push(publicCallCoordinates);
     }
 
     if (query.search) {
@@ -246,7 +248,7 @@ export function registerOfficialCallsRoutes(
         sql`official_search_fold(${officialCalls.serviceSubtype}) LIKE ${foldedTerm}`,
         sql`official_search_fold(${officialCalls.neighborhoodName}) LIKE ${foldedTerm}`,
         sql`official_search_fold(${officialCalls.organizationName}) LIKE ${foldedTerm}`,
-        sql`official_search_fold(${officialCalls.statusJustification}) LIKE ${foldedTerm}`,
+        and(publicCallDetails, sql`official_search_fold(${officialCalls.statusJustification}) LIKE ${foldedTerm}`),
         ilike(officialCalls.externalId, term),
       );
       if (searchCond) conditions.push(searchCond);
@@ -269,7 +271,7 @@ export function registerOfficialCallsRoutes(
         gte(officialCalls.longitude, Math.min(west, east)),
         lte(officialCalls.longitude, Math.max(west, east)),
       );
-      if (bboxCond) conditions.push(bboxCond);
+      if (bboxCond) conditions.push(publicCallCoordinates, bboxCond);
     }
 
     return { conditions, territory };

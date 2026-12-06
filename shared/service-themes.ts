@@ -24,6 +24,8 @@ export const MACRO_THEME_IDS = [
   'nature',
   'drainage',
   'traffic',
+  'health',
+  'animals',
 ] as const satisfies readonly ServiceThemeId[];
 
 export type MacroThemeId = (typeof MACRO_THEME_IDS)[number];
@@ -121,6 +123,12 @@ export function resolveServiceThemeId(
   serviceType?: string | null,
   serviceSubtype?: string | null,
 ): ServiceThemeId {
+  const type = serviceType?.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (type === 'alvará' && (!serviceSubtype || /ocupação irregular de área pública/i.test(serviceSubtype))) return 'road';
+  if (type === 'remoção gratuita') return 'cleaning';
+  if (type === 'drenagem e saneamento') return 'drainage';
+  if (type === 'proteção de animais') return 'animals';
+  if (type === 'arboviroses' || type === 'alimentos e estabelecimentos de ensino') return 'health';
   const combined = `${serviceType || ''} ${serviceSubtype || ''}`.toLowerCase();
   for (const [id, keywords] of RULES) {
     if (keywords.some((keyword) => combined.includes(keyword))) return id;

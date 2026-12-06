@@ -4,7 +4,7 @@
  * sinalização. A lista diz o que entra; um tipo novo na fonte fica fora até
  * ser incluído aqui.
  *
- * Ficam fora atendimentos individuais (Cadastro Único, IPTU, saúde, ônibus,
+ * A lista histórica exclui atendimentos individuais (Cadastro Único, IPTU, saúde, ônibus,
  * ouvidorias, informações) e tipos que costumam apontar para uma casa ou uma
  * pessoa em vez da rua (sossego, animais, roedores, estrutura de imóvel, obras,
  * ambulantes, remoção de entulho na porta de casa). Esses chamados continuam
@@ -111,9 +111,53 @@ export function isExcludedZeladoriaSubtype(subtype: string | null | undefined): 
 }
 
 /** Critério completo do Explorar: tipo da lista e subtipo que não seja administrativo. */
-export function isZeladoriaCall(
+export function isBaselineZeladoriaCall(
   serviceType: string | null | undefined,
   serviceSubtype: string | null | undefined,
 ): boolean {
   return isZeladoriaServiceType(serviceType) && !isExcludedZeladoriaSubtype(serviceSubtype);
+}
+
+
+// Os IDs documentam o inventário anual. Registros históricos da API têm apenas rótulos.
+export const ZELADORIA_APPROVED_PAIRS = [
+  ['251', '1131', 'Danos ao meio ambiente', 'Resgate de animais silvestres'],
+  ['251', '1124', 'Danos ao meio ambiente', 'Fiscalização de corte ou sacrifício de árvore'],
+  ['1616', '999', 'Arboviroses', 'Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)'],
+  ['240', '5841', 'Alvará', 'Fiscalização da ocupação irregular de área pública por estabelecimentos comerciais, industriais ou serviços'],
+  ['502', '5812', 'Proteção de animais', 'Remoção de cavalos, bois, porcos e cabras soltos ou gravemente feridos em via pública'],
+  ['502', '2100', 'Proteção de animais', 'Vistoria técnica em local onde há maus-tratos de animais domésticos'],
+  ['1591', '5807', 'Alimentos e estabelecimentos de ensino', 'Fiscalização sanitária em serviços de alimentos e ensino'],
+  ['281', '2990', 'Remoção Gratuita', 'Remoção de carcaça de veículo não identificável'],
+  ['946', '5900', 'Coleta Seletiva', 'Informações sobre Implantação de coleta seletiva'],
+  ['9', '2900', 'Drenagem e Saneamento', 'Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento'],
+  ['9', '6442', 'Drenagem e Saneamento', 'Informações sobre limpeza e manutenção de rios, canais e galerias pluviais'],
+  ['9', '5884', 'Drenagem e Saneamento', 'Informações sobre obras de reparo, canalização ou limpeza de rio, canal ou valão'],
+] as const;
+
+function servicePairKey(type: string, subtype: string): string {
+  return JSON.stringify([normalizeServiceType(type), normalizeServiceType(subtype)]);
+}
+
+const approvedPairs = new Set(ZELADORIA_APPROVED_PAIRS.map(([, , type, subtype]) => servicePairKey(type, subtype)));
+
+export function isZeladoriaCall(
+  serviceType: string | null | undefined,
+  serviceSubtype: string | null | undefined,
+): boolean {
+  return isBaselineZeladoriaCall(serviceType, serviceSubtype) ||
+    (typeof serviceType === 'string' && typeof serviceSubtype === 'string' &&
+      approvedPairs.has(servicePairKey(serviceType, serviceSubtype)));
+}
+
+export const RESTRICTED_LOCATION_SUBTYPES = [
+  'resgate de animais silvestres',
+  'vistoria em foco de aedes aegypti (dengue, chikungunya e zika)',
+  'vistoria tecnica em local onde ha maus-tratos de animais domesticos',
+  'fiscalizacao sanitaria em servicos de alimentos e ensino',
+] as const;
+const restrictedLocationSubtypes = new Set<string>(RESTRICTED_LOCATION_SUBTYPES);
+
+export function hasRestrictedCallLocation(subtype: string | null | undefined): boolean {
+  return typeof subtype === 'string' && restrictedLocationSubtypes.has(foldSubtype(subtype));
 }
