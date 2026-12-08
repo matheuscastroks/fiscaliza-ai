@@ -117,7 +117,7 @@ const chart = [
   }),
   rect(48, 403, 18, 18, palette.map), label(76, 419, 'Com posição publicável'),
   rect(368, 403, 18, 18, palette.extra), label(396, 419, 'Recuperável pela lista, sem ponto'),
-  label(48, 455, 'Fonte: Central 1746 / Data.Rio. Partições de 21/09/2025 a 20/09/2026.', 'font-size="15"'),
+  label(48, 455, 'Partições de 21/09/2025 a 20/09/2026.', 'font-size="15"'),
   label(48, 480, api ? 'Contagens observadas na API isolada com a projeção anual.'
     : 'Cobertura calculada a partir dos dados agregados do período.', 'font-size="15"'),
 ];
@@ -142,6 +142,5 @@ const architecture = [
     ];
   }),
   label(48, 260, 'A referência territorial combina o bairro informado no Data.Rio e o cadastro de limites do SIURB/IPP.', 'font-size="16"'),
-  label(48, 293, 'Fonte: Central 1746 / Data.Rio e SIURB/IPP. Elaboração com base na arquitetura do Fiscaliza Aí.', 'font-size="15"'),
 ];
 await figure('arquitetura-e-criterios', 'Como os registros da Central 1746 chegam à consulta', architecture.join(''), 1080, 325);
