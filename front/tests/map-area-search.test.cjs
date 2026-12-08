@@ -4,13 +4,14 @@ const { mapAreaFeedback, sameMapViewport } = require('@/features/territory/mapAr
 
 const populated = { ready: true, moved: false, offline: false, pending: false, failed: false, visibleTotal: 12 };
 
-test('an empty map offers area search, even before the first gesture', () => {
+test('an empty untouched map shows the empty state', () => {
   assert.equal(mapAreaFeedback({ ...populated, visibleTotal: 0 }), 'empty');
   assert.equal(mapAreaFeedback(populated), null);
 });
 
 test('panning or zooming to a populated area offers a new search', () => {
   assert.equal(mapAreaFeedback({ ...populated, moved: true }), 'search');
+  assert.equal(mapAreaFeedback({ ...populated, moved: true, visibleTotal: 0 }), 'search');
 });
 
 test('a prior viewport response cannot show an empty state for a query in progress', () => {

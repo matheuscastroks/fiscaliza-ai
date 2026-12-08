@@ -19,6 +19,7 @@ export const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =
     disclosureLabel: { flex: 1 },
     areaValue: { flex: 1, textAlign: 'right' },
     filterSection: { gap: spacing.xs },
+    statusDetails: { gap: spacing.xs, marginTop: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
     segmentContainer: {
       flexDirection: 'row',
       flexWrap: 'wrap',

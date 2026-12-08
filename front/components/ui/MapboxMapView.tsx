@@ -1,3 +1,4 @@
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { OfficialMapCell, MapViewport } from '@/shared/official-map';
 import { SpatialCallLayers } from '@/components/territory/SpatialCallLayers';
 import { MapMarkerLayers } from '@/components/territory/MapMarkerLayers';
@@ -81,8 +82,8 @@ export interface MapboxMapViewProps {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   onInitialLoadError?: () => void;
-  /** Caixa [lng, lat] do município: limita o centro e o afastamento da câmera. */
-  maxBounds?: CameraBounds;
+  /** Caixa usada para calcular o limite de afastamento da câmera. */
+  zoomOutBounds?: CameraBounds;
 }
 
 export { MAPBOX_STYLE_DARK, MAPBOX_STYLE_LIGHT };
@@ -156,9 +157,10 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   accessibilityLabel,
   accessibilityHint,
   onInitialLoadError,
-  maxBounds,
+  zoomOutBounds,
 }: MapboxMapViewProps) {
   const palette = mapPalette(isDark);
+  const reducedMotion = useReducedMotion();
   const styleLoaded = useRef(false);
   const [completedTrace, setCompletedTrace] = useState<number | null>(null);
   const mounted = useRef(true);
@@ -211,15 +213,11 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   // de um nível de zoom (o dobro da largura) para ver a borda e a vizinhança.
   const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
   const minZoomLevel = useMemo(() => {
-    if (!maxBounds || !mapSize) return undefined;
+    if (!zoomOutBounds || !mapSize) return undefined;
     const [top, right, bottom, left] = cameraPadding ?? [0, 0, 0, 0];
-    const fit = zoomToFitBounds(maxBounds, mapSize.width - left - right, mapSize.height - top - bottom);
+    const fit = zoomToFitBounds(zoomOutBounds, mapSize.width - left - right, mapSize.height - top - bottom);
     return fit === undefined ? undefined : fit - MUNICIPALITY_ZOOM_OUT_MARGIN;
-  }, [maxBounds, mapSize, cameraPadding]);
-  const cameraLimits = useMemo(
-    () => (maxBounds ? { ne: maxBounds.northEast, sw: maxBounds.southWest } : undefined),
-    [maxBounds],
-  );
+  }, [zoomOutBounds, mapSize, cameraPadding]);
 
   const selectedMarker = useMemo(
     () =>
@@ -254,7 +252,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
   }, [searchArea, searchCircle, deviceLocation]);
 
   useMapCamera(cameraRef, { latitude: region.latitude, longitude: region.longitude, zoom, bounds: region.bounds },
-    searchCircle, fitSearchArea, searchArea?.capturedAt, cameraPadding);
+    searchCircle, fitSearchArea, searchArea?.capturedAt, cameraPadding, reducedMotion ? 0 : undefined);
 
   const handleShapePress = useCallback(
     (event: any) => {
@@ -339,7 +337,7 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
     <View
       style={containerStyle}
       {...a11y}
-      onLayout={maxBounds ? (event) => {
+      onLayout={zoomOutBounds ? (event) => {
         const { width, height } = event.nativeEvent.layout;
         setMapSize((prev) => (prev?.width === width && prev?.height === height ? prev : { width, height }));
       } : undefined}
@@ -372,11 +370,16 @@ export const MapboxMapView = memoComponent(function MapboxMapView({
       >
         <Mapbox.Camera
           ref={cameraRef}
-          defaultSettings={{
+          defaultSettings={region.bounds ? {
+            bounds: { ne: region.bounds.northEast, sw: region.bounds.southWest },
+            padding: {
+              paddingTop: cameraPadding?.[0], paddingRight: cameraPadding?.[1],
+              paddingBottom: cameraPadding?.[2], paddingLeft: cameraPadding?.[3],
+            },
+          } : {
             centerCoordinate: [region.longitude, region.latitude],
             zoomLevel: zoom,
           }}
-          maxBounds={cameraLimits}
           minZoomLevel={minZoomLevel}
         />
 

@@ -1,3 +1,4 @@
+import { OPEN_STATUS } from '@/shared/official-call-situation';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CameraPadding } from '@/features/territory/useMapCamera';
@@ -6,12 +7,12 @@ import { mapPerformanceEnabled } from '@/features/territory/mapPerformance';
 
 import { TerritoryFilterModal } from '@/components/territory/TerritoryFilterModal';
 import { AppliedTerritoryFilters } from '@/components/territory/AppliedTerritoryFilters';
-import { MapAreaSearchControl } from '@/components/territory/MapAreaSearchControl';
+import { TerritoryMapActions, TerritoryMapDock } from '@/components/territory/TerritoryMapControls';
 import { mapAreaFeedback } from '@/features/territory/mapAreaSearch';
 import { clearedFilters, type FilterArea, type FilterDraft, type FilterLocation } from '@/features/territory/filterDraft';
 import { useMapAreaStore } from '@/stores/mapAreaStore';
 import { useTerritoryFilterStore } from '@/stores/territoryFilterStore';
-import { useTerritoryStore } from '@/stores/territoryStore';
+import { useTerritoryStore, type TerritoryFilterPanel } from '@/stores/territoryStore';
 
 import { TerritoryListView } from '@/components/territory/TerritoryListView';
 
@@ -22,19 +23,15 @@ import { useThemedStyles } from '@/theme/useTheme';
 import type { ThemeColors } from '@/theme/colors';
 import type { ElevationTokens } from '@/theme/elevation';
 
-import { Ionicons } from '@expo/vector-icons';
-
 import { layout } from '@/theme/layout';
 
-import { Pressable, StyleSheet, View, ActivityIndicator, BackHandler, Keyboard } from 'react-native';
+import { StyleSheet, View, BackHandler, Keyboard } from 'react-native';
 import { useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import * as Haptics from 'expo-haptics';
 
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-
-import { AppText } from '@/components/ui/AppText';
 
 import { AppToast } from '@/components/ui/AppToast';
 
@@ -92,6 +89,9 @@ export function TerritoryContent() {
     macroTheme,
     period,
     status,
+    statusDetail,
+    situationDetails,
+    setStatus,
     startDate,
     endDate,
     activeSelection,
@@ -103,12 +103,14 @@ export function TerritoryContent() {
     viewportPending,
     spatialPending,
     searchVisibleArea,
+    search,
     searchPending,
     clusterCell,
     setClusterCell,
     clusterCalls,
     setSearchOpen,
     serviceTypeOptions,
+    filterPanel,
     filtersOpen,
     setFiltersOpen,
     selectedId,
@@ -183,10 +185,11 @@ export function TerritoryContent() {
     : activeSelection.kind === 'radius' ? { kind: 'radius', radiusMeters: activeSelection.radiusMeters }
     : { kind: 'municipality' };
   const appliedFilters: FilterDraft = {
-    area, status, macroTheme, serviceType, period: startDate || endDate ? 'dates' : period,
+    area, status, statusDetail, macroTheme, serviceType, period: startDate || endDate ? 'dates' : period,
   };
   const showAppliedFilters = isFocused && !keyboardVisible && !showClusterSheet && !filtersOpen;
-  const appliedInset = showAppliedFilters ? layout.touchTarget.minHeight + spacing.xs : 0;
+  const [filterBarHeight, setFilterBarHeight] = useState<number>(layout.touchTarget.minHeight);
+  const appliedInset = showAppliedFilters ? filterBarHeight + spacing.xs : 0;
   const showMapControls = isFocused && mapAvailable && !resultsOpen && !keyboardVisible && !filtersOpen;
   const areaFeedback = showMapControls && !showClusterSheet && !showCards ? mapAreaFeedback({
     ready: Boolean(visibleViewport) && !viewportPending && !searchPending,
@@ -196,6 +199,10 @@ export function TerritoryContent() {
     failed: spatialMap.isError,
     visibleTotal: spatialMap.data?.visibleTotal,
   }) : null;
+  const includeClosed = status === OPEN_STATUS && Boolean(search.trim()) &&
+    !offline && dataReady && !searchPending && !officialCalls.isFetching && !officialCalls.error && totalCalls === 0
+      ? () => setStatus('all') : undefined;
+  const showCityReset = area.kind !== 'municipality' || hasMovedCamera || showCards || showClusterSheet;
   const applyFilters = (draft: FilterDraft, location?: FilterLocation, reselectViewport?: boolean) => {
     const { area: nextArea, period: nextPeriod, ...requestFilters } = draft;
     useTerritoryFilterStore.getState().applyFilters({ ...requestFilters, period: nextPeriod === 'dates' ? period : nextPeriod });
@@ -220,35 +227,14 @@ export function TerritoryContent() {
     handleMapClick();
     setFiltersOpen(false);
   };
-  const removeFilter = (key: keyof FilterDraft) => {
-    applyFilters({ ...appliedFilters, [key]: clearedFilters[key] });
-  };
-  const [nearbyBusy, setNearbyBusy] = useState(false);
-  const quickFilters = {
-    nearbyBusy,
-    onToggleNearby: () => {
-      void Haptics.selectionAsync();
-      closeSearch();
-      if (area.kind === 'radius') { applyFilters({ ...appliedFilters, area: { kind: 'municipality' } }); return; }
-      setNearbyBusy(true);
-      void captureLocation(false, false).then((location) => {
-        setNearbyBusy(false);
-        if (location) applyFilters({ ...appliedFilters, area: { kind: 'radius', radiusMeters: 1000 } }, location);
-      });
-    },
-    onToggleTheme: (id: string) => {
-      void Haptics.selectionAsync();
-      closeSearch();
-      applyFilters({ ...appliedFilters, macroTheme: macroTheme === id ? 'all' : id, serviceType: 'all' });
-    },
-  };
-  const openFilters = useCallback(() => {
+  const openFilters = useCallback((nextPanel: TerritoryFilterPanel) => {
     closeSearch();
     void Haptics.selectionAsync();
-    setFiltersOpen(true);
+    setFiltersOpen(true, nextPanel);
   }, [closeSearch, setFiltersOpen]);
   const filterPills = showAppliedFilters
-    ? <AppliedTerritoryFilters filters={appliedFilters} onRemove={removeFilter} onOpenFilters={openFilters} quick={quickFilters} />
+    ? <AppliedTerritoryFilters filters={appliedFilters} onOpen={openFilters}
+        onLayout={mapAvailable && !resultsOpen ? (event) => setFilterBarHeight(event.nativeEvent.layout.height) : undefined} />
     : null;
 
   const clusterSnapPoints = useMemo(() => ['50%', '85%'], []);
@@ -331,6 +317,7 @@ export function TerritoryContent() {
           dataReady={dataReady} refreshing={refreshing}
           onRefresh={() => { void refreshAll(); }} onOpenEntry={openEntry}
           onLocateEntry={mapAvailable ? locateListEntry : undefined} onResetFilters={() => applyFilters(clearedFilters)}
+          onIncludeClosed={includeClosed}
           appliedFilters={filterPills}
           officialQuery={{
             isLoading: officialCalls.isLoading, isFetching: officialCalls.isFetching,
@@ -355,9 +342,9 @@ export function TerritoryContent() {
 
       <View
         style={StyleSheet.absoluteFill}
-        accessibilityElementsHidden={resultsOpen}
-        importantForAccessibility={resultsOpen ? 'no-hide-descendants' : 'auto'}
-        pointerEvents={resultsOpen ? 'none' : 'box-none'}
+        accessibilityElementsHidden={resultsOpen || filtersOpen}
+        importantForAccessibility={resultsOpen || filtersOpen ? 'no-hide-descendants' : 'auto'}
+        pointerEvents={resultsOpen || filtersOpen ? 'none' : 'box-none'}
       >
       {mapAvailable && (
         <View style={StyleSheet.absoluteFill}>
@@ -379,8 +366,9 @@ export function TerritoryContent() {
             fitSearchArea={!focusId}
             selectedId={selectedId}
             isDark={mode === 'dark'}
+            interactive={!filtersOpen}
             cameraPadding={cameraPadding}
-            maxBounds={mapBounds}
+            zoomOutBounds={mapBounds}
             accessibilityLabel={`Mapa de chamados. ${summaryLabel}`}
             accessibilityHint="Para navegar pelos resultados com leitor de tela, use o botão Ver lista, acima da barra de abas"
             performanceDiagnostics={mapPerformanceEnabled}
@@ -405,85 +393,61 @@ export function TerritoryContent() {
 
       {mapAvailable && !resultsOpen && (
         <View pointerEvents="box-none" style={[styles.topMapControls, { top: topInset + spacing.sm }]}>
-          {/* Filtros primeiro: o botão de área e o aviso de carregamento aparecem e somem
-              embaixo deles, sem deslocar a fileira. */}
           {filterPills}
-          {areaFeedback && (
-            <MapAreaSearchControl feedback={areaFeedback}
-              onSearch={() => { closeSearch(); handleMapClick(); searchVisibleArea(); }}
-              onRetry={() => {
-                void spatialMap.refetch();
-                // A lista e o total do atalho vêm de outra consulta; recarregue-a junto se falhou.
-                if (officialCalls.error) void officialCalls.refetch();
-              }}
-            />
-          )}
-          {!areaFeedback && !showClusterSheet && !offline && (spatialMap.isFetching || searchPending) && (
-            <View accessibilityLiveRegion="polite" style={styles.loadingPill}>
-              <ActivityIndicator size="small" color={colors.onFloatingInk} />
-              <AppText variant="caption" style={{ color: colors.onFloatingInk, fontWeight: '600' }}>
-                Carregando chamados…
-              </AppText>
-            </View>
-          )}
         </View>
       )}
       {showMapControls && !showCards && !showClusterSheet && (
-        <View pointerEvents="box-none" style={[styles.listPillRow, { bottom: floatBottom + spacing.sm }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Ver lista. ${summaryLabel}`}
-            accessibilityHint={summarySubLabel || undefined}
-            accessibilityLiveRegion="polite"
-            onPress={openList}
-            style={({ pressed }) => [styles.listPill, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
-          >
-            <Ionicons name="list" size={layout.iconSize.md} color={colors.ink} />
-            <AppText variant="label" numberOfLines={1} style={styles.listPillText}>{summaryLabel}</AppText>
-          </Pressable>
-        </View>
+        <TerritoryMapActions
+          bottom={floatBottom + spacing.sm}
+          summary={summaryLabel}
+          hint={summarySubLabel || undefined}
+          ready={dataReady && !searchPending && !officialCalls.isLoading}
+          loading={officialCalls.isLoading || searchPending}
+          updatingMap={!offline && (spatialMap.isFetching || searchPending)}
+          feedback={areaFeedback}
+          onIncludeClosed={includeClosed}
+          onOpenList={openList}
+          onSearchArea={() => { closeSearch(); handleMapClick(); searchVisibleArea(); }}
+          onRetry={() => {
+            void spatialMap.refetch();
+            if (officialCalls.error) void officialCalls.refetch();
+          }}
+        />
       )}
       {showMapControls && (
-        <View style={[styles.rightMapDock, showClusterSheet
-          ? { top: topInset + spacing.sm, flexDirection: 'row' }
-          : { bottom: showCards ? floatBottom + spacing.md + carouselHeight + spacing.sm : floatBottom + spacing.sm }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Minha posição"
-            accessibilityState={{ disabled: locating, busy: locating }}
-            disabled={locating}
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              closeSearch();
-              handleMapClick();
-              void locate();
-            }}
-            style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
-          >
-            <Ionicons name="locate" size={layout.iconSize.md} color={locating ? colors.accent : colors.ink} />
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ver a cidade toda"
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              closeSearch();
-              if (area.kind !== 'municipality') handleNeighborhoodChange('');
-              updateCameraRegion({
-                ...municipalOverviewRegion,
-                bounds: mapBounds ? { ...mapBounds } : municipalOverviewRegion.bounds,
-              });
-              handleMapClick();
-              setHasMovedCamera(false);
-            }}
-            style={({ pressed }) => [styles.dockCircleButton, { backgroundColor: colors.surfaceFloating }, pressed && styles.buttonPressed]}
-          >
-            <Ionicons name="expand-outline" size={layout.iconSize.md} color={colors.ink} />
-          </Pressable>
-        </View>
+        <TerritoryMapDock
+          top={showClusterSheet ? topInset + spacing.sm : undefined}
+          bottom={floatBottom + spacing.sm + (showCards ? carouselHeight + spacing.md : 0)}
+          locating={locating}
+          showCityReset={showCityReset}
+          onLocate={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            closeSearch();
+            handleMapClick();
+            void locate();
+          }}
+          onReset={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            closeSearch();
+            if (area.kind !== 'municipality') handleNeighborhoodChange('');
+            updateCameraRegion({
+              ...municipalOverviewRegion,
+              bounds: mapBounds ? { ...mapBounds } : municipalOverviewRegion.bounds,
+            });
+            handleMapClick();
+            setHasMovedCamera(false);
+          }}
+          onZoom={(step) => {
+            const { latitude, longitude, zoom } = viewportRef.current;
+            void Haptics.selectionAsync();
+            closeSearch();
+            handleMapClick();
+            updateCameraRegion((previous) => ({ ...previous, latitude, longitude,
+              zoom: (zoom ?? previous.zoom ?? 12) + step, bounds: undefined }));
+            setHasMovedCamera(true);
+          }}
+        />
       )}
-
 
       {showCards && (
         <TerritoryClusterCarousel
@@ -532,9 +496,12 @@ export function TerritoryContent() {
       </View>
       {(!mapAvailable || resultsOpen) && territoryList}
 
-      {filtersOpen && (
+      {filterPanel && (
         <TerritoryFilterModal
+          key={filterPanel}
+          panel={filterPanel}
           initial={appliedFilters}
+          situationDetails={situationDetails}
           canUseViewport={mapAvailable && visibleViewport !== null}
           onClose={() => setFiltersOpen(false)}
           onApply={applyFilters}
@@ -554,31 +521,11 @@ export function TerritoryContent() {
 const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.canvas },
-    loadingPill: {
-      ...elevation?.floating,
-      alignSelf: 'center', flexDirection: 'row', alignItems: 'center',
-      gap: 8, backgroundColor: colors.floatingInk, paddingHorizontal: 14, paddingVertical: 8,
-      borderRadius: layout.radius.control, zIndex: 40,
-    },
-    listPillRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 40 },
-    listPill: {
-      ...elevation?.floating,
-      flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-      minHeight: layout.touchTarget.minHeight, maxWidth: '55%',
-      paddingHorizontal: spacing.md, borderRadius: layout.radius.control,
-    },
-    listPillText: { flexShrink: 1 },
-    rightMapDock: { position: 'absolute', right: spacing.md, zIndex: 40, gap: 10 },
     topMapControls: { position: 'absolute', left: 0, right: 0, zIndex: 70, gap: spacing.xs },
-    dockCircleButton: {
-      ...elevation?.floating,
-      width: layout.touchTarget.minWidth, height: layout.touchTarget.minHeight, borderRadius: layout.radius.control, alignItems: 'center', justifyContent: 'center',
-    },
     sheetBackground: {
       ...elevation?.floating,
       backgroundColor: colors.surfaceFloating,
       borderTopLeftRadius: layout.radius.sheet,
       borderTopRightRadius: layout.radius.sheet,
     },
-    buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   });

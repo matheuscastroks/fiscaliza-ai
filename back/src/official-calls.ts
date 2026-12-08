@@ -36,6 +36,7 @@ import { officialCalls } from './schema.js';
 import {
   getPublicSyncStatus,
 } from './integrations/rio1746/sync.js';
+import { OFFICIAL_SITUATION_DETAILS, OPEN_STATUS } from '../../shared/official-call-situation.js';
 import type { OfficialCallsQueryParams, OfficialCall } from '../../shared/contracts.js';
 import {
   isMacroThemeId,
@@ -130,6 +131,7 @@ const callsQuerySchema = {
   additionalProperties: false,
   properties: {
     ...filterProperties,
+    situacaoDetalhada: { type: 'string', enum: OFFICIAL_SITUATION_DETAILS.map((option) => option.id) },
     page: digits(4),
     limit: digits(4),
     cursor: text(2048),
@@ -221,15 +223,34 @@ export function registerOfficialCallsRoutes(
 
   // The map and cursor list share every data filter; only representation differs.
   async function callConditions(query: CallsQuery) {
+    const search = query.search?.trim();
     const radius = parseRadiusFilter(query);
+    if (search && /^\d+$/.test(search)) {
+      const protocol = [
+        eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID),
+        eq(officialCalls.externalId, search),
+      ];
+      const [match] = await db.select({ id: officialCalls.id }).from(officialCalls).where(and(...protocol)).limit(1);
+      if (match) return { conditions: protocol, territory: { confirmed: true }, relevance: undefined };
+    }
     if (radius) {
       const inside = await isInsideRioMunicipality(db, { latitude: radius.centerLatitude, longitude: radius.centerLongitude });
       if (!inside) throw fail(422, 'Escolha um ponto dentro do Rio de Janeiro.');
     }
     const { conditions, territory } = await commonConditions(
       query,
-      query.search?.trim() || undefined,
+      search || undefined,
     );
+    if (query.situacaoDetalhada) {
+      const detail = OFFICIAL_SITUATION_DETAILS.find((option) => option.id === query.situacaoDetalhada);
+      if (!detail || (query.situacao && query.situacao.trim() !== detail.situation))
+        throw fail(400, 'A situação detalhada é incompatível com o filtro de situação.');
+      const column = detail.situation === OPEN_STATUS ? officialCalls.officialStatus : officialCalls.officialSituationType;
+      conditions.push(
+        eq(officialCalls.officialSituation, detail.situation),
+        eq(sql`official_search_fold(${column})`, sql`official_search_fold(${detail.label.trim()})`),
+      );
+    }
     if (radius) conditions.push(publicCallCoordinates, officialRadiusCondition(radius));
     if (query.subtipo) {
       conditions.push(
@@ -240,12 +261,27 @@ export function registerOfficialCallsRoutes(
       conditions.push(publicCallCoordinates);
     }
 
-    if (query.search) {
-      const term = `%${escapeLike(query.search.trim())}%`;
+    let relevance: SQL<number> | undefined;
+    if (search) {
+      const term = `%${escapeLike(search)}%`;
       const foldedTerm = sql`official_search_fold(${term})`;
+      const foldedSearch = sql`official_search_fold(${search})`;
+      const serviceType = sql`official_search_fold(${officialCalls.serviceType})`;
+      const serviceSubtype = sql`official_search_fold(${officialCalls.serviceSubtype})`;
+      const publicStreet = sql`official_search_fold(${officialCalls.streetName})`;
+      const primaryMatch = or(
+        sql`${serviceType} LIKE ${foldedTerm}`,
+        sql`${serviceSubtype} LIKE ${foldedTerm}`,
+        and(publicCallDetails, sql`${publicStreet} LIKE ${foldedTerm}`),
+      );
+      const exactMatch = or(
+        eq(serviceType, foldedSearch),
+        eq(serviceSubtype, foldedSearch),
+        and(publicCallDetails, eq(publicStreet, foldedSearch)),
+      );
+      relevance = sql<number>`CASE WHEN ${exactMatch} THEN 2 WHEN ${primaryMatch} THEN 1 ELSE 0 END`;
       const searchCond = or(
-        sql`official_search_fold(${officialCalls.serviceType}) LIKE ${foldedTerm}`,
-        sql`official_search_fold(${officialCalls.serviceSubtype}) LIKE ${foldedTerm}`,
+        primaryMatch,
         sql`official_search_fold(${officialCalls.neighborhoodName}) LIKE ${foldedTerm}`,
         sql`official_search_fold(${officialCalls.organizationName}) LIKE ${foldedTerm}`,
         and(publicCallDetails, sql`official_search_fold(${officialCalls.statusJustification}) LIKE ${foldedTerm}`),
@@ -274,7 +310,7 @@ export function registerOfficialCallsRoutes(
       if (bboxCond) conditions.push(publicCallCoordinates, bboxCond);
     }
 
-    return { conditions, territory };
+    return { conditions, territory, relevance };
   }
 
   const mapProperties = Object.fromEntries(Object.entries(callsQuerySchema.properties)
@@ -318,6 +354,7 @@ export function registerOfficialCallsRoutes(
       tema?: string;
       subtipo?: string;
       situacao?: string;
+      situacaoDetalhada?: string;
       hasCoordinates?: string;
       search?: string;
       periodDays?: string;
@@ -340,7 +377,7 @@ export function registerOfficialCallsRoutes(
     if (req.query.cursor && page !== 1)
       throw fail(400, 'Use cursor ou página, não ambos.');
     const scope = callCursorScope(req.query);
-    let cursor: { date: string; id: string } | undefined;
+    let cursor: ReturnType<typeof decodeCallCursor> | undefined;
     if (req.query.cursor) {
       try {
         cursor = decodeCallCursor(req.query.cursor, scope);
@@ -349,7 +386,7 @@ export function registerOfficialCallsRoutes(
       }
     }
 
-    const { conditions, territory } = await callConditions(req.query);
+    const { conditions, territory, relevance } = await callConditions(req.query);
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -363,21 +400,34 @@ export function registerOfficialCallsRoutes(
               .from(officialCalls)
               .where(whereClause)
           )[0]?.count ?? 0);
-    const pageWhere = cursor
-      ? and(
-          whereClause,
-          sql`(${officialCalls.openedAt}, ${officialCalls.externalId}) < (${cursor.date}::timestamptz, ${cursor.id})`,
-        )
-      : whereClause;
+    const dateOrder = [desc(officialCalls.openedAt), desc(officialCalls.externalId)];
+    let pageWhere = whereClause;
+    if (cursor) {
+      const boundary = sql`${cursor.date}::timestamptz, ${cursor.id}`;
+      if (relevance) {
+        const rank = cursor.rank ?? (
+          await db.select({ rank: relevance }).from(officialCalls).where(and(
+            eq(officialCalls.municipalityId, RIO_MUNICIPALITY_ID),
+            eq(officialCalls.externalId, cursor.id),
+          )).limit(1)
+        )[0]?.rank ?? 0;
+        pageWhere = and(whereClause, sql`
+          (${relevance}, ${officialCalls.openedAt}, ${officialCalls.externalId}) < (${rank}, ${boundary})
+        `);
+      } else {
+        pageWhere = and(whereClause, sql`(${officialCalls.openedAt}, ${officialCalls.externalId}) < (${boundary})`);
+      }
+    }
 
     const rows = await db
       .select({
         ...getTableColumns(officialCalls),
+        cursorRank: relevance ?? sql<number>`0`,
         cursorDate: sql<string>`to_char(${officialCalls.openedAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
       })
       .from(officialCalls)
       .where(pageWhere)
-      .orderBy(desc(officialCalls.openedAt), desc(officialCalls.externalId))
+      .orderBy(...(relevance ? [desc(relevance), ...dateOrder] : dateOrder))
       .limit(limit + 1)
       .offset(offset);
     const hasMore = rows.length > limit;
@@ -393,7 +443,7 @@ export function registerOfficialCallsRoutes(
       hasMore,
       nextCursor:
         hasMore && last
-          ? encodeCallCursor(last.cursorDate, last.externalId, scope)
+          ? encodeCallCursor(last.cursorDate, last.externalId, scope, relevance ? last.cursorRank : undefined)
           : null,
     });
   });
@@ -446,7 +496,11 @@ export function registerOfficialCallsRoutes(
           .where(zeladoria)
           .orderBy(officialCalls.serviceSubtype),
         db
-          .selectDistinct({ situation: officialCalls.officialSituation })
+          .selectDistinct({
+            situation: officialCalls.officialSituation,
+            status: sql<string | null>`official_search_fold(${officialCalls.officialStatus})`,
+            outcome: sql<string | null>`official_search_fold(${officialCalls.officialSituationType})`,
+          })
           .from(officialCalls)
           .where(and(zeladoria, isNotNull(officialCalls.officialSituation)))
           .orderBy(officialCalls.officialSituation),
@@ -458,9 +512,13 @@ export function registerOfficialCallsRoutes(
       subtipos: subtiposResult
         .map((r) => r.subtype)
         .filter(Boolean) as string[],
-      situacoes: situacoesResult
-        .map((r) => r.situation)
-        .filter(Boolean) as string[],
+      situacoes: [...new Set(situacoesResult.flatMap(({ situation }) => situation ? [situation] : []))],
+      situacoesDetalhadas: OFFICIAL_SITUATION_DETAILS.filter((option) =>
+        situacoesResult.some((row) => {
+          const value = option.situation === OPEN_STATUS ? row.status : row.outcome;
+          return row.situation === option.situation && value === option.label.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+        }),
+      ).map((option) => option.id),
     });
   }
 

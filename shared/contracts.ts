@@ -1,4 +1,5 @@
 /** Public HTTP contracts. Passwords, session secrets and database rows never belong here. */
+import type { OfficialSituationDetail } from './official-call-situation.js';
 export * from './public-data.js';
 export type Role = 'citizen';
 export type SyncCoverage = 'complete' | 'partial' | 'unknown';
@@ -92,6 +93,7 @@ export interface OfficialCallsFilterOptions {
   tipos: string[];
   subtipos: string[];
   situacoes: string[];
+  situacoesDetalhadas?: OfficialSituationDetail[];
 }
 
 export interface OfficialCallsQueryParams {
@@ -109,6 +111,7 @@ export interface OfficialCallsQueryParams {
   tema?: string;
   subtipo?: string;
   situacao?: string;
+  situacaoDetalhada?: OfficialSituationDetail;
   hasCoordinates?: boolean;
   search?: string;
   periodDays?: number;

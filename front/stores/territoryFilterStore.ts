@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { OPEN_STATUS } from '@/features/city/callStatus';
+import type { OfficialSituationDetail } from '@/shared/official-call-situation';
 
 export type TerritoryFilters = {
   search: string;
   macroTheme: string;
   serviceType: string;
   status: string;
+  statusDetail: OfficialSituationDetail | null;
   period: string;
 };
 
@@ -14,6 +16,7 @@ export const initialTerritoryFilters: TerritoryFilters = {
   macroTheme: 'all',
   serviceType: 'all',
   status: OPEN_STATUS,
+  statusDetail: null,
   period: 'all',
 };
 
@@ -26,7 +29,7 @@ export const useTerritoryFilterStore = create<
   }
 >((set) => ({
   ...initialTerritoryFilters,
-  setFilter: (key, value) => set({ [key]: value }),
+  setFilter: (key, value) => set({ [key]: value, ...(key === 'status' ? { statusDetail: null } : {}) }),
   applyFilters: (filters) => set(filters),
   reset: () => set({ ...initialTerritoryFilters }),
 }));
