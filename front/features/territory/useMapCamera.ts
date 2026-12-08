@@ -20,6 +20,7 @@ export function useMapCamera(
   fit: boolean,
   captureKey?: number,
   padding: CameraPadding = DEFAULT_PADDING,
+  duration = 350,
 ) {
   const lastTarget = useRef(target);
   const lastFit = useRef<{ circle: typeof circle; captureKey?: number } | null>(null);
@@ -35,16 +36,17 @@ export function useMapCamera(
     if (fit && circle && (lastFit.current?.circle !== circle || lastFit.current?.captureKey !== captureKey)) return;
     if (bounds && bounds !== lastBounds.current) {
       lastBounds.current = bounds;
-      camera.current?.fitBounds(bounds.northEast, bounds.southWest, paddingRef.current, 350);
+      camera.current?.fitBounds(bounds.northEast, bounds.southWest, paddingRef.current, duration);
       return;
     }
     if (Math.abs(latitude - last.latitude) < 0.0001 && Math.abs(longitude - last.longitude) < 0.0001 && Math.abs(zoom - last.zoom) < 0.2) return;
-    camera.current?.setCamera({ centerCoordinate: [longitude, latitude], zoomLevel: zoom, animationDuration: 350 });
-  }, [camera, latitude, longitude, zoom, bounds, fit, circle, captureKey]);
+    camera.current?.setCamera({ centerCoordinate: [longitude, latitude], zoomLevel: zoom, animationDuration: duration });
+  }, [camera, latitude, longitude, zoom, bounds, fit, circle, captureKey, duration]);
   useEffect(() => {
     if (!fit || !circle) { lastFit.current = null; return; }
+    if (lastFit.current?.circle === circle && lastFit.current.captureKey === captureKey) return;
     const area = circleBounds(circle);
-    camera.current?.fitBounds(area.northEast, area.southWest, paddingRef.current, 350);
+    camera.current?.fitBounds(area.northEast, area.southWest, paddingRef.current, duration);
     lastFit.current = { circle, captureKey };
-  }, [camera, fit, circle, captureKey]);
+  }, [camera, fit, circle, captureKey, duration]);
 }

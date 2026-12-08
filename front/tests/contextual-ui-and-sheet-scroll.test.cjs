@@ -16,9 +16,9 @@ test('territory filter modal: bottom sheet enables smooth scrolling without nest
     'Must render modalFooter for filter actions',
   );
   assert.ok(
-    content.includes('footerComponent={showArea ? undefined : renderFooter}') &&
-      content.includes('enableFooterMarginAdjustment={!showArea}'),
-    'The filter list must reserve space for the fixed footer when its actions are visible',
+    content.includes('footerComponent={showForm ? renderFooter : undefined}') &&
+      content.includes('snapPoint - headerHeight - spacing.xxl - (showForm ? footerHeight : insets.bottom)'),
+    'The scroll view must reserve space for the fixed filter footer',
   );
 });
 
@@ -47,11 +47,11 @@ test('territory screen: shares visible area search between the map and filters',
     'The filters can use the area whenever the map has measured it',
   );
   assert.ok(
-    content.includes('rightMapDock'),
+    content.includes('<TerritoryMapDock'),
     'Must dock map positioning and framing buttons into a clean vertical right dock',
   );
   assert.ok(
-    content.includes("nextArea.kind === 'viewport'") && content.includes('<MapAreaSearchControl') &&
+    content.includes("nextArea.kind === 'viewport'") && content.includes('<TerritoryMapActions') &&
       content.match(/searchVisibleArea\(\)/g)?.length === 2,
     'Both the filter and the map action use the same viewport search',
   );

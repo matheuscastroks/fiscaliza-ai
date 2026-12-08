@@ -103,7 +103,7 @@ export function ItemLocationMap({
         markers={markers}
         isDark={mode === 'dark'}
         interactive={false}
-        maxBounds={mapBounds}
+        zoomOutBounds={mapBounds}
         onMarkerClick={handleOpenMap}
         onMapClick={handleOpenMap}
       />

@@ -13,6 +13,7 @@ export type FilterLocation = CapturedDeviceLocation & { neighborhood: Neighborho
 export const clearedFilters: FilterDraft = {
   area: { kind: 'municipality' },
   status: 'all',
+  statusDetail: null,
   macroTheme: 'all',
   serviceType: 'all',
   period: 'all',

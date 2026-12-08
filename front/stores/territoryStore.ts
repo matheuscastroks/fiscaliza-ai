@@ -3,16 +3,18 @@ import { useNeighborhoods } from '@/features/territory/usePublicData';
 import { resolveNeighborhood } from '@/features/territory/selectors';
 import { create } from 'zustand';
 import { useMapAreaStore } from './mapAreaStore';
+export type TerritoryFilterPanel = 'filters' | 'area' | 'category';
+
 export const useTerritoryStore = create<{
   searchOpen: boolean;
   setSearchOpen: (value: boolean) => void;
-  filtersOpen: boolean;
-  setFiltersOpen: (value: boolean) => void;
+  filterPanel: TerritoryFilterPanel | null;
+  setFiltersOpen: (value: boolean, panel?: TerritoryFilterPanel) => void;
 }>((set) => ({
   searchOpen: false,
   setSearchOpen: (searchOpen) => set({ searchOpen }),
-  filtersOpen: false,
-  setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
+  filterPanel: null,
+  setFiltersOpen: (open, panel = 'filters') => set({ filterPanel: open ? panel : null }),
 }));
 
 export function useTerritorySelection() {
@@ -27,7 +29,7 @@ export function useTerritorySelection() {
   return { neighborhood, neighborhoodId, setNeighborhood };
 }
 export function useTerritoryFiltersModal() {
-  const filtersOpen = useTerritoryStore((s) => s.filtersOpen);
+  const filterPanel = useTerritoryStore((s) => s.filterPanel);
   const setFiltersOpen = useTerritoryStore((s) => s.setFiltersOpen);
-  return { filtersOpen, setFiltersOpen };
+  return { filterPanel, filtersOpen: filterPanel !== null, setFiltersOpen };
 }

@@ -4,7 +4,7 @@ import { layout, spacing } from '@/theme';
 import { fontFamilies, fontSizes } from '@/theme/typography';
 import { useTheme } from '@/theme/useTheme';
 
-export function CitySearch({ expanded, height, value, filtersOpen, onToggle, onChangeText, onOpenFilters }: {
+export function CitySearch({ expanded, height, value, filtersOpen, onToggle, onChangeText, onOpenFilters, onSubmit }: {
   expanded: boolean;
   height: number;
   value: string;
@@ -12,13 +12,14 @@ export function CitySearch({ expanded, height, value, filtersOpen, onToggle, onC
   onToggle: () => void;
   onChangeText: (value: string) => void;
   onOpenFilters: () => void;
+  onSubmit?: (value: string) => void;
 }) {
   const { colors, mode } = useTheme();
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={expanded ? 'Fechar busca' : 'Buscar chamado por assunto ou protocolo'}
+        accessibilityLabel={expanded ? 'Fechar busca' : 'Buscar chamado por rua, assunto ou protocolo'}
         accessibilityState={{ expanded }}
         onPress={onToggle}
         style={({ pressed }) => [styles.lens, { width: height, height }, pressed && styles.pressed]}
@@ -28,12 +29,12 @@ export function CitySearch({ expanded, height, value, filtersOpen, onToggle, onC
       {expanded && (
         <>
           <TextInput
-            accessibilityLabel="Buscar chamado por assunto ou protocolo"
+            accessibilityLabel="Buscar chamado por rua, assunto ou protocolo"
             keyboardAppearance={mode}
-            placeholder="Assunto ou protocolo"
+            placeholder="Rua, assunto ou protocolo"
             placeholderTextColor={colors.muted}
             returnKeyType="search"
-            onSubmitEditing={Keyboard.dismiss}
+            onSubmitEditing={({ nativeEvent }) => { Keyboard.dismiss(); onSubmit?.(nativeEvent.text); }}
             value={value}
             onChangeText={onChangeText}
             style={[styles.input, { color: colors.ink }]}

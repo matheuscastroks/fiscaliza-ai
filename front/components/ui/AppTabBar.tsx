@@ -1,3 +1,4 @@
+import { fetchOfficialCall } from '@/services/officialCalls';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
 
@@ -110,7 +111,7 @@ export function AppTabBar({
   }, [target, tabWidth, reducedMotion, selectionAnim]);
 
   const searchOpen = useTerritoryStore((s) => s.searchOpen);
-  const filtersOpen = useTerritoryStore((s) => s.filtersOpen);
+  const filtersOpen = useTerritoryStore((s) => s.filterPanel !== null);
   const search = useTerritoryFilterStore((s) => s.search);
   const expanded = effectiveRouteName === 'TerritoryScreen' && searchOpen;
   const capsuleWidth = barWidth + SEARCH_GAP + BAR_HEIGHT;
@@ -135,11 +136,27 @@ export function AppTabBar({
       useTerritoryStore.getState().setSearchOpen(false);
       return;
     }
-    if (effectiveRouteName !== 'TerritoryScreen' && isMapboxAvailable()) beginMapTrace('tab');
+    const lookup = { lookup: 'search', lookupRequest: String(Date.now()) };
+    if (effectiveRouteName === 'TerritoryScreen') {
+      router.setParams(lookup);
+      return;
+    }
+    if (isMapboxAvailable()) beginMapTrace('tab');
     router.navigate({
       pathname: '/(tabs)/TerritoryScreen',
-      params: { lookup: 'search', lookupRequest: String(Date.now()), territoryResults: undefined },
+      params: { ...lookup, territoryResults: undefined },
     });
+  };
+
+  const protocolRequest = useRef(0);
+  const submitSearch = async (value: string) => {
+    const request = ++protocolRequest.current;
+    const protocol = value.trim();
+    if (!/^\d+$/.test(protocol)) return;
+    const call = await fetchOfficialCall(protocol).catch(() => null);
+    if (!call || request !== protocolRequest.current || !useTerritoryStore.getState().searchOpen ||
+        useTerritoryFilterStore.getState().search.trim() !== protocol) return;
+    router.push({ pathname: '/calls/[id]', params: { id: call.id } });
   };
 
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -272,7 +289,7 @@ export function AppTabBar({
           })}
         </Reanimated.View>
 
-        {/* A lupa leva ao mapa e expande o campo sem abrir o teclado. */}
+        {/* A lupa abre Explorar com o campo de busca expandido. */}
         <Reanimated.View style={[styles.search, searchMotion]}>
           <CitySearch
             expanded={expanded}
@@ -280,6 +297,7 @@ export function AppTabBar({
             value={search}
             onToggle={openSearch}
             onChangeText={(value) => useTerritoryFilterStore.getState().setFilter('search', value)}
+            onSubmit={(value) => { void submitSearch(value); }}
             onOpenFilters={() => {
               Keyboard.dismiss();
               void Haptics.selectionAsync();

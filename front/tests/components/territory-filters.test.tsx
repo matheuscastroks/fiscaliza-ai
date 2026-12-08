@@ -88,3 +88,58 @@ it('ignora uma posição que chega depois de fechar o painel', async () => {
   });
   expect(p.onApply).not.toHaveBeenCalled();
 });
+
+it('aplica o bairro no toque e mantém a categoria selecionada', async () => {
+  const p = props();
+  p.initial = { ...p.initial, macroTheme: 'lighting' };
+  await render(<TerritoryFilterModal {...p} panel="area" />);
+  expect(screen.queryByRole('button', { name: 'Ver chamados' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Tijuca' }));
+  expect(p.onApply).toHaveBeenCalledWith({ ...p.initial, area: { kind: 'neighborhood', name: 'Tijuca' } });
+});
+
+it('aplica a categoria no toque e mantém o bairro selecionado', async () => {
+  const p = props();
+  p.initial = { ...p.initial, area: { kind: 'neighborhood', name: 'Tijuca' } };
+  await render(<TerritoryFilterModal {...p} panel="category" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Iluminação' }));
+  expect(p.onApply).toHaveBeenCalledWith({ ...p.initial, macroTheme: 'lighting', serviceType: 'all' });
+});
+
+it('mantém a área atual quando a localização falha e permite escolher um bairro', async () => {
+  const p = props();
+  await render(<TerritoryFilterModal {...p} panel="area" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Perto de mim' }));
+  expect(p.onLocate).toHaveBeenCalledTimes(1);
+  expect(p.onApply).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Tijuca' }));
+  expect(p.onApply).toHaveBeenCalledTimes(1);
+});
+
+it('aplica Perto de mim depois de obter a localização', async () => {
+  const p = props();
+  const location = { latitude: -22.9, longitude: -43.2, capturedAt: 1, accuracyMeters: 10, neighborhood: null };
+  p.onLocate = async () => location;
+  await render(<TerritoryFilterModal {...p} panel="area" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Perto de mim' }));
+  expect(p.onApply).toHaveBeenCalledWith({ ...p.initial, area: { kind: 'radius', radiusMeters: 1000 } }, location);
+});
+
+it('oferece apenas as etapas disponíveis e troca o desfecho ao mudar de situação', async () => {
+  const p = props();
+  p.initial = { ...p.initial, status: 'Não Encerrado' };
+  p.situationDetails = ['aberto', 'em-andamento', 'atendido-parcialmente'];
+  await render(<TerritoryFilterModal {...p} />);
+  expect(screen.queryByRole('button', { name: 'Pendente' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Em andamento' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Encerrados' }));
+  expect(screen.queryByRole('button', { name: 'Em andamento' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Qualquer desfecho' }).props.accessibilityState.selected).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Atendido parcialmente' }));
+  expect(p.onApply).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver chamados' }));
+  expect(p.onApply).toHaveBeenCalledWith({
+    ...p.initial, status: 'Encerrado', statusDetail: 'atendido-parcialmente',
+  });
+});

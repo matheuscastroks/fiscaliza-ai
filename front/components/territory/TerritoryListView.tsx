@@ -46,6 +46,7 @@ export interface TerritoryListViewProps {
   onOpenEntry: (entry: OfficialCall) => void;
   onLocateEntry?: (entry: OfficialCall) => void;
   onResetFilters: () => void;
+  onIncludeClosed?: () => void;
   officialQuery: {
     isLoading: boolean;
     isFetching: boolean;
@@ -78,6 +79,7 @@ function TerritoryListViewComponent({
   onOpenEntry,
   onLocateEntry,
   onResetFilters,
+  onIncludeClosed,
   officialQuery,
 }: TerritoryListViewProps) {
   const { colors } = useTheme();
@@ -168,8 +170,8 @@ function TerritoryListViewComponent({
             icon="search-outline"
             title="Nenhum chamado com estes filtros"
             action={{
-              title: 'Limpar filtros',
-              onPress: onResetFilters,
+              title: onIncludeClosed ? 'Incluir encerrados' : 'Limpar filtros',
+              onPress: onIncludeClosed ?? onResetFilters,
             }}
           />
         )}

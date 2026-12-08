@@ -29,9 +29,9 @@ function harness() {
   } };
   return {
     commands, bounds,
-    render(target, circle, fit, key) {
+    render(target, circle, fit, key, duration) {
       cursor = 0;
-      module.exports.useMapCamera(camera, target, circle, fit, key);
+      module.exports.useMapCamera(camera, target, circle, fit, key, undefined, duration);
       effects.splice(0).forEach(effect => effect());
     },
   };
@@ -73,4 +73,14 @@ test('an overview box fits with the screen padding once, and the same box does n
   assert.equal(h.commands.at(-1)[0], 'center', 'explicit recentering keeps working with an old box');
   h.render({ ...initial, latitude: -22.95, bounds: { ...bounds } }, null, false);
   assert.equal(h.commands.at(-1)[0], 'fit', 'a new box (Ver a cidade toda again) refits');
+});
+
+test('toggling reduced motion does not move the camera and the next zoom is immediate', () => {
+  const h = harness(), circle = {};
+  const initial = { latitude: -22.9, longitude: -43.2, zoom: 15 };
+  h.render(initial, circle, true, 1);
+  h.render(initial, circle, true, 1, 0);
+  assert.equal(h.commands.length, 1);
+  h.render({ ...initial, zoom: 16 }, circle, true, 1, 0);
+  assert.equal(h.commands.at(-1)[1].animationDuration, 0);
 });

@@ -17,7 +17,6 @@ export function mapAreaFeedback({ ready, moved, offline, pending, failed, visibl
   if (!ready) return null;
   if (pending) return moved ? 'search' : null;
   if (failed) return 'retry';
-  if (visibleTotal === 0) return 'empty';
   if (moved) return 'search';
-  return null;
+  return visibleTotal === 0 ? 'empty' : null;
 }

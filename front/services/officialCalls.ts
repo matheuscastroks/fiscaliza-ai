@@ -23,6 +23,7 @@ function officialCallsSearchParams(params: OfficialCallsQueryParams) {
   if (params.tema) query.set('tema', params.tema);
   if (params.subtipo) query.set('subtipo', params.subtipo);
   if (params.situacao) query.set('situacao', params.situacao);
+  if (params.situacaoDetalhada) query.set('situacaoDetalhada', params.situacaoDetalhada);
   if (params.hasCoordinates !== undefined) {
     query.set('hasCoordinates', String(params.hasCoordinates));
   }

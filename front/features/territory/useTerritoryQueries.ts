@@ -160,12 +160,16 @@ export function useTerritoryQueries() {
   const sources = usePublicSources(isFocused && interactionsComplete);
   const officialSource = sources.data?.find((s) => s.sourceId === 'rio1746');
   const officialFilters = useOfficialFilters(isFocused && interactionsComplete);
+  const situationDetails = officialFilters.data?.situacoesDetalhadas;
+  const statusDetail = territorialFilters.statusDetail && situationDetails?.includes(territorialFilters.statusDetail)
+    ? territorialFilters.statusDetail : null;
   const officialTime = { startDate, endDate, periodDays: startDate || endDate || period === 'all' ? undefined : Number(period) };
   const officialParams = {
       ...(appliedBounds ?? (routeNeighborhoodId ? { neighborhoodId: routeNeighborhoodId } : territorialFilters.params)),
       tipo: serviceType === 'all' ? undefined : serviceType,
       tema: macroTheme === 'all' ? undefined : macroTheme,
       situacao: status === 'all' ? undefined : status,
+      situacaoDetalhada: statusDetail ?? undefined,
       ...officialTime,
       search: appliedSearch || undefined,
     };
@@ -221,7 +225,7 @@ export function useTerritoryQueries() {
     ];
   }, [officialFilters.data?.tipos]);
 
-  const { filtersOpen, setFiltersOpen } = useTerritoryFiltersModal();
+  const { filterPanel, filtersOpen, setFiltersOpen } = useTerritoryFiltersModal();
   useEffect(() => {
     if (filters) setFiltersOpen(true);
   }, [filters, setFiltersOpen]);
@@ -368,6 +372,8 @@ export function useTerritoryQueries() {
     setClusterCell,
     clusterCalls,
     status,
+    statusDetail,
+    situationDetails,
     selection,
     setServiceType,
     setMacroTheme,
@@ -380,6 +386,7 @@ export function useTerritoryQueries() {
     officialCalls,
     bairroOptions,
     serviceTypeOptions,
+    filterPanel,
     filtersOpen,
     setFiltersOpen,
     selectedId,
