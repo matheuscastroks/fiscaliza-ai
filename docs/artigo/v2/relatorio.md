@@ -14,7 +14,7 @@ O universo empírico compreende todos os chamados da tabela pública da Central 
 
 O critério geográfico considerou plausíveis as coordenadas numéricas entre −23,15° e −22,70° de latitude e −43,80° e −43,10° de longitude, inclusive. O retângulo define a área de plausibilidade usada nas contagens. Uma posição foi considerada publicável quando atendia ao critério geográfico e sua divulgação era permitida para o subtipo do chamado. [Procedimentos de reprodução](reproducao.md)
 
-A avaliação das consultas utilizou o conjunto anual em ambiente controlado. Os registros preservaram serviço, situação e bairro. As posições publicáveis foram aproximadas, e a busca exata utilizou identificadores locais. Valores fictícios foram inseridos nos campos protegidos para verificar se permaneciam ocultos na interface e nas respostas da API. [Consulta SQL da base de avaliação](dados/extracao-funcional.sql)
+A avaliação das consultas utilizou, em ambiente controlado, uma base derivada dos registros do período que preservou tipo e subtipo de serviço, situação administrativa e bairro. As coordenadas publicáveis foram arredondadas a três casas decimais, e a busca exata usou identificadores locais. A base excluiu os logradouros e as justificativas originais e a localização individual dos chamados protegidos. Valores fictícios de controle permitiram verificar a ocultação dos campos protegidos. [Consulta SQL da base de avaliação](dados/extracao-funcional.sql)
 
 ## Resultados
 
@@ -25,6 +25,8 @@ O critério inicial selecionou 695.794 registros em 42 tipos e 172 pares de tipo
 A fiscalização de ocupação irregular de área pública por estabelecimentos somou 5.032 registros. Embora apareça sob Alvará, seu objeto é o uso do espaço público. Solicitações de concessão de alvará permaneceram fora sob o mesmo tipo. Em Arborização, o plantio de árvore em área pública ficou no recorte, enquanto as autorizações de poda ou remoção em área particular (625) ficaram fora. Os casos mostram como a finalidade distingue serviços dentro do mesmo tipo administrativo. A remoção de carcaça de veículo não identificável acrescentou 2.523 registros sob Remoção Gratuita. As três exceções informativas sobre coleta seletiva e cursos d’água somaram 374 registros. O estado administrativo desses chamados informa o andamento do atendimento. [Decisões e exemplos](../classificacao.md)
 
 Os registros do período se distribuíram em 448 tipos e 2.206 pares. Em 1.109 pares, a categoria de atendimento variou entre registros do mesmo serviço. A categoria descreve como o atendimento foi registrado, e a pertinência à zeladoria depende do objeto do serviço. [Distribuição por serviço e categoria](dados/reextracao-por-categoria-e-servico.csv)
+
+O cruzamento com os 965 artigos consultados no Guia de Serviços identificou 664 pares de tipo e subtipo com referência documental utilizável, incluindo 11 correspondências prováveis. Esses pares abrangem **1.190.364 dos 1.449.491 registros do período (82,12%)**. O percentual mede a parcela dos chamados abrangidos pelos vínculos, ponderando cada par por seu volume de registros. [Guia de Serviços da Central 1746](https://www.1746.rio/hc/pt-br) · [Critérios e vínculos documentais](../classificacao.md)
 
 ### A referência por bairro recupera informação que o mapa omite
 
@@ -45,9 +47,11 @@ Os quatro subtipos protegidos totalizaram 31.137 registros no recorte, distribu�
 
 ### Correspondência com as consultas na base isolada
 
-Em Santa Cruz, Campo Grande, Tijuca e Copacabana, a lista por bairro recuperou 114.284 registros. Desse total, 66.749 tinham posição publicável e puderam ser representados no mapa. Os outros 47.535 foram recuperados pela lista por terem bairro identificado. Os quatro totais por bairro observados no aplicativo coincidiram com os da API. [Cobertura observada por bairro](dados/cobertura-observada-na-api.csv) · [Verificação Android por bairro](evidencias/android-bairros.json)
+Na API, a paginação da lista em Santa Cruz, Campo Grande, Tijuca e Copacabana retornou **114.284 registros**. A soma dos registros representados em pontos e agrupamentos do mapa foi de **66.749**, igual ao total da lista com filtro de posição publicável. A lista por bairro recuperou os outros **47.535 registros**. [Cobertura observada na API por bairro](dados/cobertura-observada-na-api.csv)
 
-As contagens da lista filtrada coincidiram com as da fonte nos quatro subtipos protegidos. Na API, nenhuma posição desses subtipos apareceu no mapa ou nas consultas por raio e caixa. Os resultados da lista, da busca exata, da ficha e dos salvos preservaram o bairro nos casos examinados e ocultaram os campos de controle. A busca pelo texto de logradouro protegido em Santa Cruz não retornou resultados. Via Android, foi observado o percurso de busca por identificador local, abertura da ficha e retorno por Salvos para o subtipo de resgate de animais silvestres. A ficha de um reparo de luminária em Santa Cruz exemplifica a apresentação quando há posição publicável. O identificador exibido é local e a posição foi aproximada na projeção. [Ficha com mapa](figuras/ficha-com-mapa.png) · [Verificação HTTP](evidencias/api-dados-reais.json) · [Verificação Android do chamado protegido](evidencias/android-protegido.json)
+Na API, as contagens da lista filtrada coincidiram com as da fonte nos quatro subtipos protegidos. Nenhuma posição desses subtipos apareceu no mapa ou nas consultas por raio e caixa. As respostas da lista, da busca exata, da ficha e dos salvos preservaram o bairro nos casos examinados e ocultaram os campos de controle. A busca pelo texto de logradouro protegido em Santa Cruz não retornou resultados. [Verificação HTTP](evidencias/api-dados-reais.json)
+
+No Android, foram conferidos os totais exibidos e a abertura da lista nos quatro bairros. Os totais coincidiram com os da API. Para um chamado de resgate de animais silvestres, foram verificados o acesso por identificador local, a abertura da ficha e o retorno pelo item salvo. A ficha de um reparo de luminária em Santa Cruz exemplifica a apresentação de uma posição publicável arredondada, com identificador local. [Verificação Android por bairro](evidencias/android-bairros.json) · [Verificação do chamado protegido](evidencias/android-protegido.json) · [Ficha com mapa](figuras/ficha-com-mapa.png)
 
 ## Discussão e limites
 
