@@ -1,34 +1,30 @@
-# Metodologia da auditoria
+# Metodologia da análise do recorte anual
 
 ## Fonte, integridade e unidade de contagem
 
-O recorte anual usa `data_particao` entre 21/09/2025 e 20/09/2026, inclusive, na tabela pública `datario.adm_central_atendimento_1746.chamado`. O identificador do chamado é `id_chamado`, com espaços externos removidos e campos vazios tratados como ausentes. A execução definitiva encontrou **1.449.469 linhas, 1.449.469 identificadores distintos e zero ausentes**. O script verifica essas condições e confere se as somas por par e por bairro recompõem o total global.
+O recorte anual da Central 1746/Data.Rio compreende todas as partições entre **21/09/2025 e 20/09/2026**, inclusive, no campo `data_particao` da tabela pública `datario.adm_central_atendimento_1746.chamado`. O identificador do chamado é `id_chamado`, com espaços externos removidos e campos vazios tratados como ausentes. O conjunto contém **1.449.491 registros**, todos com identificadores preenchidos e distintos. A consulta confere se as somas por par e por bairro recompõem o total global. [Dados agregados e consulta à fonte](v2/dados/auditoria-reexecutada.json)
 
 O JOIN conserva as linhas da fonte. O cadastro de bairros é agrupado por `id_bairro` antes da associação, com nome atribuído apenas a chaves de ocorrência única no cadastro. As coordenadas válidas são numéricas e estão no intervalo inclusivo de latitude −23,15 a −22,70 e longitude −43,80 a −43,10. O intervalo exclui zero em ambos os eixos e funciona como teste de plausibilidade para a análise.
 
-Uma consulta de integridade independente em 06/12/2026 encontrou 167 chaves distintas em 167 linhas no cadastro de bairros, sem chaves vazias ou duplicadas. O total observado após o JOIN foi de 1.449.469 linhas, sem linhas acrescentadas. Essa verificação se refere à extração observada nessa data. [Consulta de integridade](dados/integridade.sql) · [Resultado](dados/integridade-resultado.json)
+O cadastro contém 167 chaves distintas de bairro. As figuras usam os limites territoriais do SIURB/IPP. [Consulta de integridade do cadastro](dados/integridade.sql) · [Malha territorial](dados/limites-siurb.geojson)
 
 A pertinência temática e a exposição pública são aplicadas separadamente. Os quatro subtipos protegidos podem contribuir para os totais por serviço e bairro. Suas coordenadas válidas na fonte ficam fora do total publicável. A proporção territorial é calculada sobre o total selecionado do bairro. Não há normalização por população ou área. [Classificação e proteção](classificacao.md)
 
-## Resultado na mesma extração
+## Critérios de seleção aplicados ao recorte
 
-| Medida | Regra anterior aplicada à extração definitiva | Classificação do estudo |
+| Medida | Critério inicial | Critério que considera a finalidade do serviço |
 | --- | ---: | ---: |
-| Registros selecionados | 695.794 | 738.243 |
+| Registros selecionados | 695.794 | 738.255 |
 | Tipos | 42 | 48 |
 | Pares de tipo e subtipo | 172 | 184 |
-| Coordenadas válidas | 430.879 | 457.308 |
-| Coordenadas publicáveis | 430.879 | 437.529 |
+| Coordenadas plausíveis | 430.779 | 457.203 |
+| Coordenadas publicáveis | 430.779 | 437.428 |
 
-A classificação selecionou 42.449 registros adicionais em 12 pares. A regra de exposição reteve 19.779 coordenadas válidas nos subtipos sensíveis. Dos 300.714 registros sem coordenadas publicáveis, 297.871 possuíam bairro identificado e 2.843 ficaram sem bairro.
+A análise da finalidade dos serviços acrescentou 42.461 registros em 12 pares ao aplicar os dois critérios ao mesmo conjunto. A política de exposição reteve 19.775 posições plausíveis nos subtipos protegidos. Entre os 300.827 registros sem posição publicável, 297.984 tinham bairro identificado e 2.843 careciam dessa referência. [Pares incluídos](v2/dados/adicoes-tematicas.csv) · [Distribuição por bairro](v2/dados/reextracao-por-bairro.csv)
 
-O dry-run estimou 166.570.265 bytes, volume efetivamente processado. Foram faturáveis 166.723.584 bytes. A execução está vinculada ao commit `6d15df4c2b62adc33441e9c2c617ab6ff61b6184`, e o JSON registra os hashes da regra e do script. [Resultado agregado e metadados](dados/auditoria-definitiva.json)
+## Avaliação das consultas
 
-## Diferenças observadas entre extrações
-
-O arquivo de referência extraído em 05/12/2026 contém 1.449.473 linhas na janela e contabiliza 430.779 coordenadas válidas entre 695.794 registros selecionados. A execução definitiva de 06/12/2026 contém 1.449.469 linhas e contabiliza 430.879 coordenadas válidas quando reaplica o recorte anterior, ainda com 695.794 selecionados. A diferença é de **quatro linhas a menos na fonte** e **100 coordenadas válidas a mais sob a mesma regra temática**.
-
-Nos dois arquivos, a janela, o campo de partição e os limites numéricos coincidem. O relatório de referência conta linhas e não traz a lista de IDs nem uma contagem global de IDs distintos. O arquivo definitivo valida a unicidade, agrega a chave de bairro antes do JOIN e conserva os dados em nível agregado. Com essas evidências, não é possível identificar quais chamados diferiram ou atribuir a diferença a alterações da fonte, duplicidades, coordenadas ou modo de associação. A comparação científica das duas regras usa a execução definitiva. [Extração de referência](auditoria-zeladoria-2025-09-21_2026-09-20.json) · [Extração definitiva](dados/auditoria-definitiva.json)
+A avaliação controlada utilizou o conjunto anual. A lista e o mapa foram comparados em Santa Cruz, Campo Grande, Tijuca e Copacabana com as mesmas condições de consulta. As posições publicáveis foram aproximadas e identificadores locais substituíram os protocolos. Campos fictícios de controle permitiram verificar a ocultação dos detalhes restritos. [Cobertura observada por bairro](v2/dados/cobertura-observada-na-api.csv) · [Procedimentos de reprodução](v2/reproducao.md)
 
 ## Decisões humanas
 

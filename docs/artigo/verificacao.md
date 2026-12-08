@@ -1,6 +1,8 @@
-# Verificação da versão científica
+# Verificação técnica com dados sintéticos
 
-O código executável da versão científica corresponde ao commit `6d15df4c2b62adc33441e9c2c617ab6ff61b6184`. O APK usado no teste em aparelho foi montado a partir de `faf94c878642ae23945390c9ed387e80399d16fa`, que tem os mesmos arquivos de aplicação, regra e testes. A identificação e o SHA-256 conferido no aparelho constam no [registro Android](verificacao/android.json).
+Este documento registra os testes técnicos da versão `artigo-v1.0`. As evidências das consultas aos registros da Central 1746/Data.Rio no período de 21/09/2025 a 20/09/2026 constam na [matriz de evidências do artigo](v2/matriz.md).
+
+O código avaliado corresponde ao commit `6d15df4c2b62adc33441e9c2c617ab6ff61b6184`. O APK usado no teste em aparelho foi montado a partir de `faf94c878642ae23945390c9ed387e80399d16fa`, que tem os mesmos arquivos de aplicação, regra e testes. A identificação e o SHA-256 conferido no aparelho constam no [registro Android](verificacao/android.json).
 
 ## Testes automatizados
 

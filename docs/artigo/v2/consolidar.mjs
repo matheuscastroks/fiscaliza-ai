@@ -9,10 +9,7 @@ const here = new URL('./', import.meta.url);
 const privateDir = new URL('../../../.validation/artigo-v2/', import.meta.url);
 const read = (filename, dir = here) => JSON.parse(readFileSync(new URL(filename, dir), 'utf8'));
 const save = (filename, content) => writeFileSync(new URL(filename, here), content);
-const previous = read('../dados/auditoria-definitiva.json');
-const current = existsSync(new URL('auditoria-nova.json', privateDir))
-  ? read('auditoria-nova.json', privateDir)
-  : existsSync(new URL('dados/auditoria-reexecutada.json', here)) ? read('dados/auditoria-reexecutada.json') : null;
+const annual = read('dados/auditoria-reexecutada.json');
 const metrics = existsSync(new URL('extracao.json', privateDir)) ? read('extracao.json', privateDir) : null;
 const apiComplete = existsSync(new URL('api.json', privateDir))
   ? read('api.json', privateDir)
@@ -20,48 +17,17 @@ const apiComplete = existsSync(new URL('api.json', privateDir))
 const api = apiComplete || (existsSync(new URL('api-bairros.json', privateDir)) ? read('api-bairros.json', privateDir) : null);
 const format = new Intl.NumberFormat('pt-BR');
 const focus = ['Santa Cruz', 'Campo Grande', 'Tijuca', 'Copacabana'];
-const header = [
-  'bairro', 'selecionados', 'coordenadas_plausiveis', 'publicaveis', 'ausentes_ou_invalidas',
-  'plausiveis_restritas', 'sem_posicao_com_bairro', 'sem_posicao_sem_bairro',
-];
 
 function csv(filename, headers, rows) {
   const quote = (cell) => cell == null ? '' : `"${String(cell).replaceAll('"', '""')}"`;
   save(filename, [headers.join(','), ...rows.map((row) => row.map(quote).join(','))].join('\n') + '\n');
 }
 
-const historical = previous.revisada.porBairro.map((row) => [
-  row.bairro, row.total, row.comCoordenadaValida, row.comCoordenadaPublicavel,
-  row.semCoordenadaValida, row.comCoordenadaValida - row.comCoordenadaPublicavel,
-  row.bairro ? row.semCoordenadaPublicavel : 0, row.bairro ? 0 : row.semCoordenadaPublicavel,
-]);
-const total = [null, ...header.slice(1).map((_, index) =>
-  historical.reduce((sum, row) => sum + row[index + 1], 0))];
-assert.deepEqual(total, [null, 738243, 457308, 437529, 280935, 19779, 297871, 2843]);
-csv('dados/cobertura-definitiva-por-bairro.csv', header, historical);
 csv('dados/adicoes-tematicas.csv', ['id_tipo', 'id_subtipo', 'tipo', 'subtipo', 'total'],
-  previous.adicoes.map((row) => [row.idTipo, row.idSubtipo, row.tipo, row.subtipo, row.total]));
+  annual.adicoes.map((row) => [row.idTipo, row.idSubtipo, row.tipo, row.subtipo, row.total]));
 csv('dados/subtipos-protegidos.csv', ['tipo', 'subtipo', 'total', 'plausiveis_restritas', 'sem_coordenadas_validas'],
-  previous.revisada.porServico.filter((row) => hasRestrictedCallLocation(row.subtipo))
+  annual.revisada.porServico.filter((row) => hasRestrictedCallLocation(row.subtipo))
     .map((row) => [row.tipo, row.subtipo, row.total, row.comCoordenadaValida, row.total - row.comCoordenadaValida]));
-
-if (current) {
-  save('dados/auditoria-reexecutada.json', JSON.stringify(current, null, 2) + '\n');
-  const overview = (audit) => ({
-    fonte: audit.fonte.linhas, selecionados: audit.revisada.total,
-    anteriores: audit.anterior.total, coordenadasPlausiveis: audit.revisada.comCoordenadaValida,
-    publicaveis: audit.revisada.comCoordenadaPublicavel,
-    protegidas: audit.revisada.comCoordenadaValida - audit.revisada.comCoordenadaPublicavel,
-    semPosicaoComBairro: audit.revisada.porBairro.filter((row) => row.bairro)
-      .reduce((sum, row) => sum + row.semCoordenadaPublicavel, 0),
-    semPosicaoSemBairro: audit.revisada.porBairro.filter((row) => !row.bairro)
-      .reduce((sum, row) => sum + row.semCoordenadaPublicavel, 0),
-  });
-  const historical = overview(previous);
-  const rerun = overview(current);
-  csv('dados/comparacao-extracoes.csv', ['medida', 'definitiva', 'reexecucao', 'diferenca'],
-    Object.entries(rerun).map(([key, value]) => [key, historical[key], value, value - historical[key]]));
-}
 
 if (metrics) {
   const { categoryPairs, neighborhoods, ...aggregate } = metrics;
@@ -124,12 +90,8 @@ const rows = focus.map((name) => {
     const measured = api.neighborhoods[name];
     return [name, measured.listTotal, measured.mapped, measured.listTotal - measured.mapped, 0];
   }
-  if (current) {
-    const row = current.revisada.porBairro.find(({ bairro }) => bairro === name);
-    return [name, row.total, row.comCoordenadaPublicavel, row.semCoordenadaPublicavel, 0];
-  }
-  const [, count, , map, , , listOnly, unavailable] = historical.find((row) => row[0] === name);
-  return [name, count, map, listOnly, unavailable];
+  const row = annual.revisada.porBairro.find(({ bairro }) => bairro === name);
+  return [name, row.total, row.comCoordenadaPublicavel, row.semCoordenadaPublicavel, 0];
 });
 const chart = [
   label(48, 52, 'Cobertura do mapa e da lista por bairro', 'font-size="30" font-weight="700"'),
@@ -157,8 +119,7 @@ const chart = [
   rect(368, 403, 18, 18, palette.extra), label(396, 419, 'Recuperável pela lista, sem ponto'),
   label(48, 455, 'Fonte: Central 1746 / Data.Rio. Partições de 21/09/2025 a 20/09/2026.', 'font-size="15"'),
   label(48, 480, api ? 'Contagens observadas na API isolada com a projeção anual.'
-    : current ? 'Cobertura calculada a partir dos agregados da reexecução anual.'
-      : 'Cobertura calculada a partir dos agregados da auditoria definitiva de 06/12/2026.', 'font-size="15"'),
+    : 'Cobertura calculada a partir dos dados agregados do período.', 'font-size="15"'),
 ];
 await figure('cobertura-mapa-e-lista', 'Cobertura do mapa e da lista por bairro', chart.join(''));
 

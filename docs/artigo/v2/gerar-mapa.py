@@ -1,4 +1,4 @@
-"""Gera a Figura 4 com os agregados da reexecução anual."""
+"""Gera a Figura 4 com os dados agregados do recorte anual."""
 
 import importlib.util
 import json

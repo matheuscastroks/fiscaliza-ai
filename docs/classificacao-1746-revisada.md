@@ -37,4 +37,4 @@ Os campos disponíveis não permitem dividir de modo confiável focos em área p
 
 [Decisões do autor](https://docs.google.com/spreadsheets/d/1tdRw7ubmcY-Q9FYOWGzT10fTYjNhYVXQdqHfc6Ds0JM/edit#gid=2092303943)
 
-[Resultado da auditoria definitiva](resultado-auditoria-classificacao-1746.md)
+[Resultados da classificação no recorte anual do artigo](resultado-auditoria-classificacao-1746.md)
