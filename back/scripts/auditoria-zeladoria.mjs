@@ -209,7 +209,9 @@ const result = {
   },
 };
 
-const out = path.join(root, `docs/artigo/auditoria-zeladoria-${inicio}_${fim}.json`);
+const outputDirectory = path.join(root, '.validation/artigo');
+fs.mkdirSync(outputDirectory, { recursive: true });
+const out = path.join(outputDirectory, `auditoria-zeladoria-${inicio}_${fim}.json`);
 fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
 console.log(`gravado em ${path.relative(root, out)}`);
 console.log(JSON.stringify({ chamados: result.resultado.chamadosNoPeriodo, zeladoria: result.resultado.zeladoria }, null, 2));

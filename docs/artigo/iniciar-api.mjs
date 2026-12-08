@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { buildApp } from '../../../back/dist/back/src/app.js';
+import { buildApp } from '../../back/dist/back/src/app.js';
 
 const connection = new URL(process.env.ARTIGO_DATABASE_URL);
 if (connection.hostname !== '127.0.0.1' || connection.pathname !== '/fiscaliza_artigo')
@@ -8,7 +8,7 @@ if (connection.hostname !== '127.0.0.1' || connection.pathname !== '/fiscaliza_a
 const extendedTimeout = process.argv[2] === '--prazo-ampliado';
 if (extendedTimeout) {
   // Opção exclusiva da verificação municipal. A configuração normal tem 10 s.
-  const require = createRequire(new URL('../../../back/package.json', import.meta.url));
+  const require = createRequire(new URL('../../back/package.json', import.meta.url));
   const { Client } = require('pg');
   const original = Client.prototype.getStartupConf;
   Client.prototype.getStartupConf = function () {

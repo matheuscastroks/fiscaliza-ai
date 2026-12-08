@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { hasRestrictedCallLocation } from '../../../shared/zeladoria.ts';
+import { hasRestrictedCallLocation } from '../../shared/zeladoria.ts';
 
-const require = createRequire(new URL('../../../back/package.json', import.meta.url));
+const require = createRequire(new URL('../../back/package.json', import.meta.url));
 const sharp = require('sharp');
 const here = new URL('./', import.meta.url);
-const privateDir = new URL('../../../.validation/artigo-v2/', import.meta.url);
+const privateDir = new URL('../../.validation/artigo/', import.meta.url);
 const read = (filename, dir = here) => JSON.parse(readFileSync(new URL(filename, dir), 'utf8'));
 const save = (filename, content) => writeFileSync(new URL(filename, here), content);
-const annual = read('dados/auditoria-reexecutada.json');
+const annual = read('dados/agregados-anuais.json');
 const metrics = existsSync(new URL('extracao.json', privateDir)) ? read('extracao.json', privateDir) : null;
 const apiComplete = existsSync(new URL('api.json', privateDir))
   ? read('api.json', privateDir)
@@ -26,18 +26,18 @@ function csv(filename, headers, rows) {
 csv('dados/adicoes-tematicas.csv', ['id_tipo', 'id_subtipo', 'tipo', 'subtipo', 'total'],
   annual.adicoes.map((row) => [row.idTipo, row.idSubtipo, row.tipo, row.subtipo, row.total]));
 csv('dados/subtipos-protegidos.csv', ['tipo', 'subtipo', 'total', 'plausiveis_restritas', 'sem_coordenadas_validas'],
-  annual.revisada.porServico.filter((row) => hasRestrictedCallLocation(row.subtipo))
+  annual.criterioPorFinalidade.porServico.filter((row) => hasRestrictedCallLocation(row.subtipo))
     .map((row) => [row.tipo, row.subtipo, row.total, row.comCoordenadaValida, row.total - row.comCoordenadaValida]));
 
 if (metrics) {
   const { categoryPairs, neighborhoods, ...aggregate } = metrics;
   assert.equal(Object.values(categoryPairs).reduce((sum, n) => sum + n, 0) + aggregate.missingIdentity, aggregate.received);
   assert.equal(Object.values(neighborhoods).reduce((sum, row) => sum + row.total, 0), aggregate.selected);
-  save('dados/reextracao-resumo.json', JSON.stringify(aggregate, null, 2) + '\n');
+  save('dados/resumo-dos-registros.json', JSON.stringify(aggregate, null, 2) + '\n');
   const keys = ['total', 'plausible', 'publishable', 'missing', 'invalid', 'restricted',
     'plausibleRestricted', 'unpublishableWithNeighborhood', 'unpublishableWithoutNeighborhood', 'importable',
     'positionSuppressedOutsideKnownPairs'];
-  csv('dados/reextracao-por-bairro.csv', ['bairro', ...keys], Object.entries(neighborhoods)
+  csv('dados/cobertura-por-bairro.csv', ['bairro', ...keys], Object.entries(neighborhoods)
     .sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([name, row]) => [name, ...keys.map((key) => row[key] || 0)]));
   // Colapsa rótulos com frequência muito baixa em uma única linha, sem relacioná-los a territórios.
   const pairs = Object.entries(categoryPairs).map(([key, count]) => [...JSON.parse(key), count]);
@@ -55,7 +55,7 @@ if (metrics) {
   }, null, 2) + '\n');
   const frequent = pairs.filter((row) => row[6] >= 5);
   const other = pairs.filter((row) => row[6] < 5).reduce((sum, row) => sum + row[6], 0);
-  csv('dados/reextracao-por-categoria-e-servico.csv',
+  csv('dados/distribuicao-por-servico-e-categoria.csv',
     ['id_tipo', 'id_subtipo', 'tipo', 'subtipo', 'categoria', 'selecionado', 'total'],
     [...frequent.sort((a, b) => b[6] - a[6]), [null, null, null, null, 'Combinações com menos de 5 registros', null, other]]);
 }
@@ -90,7 +90,7 @@ const rows = focus.map((name) => {
     const measured = api.neighborhoods[name];
     return [name, measured.listTotal, measured.mapped, measured.listTotal - measured.mapped, 0];
   }
-  const row = annual.revisada.porBairro.find(({ bairro }) => bairro === name);
+  const row = annual.criterioPorFinalidade.porBairro.find(({ bairro }) => bairro === name);
   return [name, row.total, row.comCoordenadaPublicavel, row.semCoordenadaPublicavel, 0];
 });
 const chart = [

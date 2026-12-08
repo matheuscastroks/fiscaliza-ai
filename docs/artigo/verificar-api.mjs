@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { database } from '../../../back/dist/back/src/db.js';
-import { RESTRICTED_LOCATION_SUBTYPES, normalizeServiceType } from '../../../shared/zeladoria.ts';
+import { database } from '../../back/dist/back/src/db.js';
+import { RESTRICTED_LOCATION_SUBTYPES, normalizeServiceType } from '../../shared/zeladoria.ts';
 
 const api = new URL(process.env.ARTIGO_API_URL || 'http://127.0.0.1:43136/api/');
 const databaseUrl = new URL(process.env.ARTIGO_DATABASE_URL);
@@ -10,9 +10,9 @@ assert.equal(api.hostname, '127.0.0.1');
 assert.equal(databaseUrl.hostname, '127.0.0.1');
 assert.equal(databaseUrl.pathname, '/fiscaliza_artigo');
 const { pool } = database(databaseUrl.href);
-const directory = new URL('../../../.validation/artigo-v2/', import.meta.url);
+const directory = new URL('../../.validation/artigo/', import.meta.url);
 const extraction = JSON.parse(readFileSync(new URL('./extracao.json', directory)));
-const archive = JSON.parse(readFileSync(new URL('../dados/limites-siurb.geojson', import.meta.url)));
+const archive = JSON.parse(readFileSync(new URL('./dados/limites-siurb.geojson', import.meta.url)));
 const focus = ['Santa Cruz', 'Campo Grande', 'Tijuca', 'Copacabana'];
 const view = { viewNorth: -22.69, viewSouth: -23.16, viewEast: -43.09, viewWest: -43.81 };
 const output = new URL('./api.json', directory);

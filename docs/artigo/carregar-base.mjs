@@ -1,16 +1,16 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { mapRawRowToOfficialCall } from '../../../back/dist/back/src/integrations/rio1746/mapper.js';
-import { hasRestrictedCallLocation, isZeladoriaCall, RESTRICTED_LOCATION_SUBTYPES } from '../../../shared/zeladoria.ts';
+import { mapRawRowToOfficialCall } from '../../back/dist/back/src/integrations/rio1746/mapper.js';
+import { hasRestrictedCallLocation, isZeladoriaCall, RESTRICTED_LOCATION_SUBTYPES } from '../../shared/zeladoria.ts';
 
-const require = createRequire(new URL('../../../back/package.json', import.meta.url));
+const require = createRequire(new URL('../../back/package.json', import.meta.url));
 const { BigQuery } = require('@google-cloud/bigquery');
 const { Client } = require('pg');
-const directory = new URL('../../../.validation/artigo-v2/', import.meta.url);
+const directory = new URL('../../.validation/artigo/', import.meta.url);
 const query = readFileSync(new URL('./dados/extracao-funcional.sql', import.meta.url), 'utf8');
-const baseline = JSON.parse(readFileSync(new URL('../dados/auditoria-definitiva.json', import.meta.url), 'utf8'));
+const annual = JSON.parse(readFileSync(new URL('./dados/agregados-anuais.json', import.meta.url), 'utf8'));
 const params = {
-  pares: baseline.revisada.porServico.map(({ tipo, subtipo }) => `${tipo ?? ''}\u001f${subtipo ?? ''}`),
+  pares: annual.criterioPorFinalidade.porServico.map(({ tipo, subtipo }) => `${tipo ?? ''}\u001f${subtipo ?? ''}`),
   protegidos: RESTRICTED_LOCATION_SUBTYPES,
 };
 const approvedBytes = Number(process.argv[2] || 0);
@@ -126,7 +126,7 @@ async function main() {
     const stats = metadata.statistics.query;
     mkdirSync(directory, { recursive: true });
     writeFileSync(new URL('./extracao.json', directory), JSON.stringify({
-      jobId: job.id, location: job.location, extractedAt: new Date().toISOString(),
+      jobId: job.id, location: job.location,
       estimatedBytes, processedBytes: Number(stats.totalBytesProcessed),
       billedBytes: Number(stats.totalBytesBilled), cacheHit: stats.cacheHit, ...metrics,
     }, null, 2) + '\n');

@@ -30,5 +30,7 @@ for (const [k,q] of Object.entries(Q)) {
 console.log('dry-run bytes', JSON.stringify(Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v.bytes]))), 'sum', sum);
 if (process.argv[2] !== 'run' || sum > 5e9) process.exit(0);
 for (const [k,q] of Object.entries(Q)) { const [r] = await bq.query({ query: q, maximumBytesBilled: '2000000000' }); out[k].rows = r; }
-fs.writeFileSync(path.join(root, 'docs/artigo/auditoria-coordenadas-2025-09-21_2026-09-20.json'), JSON.stringify(out, null, 1));
+const outputDirectory = path.join(root, '.validation/artigo');
+fs.mkdirSync(outputDirectory, { recursive: true });
+fs.writeFileSync(path.join(outputDirectory, 'auditoria-coordenadas-2025-09-21_2026-09-20.json'), JSON.stringify(out, null, 1));
 console.log('done');

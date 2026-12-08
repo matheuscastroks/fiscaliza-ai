@@ -1,39 +1,26 @@
-# Evidências da pesquisa Fiscaliza Aí
+# Dados da pesquisa Fiscaliza Aí sobre a Central 1746
 
-[Materiais científicos do artigo](v2/README.md).
+O conjunto reúne **1.449.491 chamados** da Central 1746/Data.Rio nas partições de **21/09/2025 a 20/09/2026**, inclusive. A classificação pela finalidade do serviço selecionou **738.255 chamados** em **48 tipos e 184 pares de tipo e subtipo**. Desses, **437.428** tinham coordenadas publicáveis. Entre os **300.827** sem posição publicável, **297.984** tinham bairro identificado.
 
-A análise acompanha o manuscrito preparado para a Revista Hambatu Science. A unidade de contagem é o chamado identificado na Central 1746/Data.Rio. A janela compreende as partições de **21/09/2025 a 20/09/2026**, inclusive.
-
-Dos **1.449.491 registros** da fonte, **738.255** foram selecionados pela classificação do estudo, em **48 tipos e 184 pares de tipo e subtipo**. Havia **457.203** registros com coordenadas plausíveis, dos quais **19.775** tiveram as posições retidas pela política de exposição, resultando em **437.428** posições publicáveis. Dos **300.827** registros sem posição publicável, **297.984** tinham bairro identificado.
+Os vínculos com o Guia de Serviços cobrem **1.190.364 chamados (82,12%)** do conjunto anual. A matriz de evidências descreve separadamente a paginação e as contagens verificadas na API e as consultas conferidas no Android.
 
 | Material | Onde consultar |
 | --- | --- |
-| Critérios de inclusão, exclusão e exposição | [Classificação](classificacao.md) e [regra compartilhada](../../shared/zeladoria.ts) |
-| Metodologia e resultados | [Metodologia](metodologia.md), [relatório científico](v2/relatorio.md) e [matriz de evidências](v2/matriz.md) |
-| Dados do período e SQL | [Dados agregados](v2/dados/auditoria-reexecutada.json) e [consulta agregada](dados/consulta-agregada.sql) |
-| Distribuições | [Serviços e categorias](v2/dados/reextracao-por-categoria-e-servico.csv) e [bairros](v2/dados/reextracao-por-bairro.csv). Bairro vazio indica ausência de identificação |
-| Decisões humanas e vínculos | [Decisões usadas na implementação](dados/decisoes-do-autor.csv) e [rastreabilidade do piloto](dados/rastreabilidade-piloto.csv) |
-| Consulta no aplicativo | [Cobertura nos quatro bairros](v2/dados/cobertura-observada-na-api.csv) e [evidências de consulta](v2/evidencias/api-dados-reais.json) |
-| Figuras | [Cobertura de mapa e lista](v2/figuras/cobertura-mapa-e-lista.svg) e [coordenadas válidas por bairro, Figura 4](v2/figuras/coordenadas-por-bairro.svg). As versões PNG estão no [índice das figuras](v2/README.md) |
+| Análise do recorte | [Relatório científico](relatorio.md), [metodologia](metodologia.md) e [matriz de evidências](matriz.md) |
+| Dados e consultas SQL | [Agregados anuais](dados/agregados-anuais.json), [consulta agregada](dados/consulta-agregada.sql), [consulta de integridade](dados/integridade.sql) e [consulta para avaliação funcional](dados/extracao-funcional.sql) |
+| Distribuições | [Serviços e categorias](dados/distribuicao-por-servico-e-categoria.csv), [bairros](dados/cobertura-por-bairro.csv) e [subtipos protegidos](dados/subtipos-protegidos.csv). Bairro vazio indica ausência de identificação |
+| Critérios e vínculos documentais | [Classificação](classificacao.md), [decisões do autor](dados/decisoes-do-autor.csv), [rastreabilidade das decisões](dados/rastreabilidade-piloto.csv) e [regra do aplicativo](../../shared/zeladoria.ts) |
+| Avaliação controlada | [Cobertura na API por bairro](dados/cobertura-observada-na-api.csv), [evidências das consultas à API](evidencias/api-dados-reais.json), [evidências no Android](evidencias/android-bairros.json) e [procedimentos de reprodução](reproducao.md) |
 
-## Referências do aplicativo
+## Figuras
 
-| Tópico | Onde conferir |
+| Figura | Arquivos |
 | --- | --- |
-| **O que o aplicativo oferece** | [Documento de produto](../../PRODUCT.md) |
-| **Arquitetura técnica e fluxo de dados** | [arquitetura.md](../arquitetura.md), [decisoes.md](../decisoes.md) |
-| **Integração 1746/DATA.RIO e SIURB/IPP** | [fontes-de-dados.md](../fontes-de-dados.md), [rio1746-diagnostico.md](../integracoes/rio1746-diagnostico.md) |
-| **Sistema visual, UX e linguagem simples** | [front/DESIGN.md](../../front/DESIGN.md), [ux-justificativa-telas.md](../ux-justificativa-telas.md), [ux-writing.md](../ux-writing.md) |
-| **Cobertura espacial do mapa e paginação** | [Arquitetura da API](../arquitetura.md), [classificação de zeladoria](../classificacao-zeladoria.md) |
-| **Cobertura e qualidade dos dados** | [Indicadores territoriais do recorte](v2/dados/reextracao-por-bairro.csv) |
-| **Validação de backend e aparelho** | [Verificação técnica com dados sintéticos](verificacao.md), [testes da API](../../back/test), [CI](../../.github/CI.md), [verificações no Android](../evidencia-ux-android.md) |
+| Arquitetura e critérios | [SVG](figuras/arquitetura-e-criterios.svg) · [PNG](figuras/arquitetura-e-criterios.png) |
+| Ficha de um chamado com mapa | [PNG](figuras/ficha-com-mapa.png) |
+| Cobertura do mapa e da lista | [SVG](figuras/cobertura-mapa-e-lista.svg) · [PNG](figuras/cobertura-mapa-e-lista.png) |
+| Disponibilidade de coordenadas válidas por bairro (Figura 4) | [SVG](figuras/coordenadas-por-bairro.svg) · [PNG](figuras/coordenadas-por-bairro.png) |
 
-## Leitura e reprodução dos indicadores
+A Figura 4 mostra a proporção de coordenadas plausíveis na fonte entre os chamados selecionados de cada bairro. O mapa do aplicativo usa posições publicáveis, que também atendem à política de exposição. A lista recupera chamados com bairro identificado mesmo sem posição publicável.
 
-A Figura 4 mostra a proporção de coordenadas **plausíveis na fonte** sobre o total selecionado de cada bairro. O mapa do aplicativo depende de coordenadas **publicáveis**, que também atendem à política de exposição. A lista por bairro permite recuperar registros que mantêm essa referência mesmo sem posição publicável. [Procedimentos de reprodução](v2/reproducao.md)
-
-## Antes de publicar
-
-- **Capturas de tela:** nunca publique capturas armazenadas localmente em `.validation/` sem revisar e ocultar eventuais notificações ou dados pessoais do aparelho.
-- **Resultados.** Confira na [matriz de verificação](verificacao.md) em que ambiente cada teste rodou. Para afirmar algo sobre produção, registre a versão e as [checagens no ambiente publicado](../../deploy/README.md).
-- **Atribuição de dados públicos:** ao exibir mapas ou estatísticas do SIURB/IPP, cite a fonte oficial (*Instituto Pereira Passos / Prefeitura da Cidade do Rio de Janeiro — CC BY 4.0*) e, para demandas urbanas, *Central 1746 / DATA.RIO*.
+Os chamados são da Central 1746/Data.Rio, as descrições dos serviços são do Guia de Serviços da Central 1746, a malha territorial é do SIURB/IPP e as capturas do aplicativo usam o mapa-base Mapbox. [Fontes dos dados](../fontes-de-dados.md) · [Guia de Serviços](https://www.1746.rio/hc/pt-br) · [Malha territorial](dados/limites-siurb.geojson)
