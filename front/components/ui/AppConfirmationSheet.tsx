@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { spacing } from '@/theme';
+import { layout, spacing } from '@/theme';
 import { AppBottomSheetModal, BottomSheetView } from './AppBottomSheetModal';
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
@@ -38,7 +38,7 @@ export function AppConfirmationSheet({ visible, title, description, confirmLabel
           {description && <AppText color="muted">{description}</AppText>}
           {children}
         </ScrollView>
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom + spacing.sm, spacing.lg) }]}
+        <View style={[styles.footer, { paddingBottom: insets.bottom + layout.tabBar.bottomGap }]}
           onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>
           <AppButton title={confirmLabel} variant={destructive ? 'destructive' : 'primary'}
             onPress={onConfirm} loading={busy} />

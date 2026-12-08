@@ -6,13 +6,14 @@ import { clearedFilters, type FilterArea, type FilterLocation } from '@/features
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-native-gesture-handler', () => ({ ScrollView: jest.requireActual<typeof import('react-native')>('react-native').ScrollView }));
 jest.mock('@/components/ui/AppBottomSheetModal', () => ({
-  AppBottomSheetModal: ({ children, onClose }: {
-    children: React.ReactNode; onClose: () => void;
+  AppBottomSheetModal: ({ children, onClose, footerComponent: Footer }: {
+    children: React.ReactNode; onClose: () => void; footerComponent?: React.ComponentType;
   }) => {
     const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
     return <><Pressable accessibilityRole="button" accessibilityLabel="Fechar painel" onPress={onClose} />
-      {children}</>;
+      {children}{Footer && <Footer />}</>;
   },
+  BottomSheetFooter: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   BottomSheetScrollView: jest.requireActual<typeof import('react-native')>('react-native').ScrollView,
 }));
 // O seletor é uma fronteira independente; aqui verificamos as opções e os efeitos do filtro.

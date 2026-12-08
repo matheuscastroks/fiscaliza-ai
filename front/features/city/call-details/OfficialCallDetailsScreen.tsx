@@ -42,10 +42,10 @@ import { openExternal } from '@/services/openExternal';
 /** Altura do mapa no topo, abaixo da barra de status. */
 const HERO_MAP_HEIGHT = 260;
 /** Espaço no fim da rolagem para o conteúdo passar da linha de botões flutuantes. */
-const FLOATING_ACTIONS_SPACE = 64 + spacing.md + spacing.xl;
-
 export default function OfficialCallDetailsScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
+  const actionsBottom = insets.bottom + layout.tabBar.bottomGap;
+  const [actionsHeight, setActionsHeight] = useState(layout.tabBar.itemHeight + 2 * layout.tabBar.padding);
   const [scrollY] = useState(() => new Animated.Value(0));
   const { colors, isDark } = useTheme();
   const [saveFailed, setSaveFailed] = useState(false);
@@ -210,9 +210,9 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
             progressViewOffset={hasPoint ? insets.top + spacing.xxl : undefined}
           />
         }
-        contentContainerStyle={hasPoint ? { paddingBottom: insets.bottom + FLOATING_ACTIONS_SPACE } : [
-          styles.scrollContent,
-          { paddingBottom: insets.bottom + FLOATING_ACTIONS_SPACE },
+        contentContainerStyle={[
+          !hasPoint && styles.scrollContent,
+          { paddingBottom: actionsBottom + actionsHeight + spacing.xl },
         ]}
       >
         {hasPoint && (
@@ -488,10 +488,8 @@ export default function OfficialCallDetailsScreen({ id }: { id: string }) {
         </View>
       )}
       <View
-        style={[
-          styles.officialAction,
-          { paddingBottom: Math.max(insets.bottom, spacing.md) },
-        ]}
+        style={[styles.officialAction, { bottom: actionsBottom }]}
+        onLayout={({ nativeEvent: { layout: { height } } }) => setActionsHeight(height)}
         pointerEvents="box-none"
       >
         {(persistenceError || saveFailed) && (

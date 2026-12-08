@@ -12,11 +12,13 @@ import {
 
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { partnerBrand } from '@/theme/palette';
 import { AppText } from './AppText';
 
 export type AppButtonVariant =
   | 'primary'
   | 'secondary'
+  | 'whatsapp'
   | 'quiet'
   | 'destructive';
 
@@ -51,6 +53,8 @@ export const AppButton: React.FC<AppButtonProps> = ({
         return styles.primaryContainer;
       case 'secondary':
         return styles.secondaryContainer;
+      case 'whatsapp':
+        return styles.whatsappContainer;
       case 'destructive':
         return styles.destructiveContainer;
       case 'quiet':
@@ -59,13 +63,15 @@ export const AppButton: React.FC<AppButtonProps> = ({
     }
   };
 
-  const getTextColor = (): keyof ThemeColors => {
+  const getTextColor = () => {
     if (disabled) return 'subtle';
     switch (variant) {
       case 'primary':
         return 'onAccent';
       case 'secondary':
         return 'ink';
+      case 'whatsapp':
+        return partnerBrand.onWhatsapp;
       case 'destructive':
         return 'onDestructive';
       case 'quiet':
@@ -73,6 +79,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
         return 'ink';
     }
   };
+  const textColor = getTextColor();
 
   return (
     <TouchableOpacity
@@ -93,18 +100,12 @@ export const AppButton: React.FC<AppButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={
-            variant === 'primary' || variant === 'destructive'
-              ? variant === 'primary'
-                ? colors.onAccent
-                : colors.onDestructive
-              : colors.ink
-          }
+          color={textColor === partnerBrand.onWhatsapp ? textColor : colors[textColor]}
         />
       ) : (
         <View style={styles.contentRow}>
           {icon && <View style={styles.iconMargin}>{icon}</View>}
-          <AppText variant="label" color={getTextColor()}>
+          <AppText variant="label" color={textColor}>
             {title}
           </AppText>
         </View>
@@ -130,6 +131,10 @@ const createStyles = (colors: ThemeColors, elevation?: ElevationTokens) =>
     },
     secondaryContainer: {
       backgroundColor: colors.surface,
+      ...elevation?.subtle,
+    },
+    whatsappContainer: {
+      backgroundColor: partnerBrand.whatsappAction,
       ...elevation?.subtle,
     },
     destructiveContainer: {

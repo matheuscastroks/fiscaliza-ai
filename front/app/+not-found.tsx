@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppScreen } from '@/components/ui/AppScreen';
 import { AppText } from '@/components/ui/AppText';
-import { spacing } from '@/theme/spacing';
+import { layout, spacing } from '@/theme';
 
 export default function NotFound() {
   const insets = useSafeAreaInsets();
@@ -19,7 +19,7 @@ export default function NotFound() {
           Você pode continuar explorando os chamados e serviços no mapa.
         </AppText>
       </ScrollView>
-      <View style={{ paddingHorizontal: spacing.contentPadding, paddingBottom: Math.max(insets.bottom, spacing.md) }}>
+      <View style={{ paddingHorizontal: spacing.contentPadding, paddingBottom: insets.bottom + layout.tabBar.bottomGap }}>
         <AppButton title="Abrir o mapa" onPress={() => router.replace('/(tabs)')} />
       </View>
     </AppScreen>

@@ -16,9 +16,9 @@ test('territory filter modal: bottom sheet enables smooth scrolling without nest
     'Must render modalFooter for filter actions',
   );
   assert.ok(
-    content.indexOf('</BottomSheetScrollView>') < content.indexOf('style={[styles.modalFooter') &&
-      !content.includes('footerComponent='),
-    'The footer must follow the scroll view in the layout so it cannot cover filter options',
+    content.includes('footerComponent={showArea ? undefined : renderFooter}') &&
+      content.includes('enableFooterMarginAdjustment={!showArea}'),
+    'The filter list must reserve space for the fixed footer when its actions are visible',
   );
 });
 

@@ -15,7 +15,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import { useAuthStore } from '@/stores/authStore';
 import { formatPostalCode } from '@/services/postalCode';
 import { usePostalCodeFlow } from '@/features/profile/usePostalCodeFlow';
-import { spacing } from '@/theme/spacing';
+import { layout, spacing } from '@/theme';
 
 /** First access and changes of residence share the same server-confirmed flow. */
 export default function MunicipalityScreen() {
@@ -103,7 +103,12 @@ export default function MunicipalityScreen() {
         </View>
       </KeyboardAwareScrollView>
       <KeyboardStickyView
-        style={{ backgroundColor: colors.canvas, paddingHorizontal: spacing.contentPadding, paddingVertical: spacing.sm }}
+        style={{
+          backgroundColor: colors.canvas,
+          paddingHorizontal: spacing.contentPadding,
+          paddingTop: spacing.sm,
+          paddingBottom: layout.tabBar.bottomGap,
+        }}
       >
         <AppButton
           title={lookup ? 'Salvar CEP' : 'Consultar CEP'}

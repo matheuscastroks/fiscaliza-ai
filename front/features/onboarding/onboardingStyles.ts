@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: spacing.contentPadding,
     paddingTop: spacing.xs,
-    paddingBottom: spacing.md,
+    paddingBottom: layout.tabBar.bottomGap,
     gap: spacing.md,
     width: '100%',
     maxWidth: 480,

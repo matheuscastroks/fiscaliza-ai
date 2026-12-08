@@ -21,6 +21,8 @@ export const categoryPalette = {
 /** Identidades de terceiros que o app precisa reproduzir fielmente. */
 export const partnerBrand = {
   whatsapp: '#25D366',
+  whatsappAction: '#008069',
+  onWhatsapp: '#FFFFFF',
   whatsappPressed: '#1EBE5D',
   whatsappSurface: '#E7FCEB',
 } as const;

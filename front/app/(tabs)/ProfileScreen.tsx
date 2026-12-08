@@ -21,6 +21,7 @@ import { useAvatarStore } from '@/stores/avatarStore';
 import { useFollowStore } from '@/stores/followStore';
 import { layout } from '@/theme';
 import { useTheme, useThemedStyles } from '@/theme/useTheme';
+import { partnerBrand } from '@/theme/palette';
 
 export default function ProfileScreen() {
   const { contentInset } = useTabBarInset();
@@ -149,8 +150,8 @@ export default function ProfileScreen() {
 
         <AppButton
           title="Solicitar serviço"
-          variant="secondary"
-          icon={<Ionicons name="logo-whatsapp" size={layout.iconSize.md} color={colors.ink} />}
+          variant="whatsapp"
+          icon={<Ionicons name="logo-whatsapp" size={layout.iconSize.md} color={partnerBrand.onWhatsapp} />}
           accessibilityHint="Abre o WhatsApp oficial do 1746"
           onPress={() => {
             void openExternal(OFFICIAL_WHATSAPP_URL).then((ok) => {

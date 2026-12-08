@@ -10,7 +10,6 @@ export function createStyles(colors: ThemeColors, elevation?: ElevationTokens) {
       position: 'absolute',
       left: 0,
       right: 0,
-      bottom: 0,
       gap: spacing.sm,
       paddingHorizontal: spacing.contentPadding,
     },

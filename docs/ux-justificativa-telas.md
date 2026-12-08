@@ -1,6 +1,6 @@
-# Justificativa de UX por tela
+# O que cada tela ajuda a fazer
 
-Cada tela deve ajudar a pessoa a entender onde está, o que pode fazer e para onde vai em seguida. Para componentes, navegação e estados de interface, consulte o [guia visual do app](../front/DESIGN.md).
+O [guia visual do app](../front/DESIGN.md) detalha os componentes e os estados das telas.
 
 | Tela | Tarefa e organização |
 | --- | --- |

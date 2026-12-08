@@ -9,7 +9,9 @@ import { Chip } from '@/components/ui/Chip';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import {
   AppBottomSheetModal,
+  BottomSheetFooter,
   BottomSheetScrollView,
+  type BottomSheetFooterProps,
 } from '@/components/ui/AppBottomSheetModal';
 import { CIVIC_MACRO_THEMES, matchesMacroTheme } from '@/features/city/officialCategoryThemes';
 import { MapAreaFilterFields } from '@/features/location/MapAreaFilterFields';
@@ -81,6 +83,17 @@ export function TerritoryFilterModal({
     return [{ value: 'all', label: 'Todos os tipos' }, ...matches];
   }, [macroTheme, serviceTypeOptions]);
 
+  const renderFooter = useCallback((props: BottomSheetFooterProps) => (
+    <BottomSheetFooter {...props}>
+      <View style={[styles.modalFooter, { paddingBottom: insets.bottom + layout.tabBar.bottomGap }]}>
+        <AppButton title="Limpar filtros" accessibilityLabel="Limpar todos os filtros" variant="quiet"
+          disabled={applying} onPress={() => { setDraft(clearedFilters); setFailedLocation(false); }} />
+        <AppButton title="Ver chamados" loading={applying} disabled={applying}
+          style={styles.confirmButton} onPress={() => { void apply(); }} />
+      </View>
+    </BottomSheetFooter>
+  ), [apply, applying, insets.bottom, styles]);
+
   return (
     <AppBottomSheetModal
       visible
@@ -88,10 +101,12 @@ export function TerritoryFilterModal({
       title={showArea ? 'Onde buscar?' : 'Filtros'}
       snapPoints={[showArea || showMore || area.kind === 'radius' ? '85%' : '64%']}
       keyboardBlurBehavior="restore"
+      footerComponent={showArea ? undefined : renderFooter}
     >
       <BottomSheetScrollView
         key={showArea ? 'area' : 'filters'}
         style={styles.filterModalScroll}
+        enableFooterMarginAdjustment={!showArea}
         contentContainerStyle={[styles.filterModalBody, { paddingBottom: showArea ? insets.bottom + spacing.md : spacing.md }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator
@@ -189,14 +204,6 @@ export function TerritoryFilterModal({
           </View>
         )}
       </BottomSheetScrollView>
-      {!showArea && (
-        <View style={[styles.modalFooter, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-          <AppButton title="Limpar filtros" accessibilityLabel="Limpar todos os filtros" variant="quiet"
-            disabled={applying} onPress={() => { setDraft(clearedFilters); setFailedLocation(false); }} />
-          <AppButton title="Ver chamados" loading={applying} disabled={applying}
-            style={styles.confirmButton} onPress={() => { void apply(); }} />
-        </View>
-      )}
     </AppBottomSheetModal>
   );
 }
