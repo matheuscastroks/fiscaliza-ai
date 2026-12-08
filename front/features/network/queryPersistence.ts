@@ -24,8 +24,8 @@ export const queryPersister = createAsyncStoragePersister({
 export const persistOptions = {
   persister: queryPersister,
   maxAge: 24 * 60 * 60 * 1000,
-  // Incremente a versão quando o formato do cache mudar.
-  buster: '2',
+  // Invalida páginas e detalhes anteriores à proteção de ocorrências sensíveis.
+  buster: '3',
   dehydrateOptions: {
     shouldDehydrateQuery: (query: Query) =>
       query.state.status === 'success' && PERSISTED.has(String(query.queryKey[0])),

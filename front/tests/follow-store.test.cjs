@@ -45,6 +45,32 @@ function setupExports(storage) {
 function setup(storage) {
   return setupExports(storage).useFollowStore;
 }
+
+test('offline hydration masks sensitive legacy snapshots and keeps public calls located', async () => {
+  const { RESTRICTED_LOCATION_SUBTYPES } = require('@/shared/zeladoria');
+  const calls = [...RESTRICTED_LOCATION_SUBTYPES, sample.serviceSubtype].map((subtype, index) => ({
+    ...sample, id: `legacy-${index}`, serviceSubtype: ` ${subtype.toUpperCase()} `,
+    streetName: 'Rua protegida', latitude: -22.9, longitude: -43.2,
+    statusJustification: 'Justificativa protegida', neighborhoodName: 'Tijuca',
+  }));
+  let value = JSON.stringify({ version: 1, items: calls.map((call) => ({ call })) });
+  const store = setup({ getItem: async () => value, setItem: async (_, next) => { value = next; } });
+  await store.getState().initialize();
+  for (const call of store.getState().savedCalls.slice(0, -1)) {
+    for (const key of ['streetName', 'latitude', 'longitude', 'statusJustification']) {
+      assert.equal(call[key], null, `${call.serviceSubtype}: ${key}`);
+    }
+    assert.equal(call.neighborhoodName, 'Tijuca');
+  }
+  assert.equal(store.getState().savedCalls.at(-1).streetName, 'Rua protegida');
+  await store.getState().toggleSavedCall({ ...sample, id: 'new-public' });
+  for (const { call } of JSON.parse(value).items.filter(({ call }) => call.id !== 'new-public').slice(0, -1)) {
+    assert.equal(call.streetName, null);
+    assert.equal(call.latitude, null);
+    assert.equal(call.longitude, null);
+    assert.equal(call.statusJustification, null);
+  }
+});
 test('saved calls survive restart and rapid toggles are serialized', async () => {
   let value = null;
   const storage = {

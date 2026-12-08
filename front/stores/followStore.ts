@@ -8,6 +8,7 @@ import {
   MAX_SAVED_CALLS_PER_MERGE,
 } from '@/shared/saved-call-limits';
 import type { OfficialCall, SavedCallItem } from '@/shared/contracts';
+import { hasRestrictedCallLocation } from '@/shared/zeladoria';
 
 import { DEFAULT_MUNICIPALITY_ID } from '@/features/city/municipalityId';
 
@@ -113,6 +114,7 @@ function validCall(
   );
 }
 function snapshot(call: OfficialCall): OfficialCall {
+  const restricted = hasRestrictedCallLocation(call.serviceSubtype);
   const {
     id,
     externalId,
@@ -160,7 +162,7 @@ function snapshot(call: OfficialCall): OfficialCall {
     officialStatus,
     officialSituation,
     officialSituationType,
-    statusJustification,
+    statusJustification: restricted ? null : statusJustification,
     openedAt,
     closedAt,
     targetDate,
@@ -173,12 +175,12 @@ function snapshot(call: OfficialCall): OfficialCall {
     timeUnit,
     deadlineType,
     complaintsCount,
-    streetName,
+    streetName: restricted ? null : streetName,
     neighborhoodId,
     neighborhoodName,
     subprefecture,
-    latitude,
-    longitude,
+    latitude: restricted ? null : latitude,
+    longitude: restricted ? null : longitude,
     importedAt,
     updatedAt,
     sourcePartitionDate,
