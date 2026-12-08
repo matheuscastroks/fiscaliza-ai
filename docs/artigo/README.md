@@ -1,5 +1,7 @@
 # Evidências da pesquisa Fiscaliza Aí
 
+[Materiais científicos 2.0 e revisão da investigação empírica](v2/README.md).
+
 Esta versão acompanha o manuscrito preparado para a Revista Hambatu Science. A unidade de contagem é o chamado identificado na Central 1746. A janela compreende as partições de **21/09/2025 a 20/09/2026**, inclusive.
 
 Dos **1.449.469 chamados distintos** da fonte, **738.243** foram selecionados pela classificação do estudo, em **48 tipos e 184 pares de tipo e subtipo**. A auditoria encontrou **457.308** coordenadas válidas na fonte, das quais **19.779** estão protegidas. Das **300.714** ocorrências sem coordenadas publicáveis, **297.871** possuem bairro identificado. A base sustenta análises do atendimento registrado e de sua disponibilidade territorial.

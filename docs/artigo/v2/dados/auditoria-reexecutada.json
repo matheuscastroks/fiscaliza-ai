@@ -1,0 +1,6386 @@
+{
+  "extraidoEm": "2026-12-08T03:58:22.136Z",
+  "periodo": {
+    "inicio": "2025-09-21",
+    "fim": "2026-09-20",
+    "campo": "data_particao"
+  },
+  "codigo": {
+    "commit": "f1d77d57ae47a64dae06fe247ba12a38506eea9f",
+    "arquivos": {
+      "shared/zeladoria.ts": "bf31afb29483399f615d4147d103a39b071df4bd3c8ac35e1f1503e6c4103637",
+      "back/scripts/comparar-classificacao-1746.mjs": "5b3af7e93e235f4c129ec082f1f4c7b55bd6e96a79ffc9bac1541d8906672c0e"
+    }
+  },
+  "consulta": {
+    "sql": "WITH bairros AS (\n  SELECT id_bairro, IF(COUNT(*) = 1, ANY_VALUE(NULLIF(TRIM(nome), '')), NULL) AS bairro\n  FROM `datario.dados_mestres.bairro` GROUP BY id_bairro\n), fonte AS (\n  SELECT c.tipo, c.subtipo, c.id_tipo, c.id_subtipo, b.bairro,\n    NULLIF(TRIM(c.id_chamado), '') AS id,\n    SAFE_CAST(c.latitude AS FLOAT64) BETWEEN -23.15 AND -22.7\n      AND SAFE_CAST(c.longitude AS FLOAT64) BETWEEN -43.8 AND -43.1 AS ponto\n  FROM `datario.adm_central_atendimento_1746.chamado` c\n  LEFT JOIN bairros b ON b.id_bairro = c.id_bairro\n  WHERE c.data_particao BETWEEN DATE '2025-09-21' AND DATE '2026-09-20'\n)\nSELECT tipo, subtipo, id_tipo, id_subtipo, bairro, GROUPING(tipo) AS global,\n  GROUPING(bairro) AS agrega_bairro, COUNT(*) AS total,\n  COUNT(DISTINCT id) AS ids_distintos, COUNTIF(id IS NULL) AS ids_ausentes,\n  COUNTIF(ponto) AS com_ponto\nFROM fonte\nGROUP BY GROUPING SETS ((), (tipo, subtipo, id_tipo, id_subtipo),\n  (tipo, subtipo, id_tipo, id_subtipo, bairro))",
+    "jobId": "ced5dfbe-649a-4250-8f37-8e8eb069987c",
+    "estimatedBytes": 166569984,
+    "processedBytes": 166569984,
+    "billedBytes": 166723584,
+    "cacheHit": false
+  },
+  "fonte": {
+    "linhas": 1449491,
+    "idsDistintos": 1449491,
+    "idsAusentes": 0
+  },
+  "anterior": {
+    "total": 695794,
+    "idsDistintos": 695794,
+    "tipos": 42,
+    "subtipos": 171,
+    "pares": 172,
+    "idsTipo": 42,
+    "idsSubtipo": 172,
+    "comCoordenadaValida": 430779,
+    "comCoordenadaPublicavel": 430779,
+    "porTipo": [
+      {
+        "tipo": "Estacionamento irregular",
+        "total": 202370
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "total": 116432
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "total": 112509
+      },
+      {
+        "tipo": "Pavimentação",
+        "total": 55371
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "total": 48093
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "total": 45749
+      },
+      {
+        "tipo": "Semáforo",
+        "total": 30681
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "total": 23250
+      },
+      {
+        "tipo": "Vias públicas",
+        "total": 10704
+      },
+      {
+        "tipo": "Veículo",
+        "total": 10483
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "total": 6358
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "total": 5860
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "total": 5682
+      },
+      {
+        "tipo": "Arborização",
+        "total": 4867
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "total": 3935
+      },
+      {
+        "tipo": "Diversos - Comlurb",
+        "total": 3880
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "total": 1703
+      },
+      {
+        "tipo": "Conservação de vias",
+        "total": 1421
+      },
+      {
+        "tipo": "Geotecnia",
+        "total": 1382
+      },
+      {
+        "tipo": "Limpeza de margens de rios",
+        "total": 992
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "total": 894
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "total": 482
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "total": 461
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "total": 361
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "total": 331
+      },
+      {
+        "tipo": "Limpeza de praias",
+        "total": 301
+      },
+      {
+        "tipo": "Papeleira",
+        "total": 301
+      },
+      {
+        "tipo": "Calçadas",
+        "total": 267
+      },
+      {
+        "tipo": "Parques e jardins",
+        "total": 140
+      },
+      {
+        "tipo": "Parques",
+        "total": 137
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "total": 107
+      },
+      {
+        "tipo": "Recapeamento asfáltico",
+        "total": 94
+      },
+      {
+        "tipo": "Enchentes e saneamento",
+        "total": 55
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "total": 42
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "total": 26
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "total": 21
+      },
+      {
+        "tipo": "Ciclovias",
+        "total": 20
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "total": 13
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "total": 12
+      },
+      {
+        "tipo": "Equipamentos de praças",
+        "total": 5
+      },
+      {
+        "tipo": "Encostas",
+        "total": 1
+      },
+      {
+        "tipo": "Jardins - FPJ",
+        "total": 1
+      }
+    ],
+    "porServico": [
+      {
+        "tipo": "Estacionamento irregular",
+        "subtipo": "Fiscalização de estacionamento irregular de veículo",
+        "idTipo": "782",
+        "idSubtipo": "2966",
+        "total": 202370,
+        "comCoordenadaValida": 145649,
+        "comCoordenadaPublicavel": 145649
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária",
+        "idTipo": "1",
+        "idSubtipo": "5799",
+        "total": 101445,
+        "comCoordenadaValida": 55958,
+        "comCoordenadaPublicavel": 55958
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de resíduos em vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1298",
+        "total": 46604,
+        "comCoordenadaValida": 28334,
+        "comCoordenadaPublicavel": 28334
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco, deformação ou afundamento na pista",
+        "idTipo": "8",
+        "idSubtipo": "78",
+        "total": 42618,
+        "comCoordenadaValida": 19924,
+        "comCoordenadaPublicavel": 19924
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Manutenção/Desobstrução de ramais de águas pluviais e ralos",
+        "idTipo": "9",
+        "idSubtipo": "100",
+        "total": 31863,
+        "comCoordenadaValida": 18181,
+        "comCoordenadaPublicavel": 18181
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Varrição de vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1287",
+        "total": 28157,
+        "comCoordenadaValida": 18552,
+        "comCoordenadaPublicavel": 18552
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Poda de árvore em vias públicas",
+        "idTipo": "280",
+        "idSubtipo": "1319",
+        "total": 27558,
+        "comCoordenadaValida": 16445,
+        "comCoordenadaPublicavel": 16445
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Capina em vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1279",
+        "total": 22210,
+        "comCoordenadaValida": 13023,
+        "comCoordenadaPublicavel": 13023
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Verificação de frequência irregular da coleta domiciliar",
+        "idTipo": "1041",
+        "idSubtipo": "1274",
+        "total": 22125,
+        "comCoordenadaValida": 13540,
+        "comCoordenadaPublicavel": 13540
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito apagado",
+        "idTipo": "11",
+        "idSubtipo": "3139",
+        "total": 20597,
+        "comCoordenadaValida": 11353,
+        "comCoordenadaPublicavel": 11353
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Reposição de Grelha ou Tampão",
+        "idTipo": "9",
+        "idSubtipo": "2178",
+        "total": 14091,
+        "comCoordenadaValida": 7680,
+        "comCoordenadaPublicavel": 7680
+      },
+      {
+        "tipo": "Veículo",
+        "subtipo": "Remoção de veículo abandonado em via pública",
+        "idTipo": "850",
+        "idSubtipo": "2806",
+        "total": 10483,
+        "comCoordenadaValida": 6248,
+        "comCoordenadaPublicavel": 6248
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de resíduos de poda",
+        "idTipo": "1043",
+        "idSubtipo": "1295",
+        "total": 8215,
+        "comCoordenadaValida": 5073,
+        "comCoordenadaPublicavel": 5073
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Avaliação de risco de queda da árvore",
+        "idTipo": "280",
+        "idSubtipo": "1320",
+        "total": 5684,
+        "comCoordenadaValida": 3744,
+        "comCoordenadaPublicavel": 3744
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco na calçada",
+        "idTipo": "8",
+        "idSubtipo": "82",
+        "total": 5640,
+        "comCoordenadaValida": 3712,
+        "comCoordenadaPublicavel": 3712
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de obstáculo fixo na calçada",
+        "idTipo": "22",
+        "idSubtipo": "114",
+        "total": 5468,
+        "comCoordenadaValida": 3487,
+        "comCoordenadaPublicavel": 3487
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Remoção de árvore em vias públicas",
+        "idTipo": "280",
+        "idSubtipo": "1321",
+        "total": 5290,
+        "comCoordenadaValida": 3384,
+        "comCoordenadaPublicavel": 3384
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "subtipo": "Limpeza de praças e parques",
+        "idTipo": "1661",
+        "idSubtipo": "2630",
+        "total": 5079,
+        "comCoordenadaValida": 2438,
+        "comCoordenadaPublicavel": 2438
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de cabo de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "5803",
+        "total": 4855,
+        "comCoordenadaValida": 2901,
+        "comCoordenadaPublicavel": 2901
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Limpeza de ralos",
+        "idTipo": "1043",
+        "idSubtipo": "1286",
+        "total": 4809,
+        "comCoordenadaValida": 3116,
+        "comCoordenadaPublicavel": 3116
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Solicitação de plantio de árvore (Planta+Rio)",
+        "idTipo": "682",
+        "idSubtipo": "2522",
+        "total": 4610,
+        "comCoordenadaValida": 3036,
+        "comCoordenadaPublicavel": 3036
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Limpeza de papeleira, contêiner e caçamba da COMLURB",
+        "idTipo": "1666",
+        "idSubtipo": "2989",
+        "total": 4142,
+        "comCoordenadaValida": 2759,
+        "comCoordenadaPublicavel": 2759
+      },
+      {
+        "tipo": "Diversos - Comlurb",
+        "subtipo": "Limpeza urbana",
+        "idTipo": "1042",
+        "idSubtipo": "1360",
+        "total": 3880,
+        "comCoordenadaValida": 2331,
+        "comCoordenadaPublicavel": 2331
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito em amarelo piscante",
+        "idTipo": "11",
+        "idSubtipo": "166",
+        "total": 3551,
+        "comCoordenadaValida": 2042,
+        "comCoordenadaPublicavel": 2042
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Manutenção de sinalização gráfica vertical viária",
+        "idTipo": "16",
+        "idSubtipo": "220",
+        "total": 3370,
+        "comCoordenadaValida": 1881,
+        "comCoordenadaPublicavel": 1881
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Retirada de árvore caída",
+        "idTipo": "280",
+        "idSubtipo": "5190",
+        "total": 3365,
+        "comCoordenadaValida": 1979,
+        "comCoordenadaPublicavel": 1979
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "subtipo": "Notificação ao proprietário para limpeza de resíduos em terreno baldio",
+        "idTipo": "288",
+        "idSubtipo": "1292",
+        "total": 3349,
+        "comCoordenadaValida": 1822,
+        "comCoordenadaPublicavel": 1822
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco em calçada de Pedra Portuguesa",
+        "idTipo": "8",
+        "idSubtipo": "5654",
+        "total": 2853,
+        "comCoordenadaValida": 2174,
+        "comCoordenadaPublicavel": 2174
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de Manilha/Galeria de Águas Pluviais - Interno",
+        "idTipo": "8",
+        "idSubtipo": "5953",
+        "total": 2660,
+        "comCoordenadaValida": 1653,
+        "comCoordenadaPublicavel": 1653
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reinstalação de ponto de luz",
+        "idTipo": "1",
+        "idSubtipo": "40",
+        "total": 2285,
+        "comCoordenadaValida": 1293,
+        "comCoordenadaPublicavel": 1293
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito amassado, ausente ou virado",
+        "idTipo": "11",
+        "idSubtipo": "3140",
+        "total": 2203,
+        "comCoordenadaValida": 1267,
+        "comCoordenadaPublicavel": 1267
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste caído ou em risco de queda",
+        "idTipo": "1",
+        "idSubtipo": "24",
+        "total": 2144,
+        "comCoordenadaValida": 1201,
+        "comCoordenadaPublicavel": 1201
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de obras de concessionárias de serviços públicos",
+        "idTipo": "22",
+        "idSubtipo": "116",
+        "total": 2053,
+        "comCoordenadaValida": 1298,
+        "comCoordenadaPublicavel": 1298
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito travado",
+        "idTipo": "11",
+        "idSubtipo": "186",
+        "total": 2011,
+        "comCoordenadaValida": 1137,
+        "comCoordenadaPublicavel": 1137
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de fechamento de via pública",
+        "idTipo": "22",
+        "idSubtipo": "5874",
+        "total": 1575,
+        "comCoordenadaValida": 774,
+        "comCoordenadaPublicavel": 774
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Manutenção de sinalização gráfica horizontal viária",
+        "idTipo": "16",
+        "idSubtipo": "216",
+        "total": 1572,
+        "comCoordenadaValida": 917,
+        "comCoordenadaPublicavel": 917
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Limpeza de vala de drenagem",
+        "idTipo": "9",
+        "idSubtipo": "106",
+        "total": 1540,
+        "comCoordenadaValida": 952,
+        "comCoordenadaPublicavel": 952
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Avaliação para instalação e/ou retirada de papeleira",
+        "idTipo": "1666",
+        "idSubtipo": "2103",
+        "total": 1540,
+        "comCoordenadaValida": 1034,
+        "comCoordenadaPublicavel": 1034
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de asfalto com afundamento",
+        "idTipo": "8",
+        "idSubtipo": "5885",
+        "total": 1453,
+        "comCoordenadaValida": 906,
+        "comCoordenadaPublicavel": 906
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo em equipamentos de poste de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "5800",
+        "total": 1450,
+        "comCoordenadaValida": 866,
+        "comCoordenadaPublicavel": 866
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de tampão ou poste danificado ou fora de prumo",
+        "idTipo": "1",
+        "idSubtipo": "5802",
+        "total": 1414,
+        "comCoordenadaValida": 823,
+        "comCoordenadaPublicavel": 823
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de animais mortos em via pública",
+        "idTipo": "1043",
+        "idSubtipo": "2988",
+        "total": 1391,
+        "comCoordenadaValida": 812,
+        "comCoordenadaPublicavel": 812
+      },
+      {
+        "tipo": "Conservação de vias",
+        "subtipo": "Conservação de vias",
+        "idTipo": "1454",
+        "idSubtipo": "4973",
+        "total": 1373,
+        "comCoordenadaValida": 775,
+        "comCoordenadaPublicavel": 775
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "subtipo": "Manutenção de mobiliário, brinquedos e equipamentos esportivos em praças e parques públicos",
+        "idTipo": "1661",
+        "idSubtipo": "1363",
+        "total": 1279,
+        "comCoordenadaValida": 516,
+        "comCoordenadaPublicavel": 516
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Remoção de toco e raiz (destoca)",
+        "idTipo": "280",
+        "idSubtipo": "1322",
+        "total": 1277,
+        "comCoordenadaValida": 840,
+        "comCoordenadaPublicavel": 840
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Poda e remoção de árvore",
+        "idTipo": "280",
+        "idSubtipo": "4918",
+        "total": 1270,
+        "comCoordenadaValida": 819,
+        "comCoordenadaPublicavel": 819
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Coleta domiciliar",
+        "idTipo": "1041",
+        "idSubtipo": "6107",
+        "total": 1125,
+        "comCoordenadaValida": 654,
+        "comCoordenadaPublicavel": 654
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Limpeza de ruas e avenidas",
+        "idTipo": "1043",
+        "idSubtipo": "3413",
+        "total": 1123,
+        "comCoordenadaValida": 727,
+        "comCoordenadaPublicavel": 727
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Reparo de calçada danificada por raiz",
+        "idTipo": "280",
+        "idSubtipo": "1324",
+        "total": 1079,
+        "comCoordenadaValida": 772,
+        "comCoordenadaPublicavel": 772
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação Pública - Implantação",
+        "idTipo": "1",
+        "idSubtipo": "5823",
+        "total": 1060,
+        "comCoordenadaValida": 585,
+        "comCoordenadaPublicavel": 585
+      },
+      {
+        "tipo": "Limpeza de margens de rios",
+        "subtipo": "Limpeza de margens de rios",
+        "idTipo": "1667",
+        "idSubtipo": "1289",
+        "total": 992,
+        "comCoordenadaValida": 464,
+        "comCoordenadaPublicavel": 464
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito acendendo mais de uma cor ou com conflito de cores",
+        "idTipo": "11",
+        "idSubtipo": "160",
+        "total": 904,
+        "comCoordenadaValida": 534,
+        "comCoordenadaPublicavel": 534
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Programação de sinal de trânsito  - revisão",
+        "idTipo": "11",
+        "idSubtipo": "5824",
+        "total": 868,
+        "comCoordenadaValida": 547,
+        "comCoordenadaPublicavel": 547
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "subtipo": "Frequência irregular de coleta seletiva",
+        "idTipo": "946",
+        "idSubtipo": "3009",
+        "total": 712,
+        "comCoordenadaValida": 502,
+        "comCoordenadaPublicavel": 502
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em deslizamento de barreira, encosta e talude",
+        "idTipo": "851",
+        "idSubtipo": "481",
+        "total": 685,
+        "comCoordenadaValida": 327,
+        "comCoordenadaPublicavel": 327
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação, remoção e manutenção de placa com nome de rua",
+        "idTipo": "10",
+        "idSubtipo": "144",
+        "total": 658,
+        "comCoordenadaValida": 339,
+        "comCoordenadaPublicavel": 339
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "subtipo": "Retirada de caçamba particular cheia",
+        "idTipo": "288",
+        "idSubtipo": "2992",
+        "total": 586,
+        "comCoordenadaValida": 417,
+        "comCoordenadaPublicavel": 417
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em ameaça de deslizamento de barreira, encosta e talude",
+        "idTipo": "851",
+        "idSubtipo": "2809",
+        "total": 557,
+        "comCoordenadaValida": 300,
+        "comCoordenadaPublicavel": 300
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária fora de posição",
+        "idTipo": "1",
+        "idSubtipo": "332",
+        "total": 553,
+        "comCoordenadaValida": 325,
+        "comCoordenadaPublicavel": 325
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de tampão de sinal de trânsito quebrado ou ausente e de cabos expostos de sinal de transito",
+        "idTipo": "11",
+        "idSubtipo": "192",
+        "total": 484,
+        "comCoordenadaValida": 322,
+        "comCoordenadaPublicavel": 322
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação e manutenção de placas de identificação de rua",
+        "idTipo": "22",
+        "idSubtipo": "112",
+        "total": 474,
+        "comCoordenadaValida": 296,
+        "comCoordenadaPublicavel": 296
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste ou tampão da Rioluz dando choque",
+        "idTipo": "1",
+        "idSubtipo": "5801",
+        "total": 473,
+        "comCoordenadaValida": 288,
+        "comCoordenadaPublicavel": 288
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo em gradis e guarda-corpo de viadutos e pontes",
+        "idTipo": "22",
+        "idSubtipo": "120",
+        "total": 471,
+        "comCoordenadaValida": 193,
+        "comCoordenadaPublicavel": 193
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação Pública - Reformulação",
+        "idTipo": "1",
+        "idSubtipo": "5822",
+        "total": 455,
+        "comCoordenadaValida": 285,
+        "comCoordenadaPublicavel": 285
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação, manutenção ou remoção de abrigo de ônibus",
+        "idTipo": "10",
+        "idSubtipo": "132",
+        "total": 422,
+        "comCoordenadaValida": 270,
+        "comCoordenadaPublicavel": 270
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização dos serviços em rede de esgoto realizados pela Zona Oeste Mais Saneamento",
+        "idTipo": "9",
+        "idSubtipo": "2899",
+        "total": 313,
+        "comCoordenadaValida": 151,
+        "comCoordenadaPublicavel": 151
+      },
+      {
+        "tipo": "Limpeza de praias",
+        "subtipo": "Limpeza de praias",
+        "idTipo": "1051",
+        "idSubtipo": "1280",
+        "total": 301,
+        "comCoordenadaValida": 165,
+        "comCoordenadaPublicavel": 165
+      },
+      {
+        "tipo": "Papeleira",
+        "subtipo": "Instalação e/ou retirada de papeleira",
+        "idTipo": "276",
+        "idSubtipo": "6424",
+        "total": 301,
+        "comCoordenadaValida": 220,
+        "comCoordenadaPublicavel": 220
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Abrigo de ônibus - Instalação",
+        "idTipo": "10",
+        "idSubtipo": "5870",
+        "total": 297,
+        "comCoordenadaValida": 140,
+        "comCoordenadaPublicavel": 140
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo de rampa de acesso em vias públicas",
+        "idTipo": "22",
+        "idSubtipo": "122",
+        "total": 280,
+        "comCoordenadaValida": 161,
+        "comCoordenadaPublicavel": 161
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical - implantação",
+        "idTipo": "16",
+        "idSubtipo": "5153",
+        "total": 271,
+        "comCoordenadaValida": 157,
+        "comCoordenadaPublicavel": 157
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de relógio digital",
+        "idTipo": "10",
+        "idSubtipo": "142",
+        "total": 262,
+        "comCoordenadaValida": 165,
+        "comCoordenadaPublicavel": 165
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Operação Caça Fios e furto de equipamentos",
+        "idTipo": "1176",
+        "idSubtipo": "5771",
+        "total": 259,
+        "comCoordenadaValida": 159,
+        "comCoordenadaPublicavel": 159
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização de drenagem irregular",
+        "idTipo": "9",
+        "idSubtipo": "2632",
+        "total": 245,
+        "comCoordenadaValida": 164,
+        "comCoordenadaPublicavel": 164
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Reparação pós-destoca",
+        "idTipo": "280",
+        "idSubtipo": "1323",
+        "total": 226,
+        "comCoordenadaValida": 172,
+        "comCoordenadaPublicavel": 172
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Pinturas de sinalização no pavimento das ruas",
+        "idTipo": "16",
+        "idSubtipo": "5830",
+        "total": 192,
+        "comCoordenadaValida": 115,
+        "comCoordenadaPublicavel": 115
+      },
+      {
+        "tipo": "Calçadas",
+        "subtipo": "Conservação de calçadas",
+        "idTipo": "1402",
+        "idSubtipo": "4844",
+        "total": 189,
+        "comCoordenadaValida": 95,
+        "comCoordenadaPublicavel": 95
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de bloco de lâmpadas apagadas ",
+        "idTipo": "1",
+        "idSubtipo": "10",
+        "total": 186,
+        "comCoordenadaValida": 43,
+        "comCoordenadaPublicavel": 43
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "subtipo": "Coleta seletiva",
+        "idTipo": "946",
+        "idSubtipo": "3410",
+        "total": 182,
+        "comCoordenadaValida": 106,
+        "comCoordenadaPublicavel": 106
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Programação",
+        "idTipo": "1013",
+        "idSubtipo": "3332",
+        "total": 176,
+        "comCoordenadaValida": 105,
+        "comCoordenadaPublicavel": 105
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Solicitação de reforma de jardins de praças ou de canteiros centrais",
+        "idTipo": "686",
+        "idSubtipo": "2531",
+        "total": 171,
+        "comCoordenadaValida": 84,
+        "comCoordenadaPublicavel": 84
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Solicitação para implantação de canteiros e dispositivos especiais",
+        "idTipo": "22",
+        "idSubtipo": "3030",
+        "total": 168,
+        "comCoordenadaValida": 14,
+        "comCoordenadaPublicavel": 14
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Implantação",
+        "idTipo": "1013",
+        "idSubtipo": "3329",
+        "total": 158,
+        "comCoordenadaValida": 82,
+        "comCoordenadaPublicavel": 82
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Horizontal - implantação",
+        "idTipo": "16",
+        "idSubtipo": "5152",
+        "total": 150,
+        "comCoordenadaValida": 90,
+        "comCoordenadaPublicavel": 90
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Manutenção",
+        "idTipo": "1013",
+        "idSubtipo": "3331",
+        "total": 146,
+        "comCoordenadaValida": 77,
+        "comCoordenadaPublicavel": 77
+      },
+      {
+        "tipo": "Parques e jardins",
+        "subtipo": "Parques e jardins",
+        "idTipo": "1447",
+        "idSubtipo": "4963",
+        "total": 140,
+        "comCoordenadaValida": 69,
+        "comCoordenadaPublicavel": 69
+      },
+      {
+        "tipo": "Parques",
+        "subtipo": "Conservação de praças e parques municipais",
+        "idTipo": "282",
+        "idSubtipo": "6144",
+        "total": 137,
+        "comCoordenadaValida": 66,
+        "comCoordenadaPublicavel": 66
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Renivelamento de tampão e grelha",
+        "idTipo": "8",
+        "idSubtipo": "5886",
+        "total": 136,
+        "comCoordenadaValida": 87,
+        "comCoordenadaPublicavel": 87
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Implantação - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3312",
+        "total": 124,
+        "comCoordenadaValida": 66,
+        "comCoordenadaPublicavel": 66
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Implantação de equipamentos de lazer em parques, praças e áreas verdes da cidade",
+        "idTipo": "686",
+        "idSubtipo": "2532",
+        "total": 114,
+        "comCoordenadaValida": 55,
+        "comCoordenadaPublicavel": 55
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de danos à arborização urbana",
+        "idTipo": "682",
+        "idSubtipo": "6437",
+        "total": 102,
+        "comCoordenadaValida": 74,
+        "comCoordenadaPublicavel": 74
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação de rampa de acesso em vias públicas",
+        "idTipo": "22",
+        "idSubtipo": "6123",
+        "total": 97,
+        "comCoordenadaValida": 70,
+        "comCoordenadaPublicavel": 70
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "subtipo": "Conservação e manutenção de monumentos e chafarizes",
+        "idTipo": "497",
+        "idSubtipo": "2082",
+        "total": 96,
+        "comCoordenadaValida": 43,
+        "comCoordenadaPublicavel": 43
+      },
+      {
+        "tipo": "Recapeamento asfáltico",
+        "subtipo": "Recapeamentos e capeamentos asfálticos",
+        "idTipo": "1409",
+        "idSubtipo": "4859",
+        "total": 94,
+        "comCoordenadaValida": 54,
+        "comCoordenadaPublicavel": 54
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Placas de trânsito",
+        "idTipo": "16",
+        "idSubtipo": "5828",
+        "total": 94,
+        "comCoordenadaValida": 45,
+        "comCoordenadaPublicavel": 45
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação de rampa - Seconserva",
+        "idTipo": "22",
+        "idSubtipo": "6124",
+        "total": 85,
+        "comCoordenadaValida": 42,
+        "comCoordenadaPublicavel": 42
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de plantio recente de árvore em vias públicas",
+        "idTipo": "682",
+        "idSubtipo": "2523",
+        "total": 83,
+        "comCoordenadaValida": 60,
+        "comCoordenadaPublicavel": 60
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Adequação - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3315",
+        "total": 83,
+        "comCoordenadaValida": 35,
+        "comCoordenadaPublicavel": 35
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical e Horizontal",
+        "idTipo": "16",
+        "idSubtipo": "3328",
+        "total": 83,
+        "comCoordenadaValida": 48,
+        "comCoordenadaPublicavel": 48
+      },
+      {
+        "tipo": "Calçadas",
+        "subtipo": "Posturas Municipais - obstáculos na calçada",
+        "idTipo": "1402",
+        "idSubtipo": "4843",
+        "total": 78,
+        "comCoordenadaValida": 33,
+        "comCoordenadaPublicavel": 33
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Reinstalação de ponto de luz",
+        "idTipo": "1176",
+        "idSubtipo": "4908",
+        "total": 76,
+        "comCoordenadaValida": 44,
+        "comCoordenadaPublicavel": 44
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em ameaça de rolamento de pedra",
+        "idTipo": "851",
+        "idSubtipo": "488",
+        "total": 71,
+        "comCoordenadaValida": 49,
+        "comCoordenadaPublicavel": 49
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Lâmpada apagada",
+        "idTipo": "1176",
+        "idSubtipo": "3958",
+        "total": 68,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Sinalização - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3316",
+        "total": 67,
+        "comCoordenadaValida": 40,
+        "comCoordenadaPublicavel": 40
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Requerimento para instalação de sinal de trânsito",
+        "idTipo": "11",
+        "idSubtipo": "194",
+        "total": 61,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical - manutenção",
+        "idTipo": "16",
+        "idSubtipo": "3324",
+        "total": 60,
+        "comCoordenadaValida": 31,
+        "comCoordenadaPublicavel": 31
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Implantação de praças",
+        "idTipo": "686",
+        "idSubtipo": "2530",
+        "total": 57,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Retirada - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3313",
+        "total": 57,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Enchentes e saneamento",
+        "subtipo": "Enchentes e saneamento",
+        "idTipo": "1453",
+        "idSubtipo": "4970",
+        "total": 55,
+        "comCoordenadaValida": 28,
+        "comCoordenadaPublicavel": 28
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Horizontal - manutenção",
+        "idTipo": "16",
+        "idSubtipo": "3326",
+        "total": 51,
+        "comCoordenadaValida": 33,
+        "comCoordenadaPublicavel": 33
+      },
+      {
+        "tipo": "Conservação de vias",
+        "subtipo": "Conservação de ciclovias",
+        "idTipo": "1454",
+        "idSubtipo": "80",
+        "total": 48,
+        "comCoordenadaValida": 22,
+        "comCoordenadaPublicavel": 22
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de árvore plantada em local irregular",
+        "idTipo": "682",
+        "idSubtipo": "2525",
+        "total": 45,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em escavação ou aterro irregular",
+        "idTipo": "851",
+        "idSubtipo": "492",
+        "total": 38,
+        "comCoordenadaValida": 22,
+        "comCoordenadaPublicavel": 22
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "4971",
+        "total": 38,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Mesas e cadeiras nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3398",
+        "total": 36,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo de píer de madeira",
+        "idTipo": "22",
+        "idSubtipo": "118",
+        "total": 33,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em rolamento de pedra",
+        "idTipo": "851",
+        "idSubtipo": "487",
+        "total": 31,
+        "comCoordenadaValida": 12,
+        "comCoordenadaPublicavel": 12
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Lâmpada acesa de dia",
+        "idTipo": "1176",
+        "idSubtipo": "3957",
+        "total": 28,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Solicitação de plantio de árvore em área pública - Finalização",
+        "idTipo": "682",
+        "idSubtipo": "6397",
+        "total": 27,
+        "comCoordenadaValida": 17,
+        "comCoordenadaPublicavel": 17
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação de banheiros públicos",
+        "idTipo": "10",
+        "idSubtipo": "146",
+        "total": 25,
+        "comCoordenadaValida": 17,
+        "comCoordenadaPublicavel": 17
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de banheiros públicos",
+        "idTipo": "10",
+        "idSubtipo": "148",
+        "total": 23,
+        "comCoordenadaValida": 8,
+        "comCoordenadaPublicavel": 8
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Fiscalização de bens adotados",
+        "idTipo": "686",
+        "idSubtipo": "2536",
+        "total": 19,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Reforma e recuperação de obras de drenagem",
+        "idTipo": "9",
+        "idSubtipo": "6443",
+        "total": 19,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Avaliação para remoção ou adequação de quebra-molas existente",
+        "idTipo": "16",
+        "idSubtipo": "5829",
+        "total": 17,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de bicicletas do sistema Bike Rio",
+        "idTipo": "10",
+        "idSubtipo": "5070",
+        "total": 16,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste danificado",
+        "idTipo": "1",
+        "idSubtipo": "22",
+        "total": 15,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Implantação de Iluminação Pública",
+        "idTipo": "1",
+        "idSubtipo": "44",
+        "total": 15,
+        "comCoordenadaValida": 12,
+        "comCoordenadaPublicavel": 12
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Recurso de notificação e intimação emitidas pela Rio-Águas",
+        "idTipo": "9",
+        "idSubtipo": "2621",
+        "total": 13,
+        "comCoordenadaValida": 6,
+        "comCoordenadaPublicavel": 6
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Luminária fora de posição",
+        "idTipo": "1176",
+        "idSubtipo": "3979",
+        "total": 13,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "subtipo": "Tapa-Buraco",
+        "idTipo": "1410",
+        "idSubtipo": "4860",
+        "total": 13,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "subtipo": "Deformação no pavimento",
+        "idTipo": "1410",
+        "idSubtipo": "4861",
+        "total": 13,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "subtipo": "Conservação de monumentos e chafarizes",
+        "idTipo": "497",
+        "idSubtipo": "6145",
+        "total": 11,
+        "comCoordenadaValida": 5,
+        "comCoordenadaPublicavel": 5
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de rede partida",
+        "idTipo": "1",
+        "idSubtipo": "38",
+        "total": 10,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Ciclovias",
+        "idTipo": "705",
+        "idSubtipo": "4806",
+        "total": 10,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Reparos de sistema de drenagem",
+        "idTipo": "1407",
+        "idSubtipo": "4856",
+        "total": 10,
+        "comCoordenadaValida": 5,
+        "comCoordenadaPublicavel": 5
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de tampão ou caixa de luz dando choque",
+        "idTipo": "1",
+        "idSubtipo": "30",
+        "total": 9,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Desobstrução de bueiros (após vistoria da SMS)",
+        "idTipo": "9",
+        "idSubtipo": "3214",
+        "total": 9,
+        "comCoordenadaValida": 6,
+        "comCoordenadaPublicavel": 6
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "subtipo": "Árvores - Plantio",
+        "idTipo": "1078",
+        "idSubtipo": "3486",
+        "total": 9,
+        "comCoordenadaValida": 3,
+        "comCoordenadaPublicavel": 3
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "subtipo": "Dragagem de rios e canais",
+        "idTipo": "1163",
+        "idSubtipo": "3926",
+        "total": 9,
+        "comCoordenadaValida": 8,
+        "comCoordenadaPublicavel": 8
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Poste danificado",
+        "idTipo": "1176",
+        "idSubtipo": "3980",
+        "total": 9,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Limpeza de GAP - caixas de ralos e praças de visita",
+        "idTipo": "1407",
+        "idSubtipo": "4855",
+        "total": 8,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Instalação de bicicletário",
+        "idTipo": "705",
+        "idSubtipo": "2561",
+        "total": 7,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de bloco de lâmpadas acesas durante o dia",
+        "idTipo": "1",
+        "idSubtipo": "14",
+        "total": 5,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de lâmpada piscando",
+        "idTipo": "1",
+        "idSubtipo": "20",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Verificação de água parada em logradouro público (após vistoria da SMS)",
+        "idTipo": "8",
+        "idSubtipo": "3213",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Mercadorias nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3397",
+        "total": 5,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Equipamentos de praças",
+        "subtipo": "Equipamentos de praças - FPJ",
+        "idTipo": "1082",
+        "idSubtipo": "3494",
+        "total": 5,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de Bloco de lâmpadas Piscando",
+        "idTipo": "1",
+        "idSubtipo": "5662",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco em calçadas de túneis e viadutos",
+        "idTipo": "8",
+        "idSubtipo": "92",
+        "total": 5,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária danificada",
+        "idTipo": "1",
+        "idSubtipo": "34",
+        "total": 4,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "subtipo": "Vistoria para manutenção - rios e canais",
+        "idTipo": "1163",
+        "idSubtipo": "3929",
+        "total": 4,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Revisão de lâmpadas apagadas",
+        "idTipo": "1176",
+        "idSubtipo": "3973",
+        "total": 4,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "subtipo": "Árvores - assuntos gerais da FPJ",
+        "idTipo": "1078",
+        "idSubtipo": "3488",
+        "total": 3,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de grupos de sinal de trânsito conflitantes",
+        "idTipo": "11",
+        "idSubtipo": "180",
+        "total": 2,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Solicitação de planejamento e construção de ciclovias",
+        "idTipo": "705",
+        "idSubtipo": "2559",
+        "total": 2,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Rede partida",
+        "idTipo": "1176",
+        "idSubtipo": "3970",
+        "total": 2,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Reposição de grelhas e tampões GAP",
+        "idTipo": "1407",
+        "idSubtipo": "4853",
+        "total": 2,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de comando ou caixa aérea em poste",
+        "idTipo": "1",
+        "idSubtipo": "52",
+        "total": 2,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Vistoria de ciclovia",
+        "idTipo": "705",
+        "idSubtipo": "2560",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária pendurada",
+        "idTipo": "1",
+        "idSubtipo": "32",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste fora de prumo",
+        "idTipo": "1",
+        "idSubtipo": "323",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Localização",
+        "idTipo": "1013",
+        "idSubtipo": "3330",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Modernização",
+        "idTipo": "1013",
+        "idSubtipo": "3333",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Conserto de veículos nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3396",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Encostas",
+        "subtipo": "Muros de contenção / arrimo",
+        "idTipo": "1066",
+        "idSubtipo": "3447",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Jardins - FPJ",
+        "subtipo": "Jardins - FPJ",
+        "idTipo": "1080",
+        "idSubtipo": "3491",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Rede desnivelada",
+        "idTipo": "1176",
+        "idSubtipo": "3967",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Timer desregulado - RIOLUZ",
+        "idTipo": "1176",
+        "idSubtipo": "3968",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Instalação de temporizador de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "48",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Renivelamento de tampões",
+        "idTipo": "1407",
+        "idSubtipo": "4854",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de Transformador",
+        "idTipo": "1",
+        "idSubtipo": "50",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco, deformação ou afundamento na pista da Transcarioca (calha dedicada e faixa compartilhada do BRT)",
+        "idTipo": "8",
+        "idSubtipo": "5704",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      }
+    ],
+    "porBairro": [
+      {
+        "bairro": "Campo Grande",
+        "total": 47967,
+        "comCoordenadaValida": 24492,
+        "comCoordenadaPublicavel": 24492,
+        "semCoordenadaValida": 23475,
+        "semCoordenadaPublicavel": 23475
+      },
+      {
+        "bairro": "Tijuca",
+        "total": 22705,
+        "comCoordenadaValida": 17455,
+        "comCoordenadaPublicavel": 17455,
+        "semCoordenadaValida": 5250,
+        "semCoordenadaPublicavel": 5250
+      },
+      {
+        "bairro": "Centro",
+        "total": 20466,
+        "comCoordenadaValida": 14583,
+        "comCoordenadaPublicavel": 14583,
+        "semCoordenadaValida": 5883,
+        "semCoordenadaPublicavel": 5883
+      },
+      {
+        "bairro": "Barra da Tijuca",
+        "total": 19678,
+        "comCoordenadaValida": 13301,
+        "comCoordenadaPublicavel": 13301,
+        "semCoordenadaValida": 6377,
+        "semCoordenadaPublicavel": 6377
+      },
+      {
+        "bairro": "Bangu",
+        "total": 18863,
+        "comCoordenadaValida": 9843,
+        "comCoordenadaPublicavel": 9843,
+        "semCoordenadaValida": 9020,
+        "semCoordenadaPublicavel": 9020
+      },
+      {
+        "bairro": "Santa Cruz",
+        "total": 18557,
+        "comCoordenadaValida": 7747,
+        "comCoordenadaPublicavel": 7747,
+        "semCoordenadaValida": 10810,
+        "semCoordenadaPublicavel": 10810
+      },
+      {
+        "bairro": "Copacabana",
+        "total": 18516,
+        "comCoordenadaValida": 16012,
+        "comCoordenadaPublicavel": 16012,
+        "semCoordenadaValida": 2504,
+        "semCoordenadaPublicavel": 2504
+      },
+      {
+        "bairro": "Recreio dos Bandeirantes",
+        "total": 17912,
+        "comCoordenadaValida": 11666,
+        "comCoordenadaPublicavel": 11666,
+        "semCoordenadaValida": 6246,
+        "semCoordenadaPublicavel": 6246
+      },
+      {
+        "bairro": "Realengo",
+        "total": 15998,
+        "comCoordenadaValida": 9158,
+        "comCoordenadaPublicavel": 9158,
+        "semCoordenadaValida": 6840,
+        "semCoordenadaPublicavel": 6840
+      },
+      {
+        "bairro": "Taquara",
+        "total": 14571,
+        "comCoordenadaValida": 9541,
+        "comCoordenadaPublicavel": 9541,
+        "semCoordenadaValida": 5030,
+        "semCoordenadaPublicavel": 5030
+      },
+      {
+        "bairro": "Botafogo",
+        "total": 14029,
+        "comCoordenadaValida": 11507,
+        "comCoordenadaPublicavel": 11507,
+        "semCoordenadaValida": 2522,
+        "semCoordenadaPublicavel": 2522
+      },
+      {
+        "bairro": "Guaratiba",
+        "total": 11819,
+        "comCoordenadaValida": 5361,
+        "comCoordenadaPublicavel": 5361,
+        "semCoordenadaValida": 6458,
+        "semCoordenadaPublicavel": 6458
+      },
+      {
+        "bairro": "Vila Isabel",
+        "total": 11095,
+        "comCoordenadaValida": 7578,
+        "comCoordenadaPublicavel": 7578,
+        "semCoordenadaValida": 3517,
+        "semCoordenadaPublicavel": 3517
+      },
+      {
+        "bairro": "Sepetiba",
+        "total": 10311,
+        "comCoordenadaValida": 4379,
+        "comCoordenadaPublicavel": 4379,
+        "semCoordenadaValida": 5932,
+        "semCoordenadaPublicavel": 5932
+      },
+      {
+        "bairro": "Jacarepaguá",
+        "total": 9485,
+        "comCoordenadaValida": 5457,
+        "comCoordenadaPublicavel": 5457,
+        "semCoordenadaValida": 4028,
+        "semCoordenadaPublicavel": 4028
+      },
+      {
+        "bairro": "Irajá",
+        "total": 9426,
+        "comCoordenadaValida": 5329,
+        "comCoordenadaPublicavel": 5329,
+        "semCoordenadaValida": 4097,
+        "semCoordenadaPublicavel": 4097
+      },
+      {
+        "bairro": "Ipanema",
+        "total": 9218,
+        "comCoordenadaValida": 7633,
+        "comCoordenadaPublicavel": 7633,
+        "semCoordenadaValida": 1585,
+        "semCoordenadaPublicavel": 1585
+      },
+      {
+        "bairro": "Méier",
+        "total": 9127,
+        "comCoordenadaValida": 6628,
+        "comCoordenadaPublicavel": 6628,
+        "semCoordenadaValida": 2499,
+        "semCoordenadaPublicavel": 2499
+      },
+      {
+        "bairro": "Freguesia (Jacarepaguá)",
+        "total": 8753,
+        "comCoordenadaValida": 6045,
+        "comCoordenadaPublicavel": 6045,
+        "semCoordenadaValida": 2708,
+        "semCoordenadaPublicavel": 2708
+      },
+      {
+        "bairro": "Paciência",
+        "total": 7854,
+        "comCoordenadaValida": 2983,
+        "comCoordenadaPublicavel": 2983,
+        "semCoordenadaValida": 4871,
+        "semCoordenadaPublicavel": 4871
+      },
+      {
+        "bairro": "Piedade",
+        "total": 7753,
+        "comCoordenadaValida": 5475,
+        "comCoordenadaPublicavel": 5475,
+        "semCoordenadaValida": 2278,
+        "semCoordenadaPublicavel": 2278
+      },
+      {
+        "bairro": "Vila Valqueire",
+        "total": 7260,
+        "comCoordenadaValida": 4911,
+        "comCoordenadaPublicavel": 4911,
+        "semCoordenadaValida": 2349,
+        "semCoordenadaPublicavel": 2349
+      },
+      {
+        "bairro": "Bento Ribeiro",
+        "total": 7248,
+        "comCoordenadaValida": 4478,
+        "comCoordenadaPublicavel": 4478,
+        "semCoordenadaValida": 2770,
+        "semCoordenadaPublicavel": 2770
+      },
+      {
+        "bairro": "Cachambi",
+        "total": 7221,
+        "comCoordenadaValida": 4958,
+        "comCoordenadaPublicavel": 4958,
+        "semCoordenadaValida": 2263,
+        "semCoordenadaPublicavel": 2263
+      },
+      {
+        "bairro": "Engenho Novo",
+        "total": 7098,
+        "comCoordenadaValida": 5009,
+        "comCoordenadaPublicavel": 5009,
+        "semCoordenadaValida": 2089,
+        "semCoordenadaPublicavel": 2089
+      },
+      {
+        "bairro": "Engenho de Dentro",
+        "total": 6726,
+        "comCoordenadaValida": 4875,
+        "comCoordenadaPublicavel": 4875,
+        "semCoordenadaValida": 1851,
+        "semCoordenadaPublicavel": 1851
+      },
+      {
+        "bairro": "Ramos",
+        "total": 6577,
+        "comCoordenadaValida": 4514,
+        "comCoordenadaPublicavel": 4514,
+        "semCoordenadaValida": 2063,
+        "semCoordenadaPublicavel": 2063
+      },
+      {
+        "bairro": "Cosmos",
+        "total": 6500,
+        "comCoordenadaValida": 2659,
+        "comCoordenadaPublicavel": 2659,
+        "semCoordenadaValida": 3841,
+        "semCoordenadaPublicavel": 3841
+      },
+      {
+        "bairro": "Madureira",
+        "total": 6306,
+        "comCoordenadaValida": 4162,
+        "comCoordenadaPublicavel": 4162,
+        "semCoordenadaValida": 2144,
+        "semCoordenadaPublicavel": 2144
+      },
+      {
+        "bairro": "Marechal Hermes",
+        "total": 6053,
+        "comCoordenadaValida": 3916,
+        "comCoordenadaPublicavel": 3916,
+        "semCoordenadaValida": 2137,
+        "semCoordenadaPublicavel": 2137
+      },
+      {
+        "bairro": "Grajaú",
+        "total": 5956,
+        "comCoordenadaValida": 4284,
+        "comCoordenadaPublicavel": 4284,
+        "semCoordenadaValida": 1672,
+        "semCoordenadaPublicavel": 1672
+      },
+      {
+        "bairro": "Pavuna",
+        "total": 5899,
+        "comCoordenadaValida": 2750,
+        "comCoordenadaPublicavel": 2750,
+        "semCoordenadaValida": 3149,
+        "semCoordenadaPublicavel": 3149
+      },
+      {
+        "bairro": "Padre Miguel",
+        "total": 5886,
+        "comCoordenadaValida": 3062,
+        "comCoordenadaPublicavel": 3062,
+        "semCoordenadaValida": 2824,
+        "semCoordenadaPublicavel": 2824
+      },
+      {
+        "bairro": "Jardim Guanabara",
+        "total": 5881,
+        "comCoordenadaValida": 3592,
+        "comCoordenadaPublicavel": 3592,
+        "semCoordenadaValida": 2289,
+        "semCoordenadaPublicavel": 2289
+      },
+      {
+        "bairro": "Leblon",
+        "total": 5872,
+        "comCoordenadaValida": 4525,
+        "comCoordenadaPublicavel": 4525,
+        "semCoordenadaValida": 1347,
+        "semCoordenadaPublicavel": 1347
+      },
+      {
+        "bairro": "Flamengo",
+        "total": 5795,
+        "comCoordenadaValida": 4965,
+        "comCoordenadaPublicavel": 4965,
+        "semCoordenadaValida": 830,
+        "semCoordenadaPublicavel": 830
+      },
+      {
+        "bairro": "Andaraí",
+        "total": 5539,
+        "comCoordenadaValida": 4217,
+        "comCoordenadaPublicavel": 4217,
+        "semCoordenadaValida": 1322,
+        "semCoordenadaPublicavel": 1322
+      },
+      {
+        "bairro": "Penha",
+        "total": 5494,
+        "comCoordenadaValida": 3535,
+        "comCoordenadaPublicavel": 3535,
+        "semCoordenadaValida": 1959,
+        "semCoordenadaPublicavel": 1959
+      },
+      {
+        "bairro": "Praça Seca",
+        "total": 5459,
+        "comCoordenadaValida": 3713,
+        "comCoordenadaPublicavel": 3713,
+        "semCoordenadaValida": 1746,
+        "semCoordenadaPublicavel": 1746
+      },
+      {
+        "bairro": "Pechincha",
+        "total": 5301,
+        "comCoordenadaValida": 3893,
+        "comCoordenadaPublicavel": 3893,
+        "semCoordenadaValida": 1408,
+        "semCoordenadaPublicavel": 1408
+      },
+      {
+        "bairro": "Laranjeiras",
+        "total": 5215,
+        "comCoordenadaValida": 4147,
+        "comCoordenadaPublicavel": 4147,
+        "semCoordenadaValida": 1068,
+        "semCoordenadaPublicavel": 1068
+      },
+      {
+        "bairro": "Imperial de São Cristóvão",
+        "total": 5090,
+        "comCoordenadaValida": 2867,
+        "comCoordenadaPublicavel": 2867,
+        "semCoordenadaValida": 2223,
+        "semCoordenadaPublicavel": 2223
+      },
+      {
+        "bairro": "Olaria",
+        "total": 5053,
+        "comCoordenadaValida": 3026,
+        "comCoordenadaPublicavel": 3026,
+        "semCoordenadaValida": 2027,
+        "semCoordenadaPublicavel": 2027
+      },
+      {
+        "bairro": "Inhoaíba",
+        "total": 4998,
+        "comCoordenadaValida": 2047,
+        "comCoordenadaPublicavel": 2047,
+        "semCoordenadaValida": 2951,
+        "semCoordenadaPublicavel": 2951
+      },
+      {
+        "bairro": "Maracanã",
+        "total": 4941,
+        "comCoordenadaValida": 3693,
+        "comCoordenadaPublicavel": 3693,
+        "semCoordenadaValida": 1248,
+        "semCoordenadaPublicavel": 1248
+      },
+      {
+        "bairro": "Bonsucesso",
+        "total": 4903,
+        "comCoordenadaValida": 2994,
+        "comCoordenadaPublicavel": 2994,
+        "semCoordenadaValida": 1909,
+        "semCoordenadaPublicavel": 1909
+      },
+      {
+        "bairro": "Quintino Bocaiúva",
+        "total": 4771,
+        "comCoordenadaValida": 3011,
+        "comCoordenadaPublicavel": 3011,
+        "semCoordenadaValida": 1760,
+        "semCoordenadaPublicavel": 1760
+      },
+      {
+        "bairro": "Senador Camará",
+        "total": 4536,
+        "comCoordenadaValida": 2003,
+        "comCoordenadaPublicavel": 2003,
+        "semCoordenadaValida": 2533,
+        "semCoordenadaPublicavel": 2533
+      },
+      {
+        "bairro": "Curicica",
+        "total": 4493,
+        "comCoordenadaValida": 2459,
+        "comCoordenadaPublicavel": 2459,
+        "semCoordenadaValida": 2034,
+        "semCoordenadaPublicavel": 2034
+      },
+      {
+        "bairro": "Osvaldo Cruz",
+        "total": 4483,
+        "comCoordenadaValida": 2845,
+        "comCoordenadaPublicavel": 2845,
+        "semCoordenadaValida": 1638,
+        "semCoordenadaPublicavel": 1638
+      },
+      {
+        "bairro": "Penha Circular",
+        "total": 4320,
+        "comCoordenadaValida": 2549,
+        "comCoordenadaPublicavel": 2549,
+        "semCoordenadaValida": 1771,
+        "semCoordenadaPublicavel": 1771
+      },
+      {
+        "bairro": "Rocha Miranda",
+        "total": 4261,
+        "comCoordenadaValida": 2316,
+        "comCoordenadaPublicavel": 2316,
+        "semCoordenadaValida": 1945,
+        "semCoordenadaPublicavel": 1945
+      },
+      {
+        "bairro": "Brás de Pina",
+        "total": 4249,
+        "comCoordenadaValida": 2353,
+        "comCoordenadaPublicavel": 2353,
+        "semCoordenadaValida": 1896,
+        "semCoordenadaPublicavel": 1896
+      },
+      {
+        "bairro": "Santíssimo",
+        "total": 4238,
+        "comCoordenadaValida": 2170,
+        "comCoordenadaPublicavel": 2170,
+        "semCoordenadaValida": 2068,
+        "semCoordenadaPublicavel": 2068
+      },
+      {
+        "bairro": "Vila da Penha",
+        "total": 4146,
+        "comCoordenadaValida": 2692,
+        "comCoordenadaPublicavel": 2692,
+        "semCoordenadaValida": 1454,
+        "semCoordenadaPublicavel": 1454
+      },
+      {
+        "bairro": "Cascadura",
+        "total": 4014,
+        "comCoordenadaValida": 2610,
+        "comCoordenadaPublicavel": 2610,
+        "semCoordenadaValida": 1404,
+        "semCoordenadaPublicavel": 1404
+      },
+      {
+        "bairro": "Jardim Sulacap",
+        "total": 3797,
+        "comCoordenadaValida": 2463,
+        "comCoordenadaPublicavel": 2463,
+        "semCoordenadaValida": 1334,
+        "semCoordenadaPublicavel": 1334
+      },
+      {
+        "bairro": "Tanque",
+        "total": 3729,
+        "comCoordenadaValida": 2395,
+        "comCoordenadaPublicavel": 2395,
+        "semCoordenadaValida": 1334,
+        "semCoordenadaPublicavel": 1334
+      },
+      {
+        "bairro": "Anil",
+        "total": 3726,
+        "comCoordenadaValida": 2536,
+        "comCoordenadaPublicavel": 2536,
+        "semCoordenadaValida": 1190,
+        "semCoordenadaPublicavel": 1190
+      },
+      {
+        "bairro": "Todos os Santos",
+        "total": 3633,
+        "comCoordenadaValida": 2712,
+        "comCoordenadaPublicavel": 2712,
+        "semCoordenadaValida": 921,
+        "semCoordenadaPublicavel": 921
+      },
+      {
+        "bairro": "Guadalupe",
+        "total": 3568,
+        "comCoordenadaValida": 1735,
+        "comCoordenadaPublicavel": 1735,
+        "semCoordenadaValida": 1833,
+        "semCoordenadaPublicavel": 1833
+      },
+      {
+        "bairro": "Santa Teresa",
+        "total": 3554,
+        "comCoordenadaValida": 2295,
+        "comCoordenadaPublicavel": 2295,
+        "semCoordenadaValida": 1259,
+        "semCoordenadaPublicavel": 1259
+      },
+      {
+        "bairro": "Jardim Carioca",
+        "total": 3505,
+        "comCoordenadaValida": 2009,
+        "comCoordenadaPublicavel": 2009,
+        "semCoordenadaValida": 1496,
+        "semCoordenadaPublicavel": 1496
+      },
+      {
+        "bairro": "Anchieta",
+        "total": 3492,
+        "comCoordenadaValida": 1829,
+        "comCoordenadaPublicavel": 1829,
+        "semCoordenadaValida": 1663,
+        "semCoordenadaPublicavel": 1663
+      },
+      {
+        "bairro": "Senador Vasconcelos",
+        "total": 3411,
+        "comCoordenadaValida": 1585,
+        "comCoordenadaPublicavel": 1585,
+        "semCoordenadaValida": 1826,
+        "semCoordenadaPublicavel": 1826
+      },
+      {
+        "bairro": "Jardim Botânico",
+        "total": 3322,
+        "comCoordenadaValida": 2363,
+        "comCoordenadaPublicavel": 2363,
+        "semCoordenadaValida": 959,
+        "semCoordenadaPublicavel": 959
+      },
+      {
+        "bairro": "Gávea",
+        "total": 3317,
+        "comCoordenadaValida": 2281,
+        "comCoordenadaPublicavel": 2281,
+        "semCoordenadaValida": 1036,
+        "semCoordenadaPublicavel": 1036
+      },
+      {
+        "bairro": "Inhaúma",
+        "total": 3155,
+        "comCoordenadaValida": 1777,
+        "comCoordenadaPublicavel": 1777,
+        "semCoordenadaValida": 1378,
+        "semCoordenadaPublicavel": 1378
+      },
+      {
+        "bairro": "Rio Comprido",
+        "total": 3054,
+        "comCoordenadaValida": 2151,
+        "comCoordenadaPublicavel": 2151,
+        "semCoordenadaValida": 903,
+        "semCoordenadaPublicavel": 903
+      },
+      {
+        "bairro": "Urca",
+        "total": 2971,
+        "comCoordenadaValida": 2175,
+        "comCoordenadaPublicavel": 2175,
+        "semCoordenadaValida": 796,
+        "semCoordenadaPublicavel": 796
+      },
+      {
+        "bairro": "Catete",
+        "total": 2937,
+        "comCoordenadaValida": 2560,
+        "comCoordenadaPublicavel": 2560,
+        "semCoordenadaValida": 377,
+        "semCoordenadaPublicavel": 377
+      },
+      {
+        "bairro": "Riachuelo",
+        "total": 2755,
+        "comCoordenadaValida": 1907,
+        "comCoordenadaPublicavel": 1907,
+        "semCoordenadaValida": 848,
+        "semCoordenadaPublicavel": 848
+      },
+      {
+        "bairro": "Turiaçú",
+        "total": 2753,
+        "comCoordenadaValida": 1345,
+        "comCoordenadaPublicavel": 1345,
+        "semCoordenadaValida": 1408,
+        "semCoordenadaPublicavel": 1408
+      },
+      {
+        "bairro": "Humaitá",
+        "total": 2726,
+        "comCoordenadaValida": 2062,
+        "comCoordenadaPublicavel": 2062,
+        "semCoordenadaValida": 664,
+        "semCoordenadaPublicavel": 664
+      },
+      {
+        "bairro": null,
+        "total": 2705,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0,
+        "semCoordenadaValida": 2705,
+        "semCoordenadaPublicavel": 2705
+      },
+      {
+        "bairro": "Maria da Graça",
+        "total": 2701,
+        "comCoordenadaValida": 1786,
+        "comCoordenadaPublicavel": 1786,
+        "semCoordenadaValida": 915,
+        "semCoordenadaPublicavel": 915
+      },
+      {
+        "bairro": "Glória",
+        "total": 2695,
+        "comCoordenadaValida": 1861,
+        "comCoordenadaPublicavel": 1861,
+        "semCoordenadaValida": 834,
+        "semCoordenadaPublicavel": 834
+      },
+      {
+        "bairro": "Pilares",
+        "total": 2619,
+        "comCoordenadaValida": 1676,
+        "comCoordenadaPublicavel": 1676,
+        "semCoordenadaValida": 943,
+        "semCoordenadaPublicavel": 943
+      },
+      {
+        "bairro": "Lagoa",
+        "total": 2494,
+        "comCoordenadaValida": 1774,
+        "comCoordenadaPublicavel": 1774,
+        "semCoordenadaValida": 720,
+        "semCoordenadaPublicavel": 720
+      },
+      {
+        "bairro": "Parque Anchieta",
+        "total": 2451,
+        "comCoordenadaValida": 1290,
+        "comCoordenadaPublicavel": 1290,
+        "semCoordenadaValida": 1161,
+        "semCoordenadaPublicavel": 1161
+      },
+      {
+        "bairro": "Higienópolis",
+        "total": 2415,
+        "comCoordenadaValida": 1509,
+        "comCoordenadaPublicavel": 1509,
+        "semCoordenadaValida": 906,
+        "semCoordenadaPublicavel": 906
+      },
+      {
+        "bairro": "Ricardo de Albuquerque",
+        "total": 2404,
+        "comCoordenadaValida": 1297,
+        "comCoordenadaPublicavel": 1297,
+        "semCoordenadaValida": 1107,
+        "semCoordenadaPublicavel": 1107
+      },
+      {
+        "bairro": "Magalhães Bastos",
+        "total": 2304,
+        "comCoordenadaValida": 1166,
+        "comCoordenadaPublicavel": 1166,
+        "semCoordenadaValida": 1138,
+        "semCoordenadaPublicavel": 1138
+      },
+      {
+        "bairro": "Tauá",
+        "total": 2253,
+        "comCoordenadaValida": 1287,
+        "comCoordenadaPublicavel": 1287,
+        "semCoordenadaValida": 966,
+        "semCoordenadaPublicavel": 966
+      },
+      {
+        "bairro": "Coelho Neto",
+        "total": 2241,
+        "comCoordenadaValida": 1178,
+        "comCoordenadaPublicavel": 1178,
+        "semCoordenadaValida": 1063,
+        "semCoordenadaPublicavel": 1063
+      },
+      {
+        "bairro": "Benfica",
+        "total": 2185,
+        "comCoordenadaValida": 1147,
+        "comCoordenadaPublicavel": 1147,
+        "semCoordenadaValida": 1038,
+        "semCoordenadaPublicavel": 1038
+      },
+      {
+        "bairro": "Jardim América",
+        "total": 2180,
+        "comCoordenadaValida": 1084,
+        "comCoordenadaPublicavel": 1084,
+        "semCoordenadaValida": 1096,
+        "semCoordenadaPublicavel": 1096
+      },
+      {
+        "bairro": "Freguesia (Ilha)",
+        "total": 2098,
+        "comCoordenadaValida": 1345,
+        "comCoordenadaPublicavel": 1345,
+        "semCoordenadaValida": 753,
+        "semCoordenadaPublicavel": 753
+      },
+      {
+        "bairro": "Lins de Vasconcelos",
+        "total": 2089,
+        "comCoordenadaValida": 1353,
+        "comCoordenadaPublicavel": 1353,
+        "semCoordenadaValida": 736,
+        "semCoordenadaPublicavel": 736
+      },
+      {
+        "bairro": "Encantado",
+        "total": 2072,
+        "comCoordenadaValida": 1492,
+        "comCoordenadaPublicavel": 1492,
+        "semCoordenadaValida": 580,
+        "semCoordenadaPublicavel": 580
+      },
+      {
+        "bairro": "Santo Cristo",
+        "total": 2072,
+        "comCoordenadaValida": 753,
+        "comCoordenadaPublicavel": 753,
+        "semCoordenadaValida": 1319,
+        "semCoordenadaPublicavel": 1319
+      },
+      {
+        "bairro": "Vigário Geral",
+        "total": 2053,
+        "comCoordenadaValida": 1176,
+        "comCoordenadaPublicavel": 1176,
+        "semCoordenadaValida": 877,
+        "semCoordenadaPublicavel": 877
+      },
+      {
+        "bairro": "Vicente de Carvalho",
+        "total": 2035,
+        "comCoordenadaValida": 1053,
+        "comCoordenadaPublicavel": 1053,
+        "semCoordenadaValida": 982,
+        "semCoordenadaPublicavel": 982
+      },
+      {
+        "bairro": "Colégio",
+        "total": 2033,
+        "comCoordenadaValida": 1199,
+        "comCoordenadaPublicavel": 1199,
+        "semCoordenadaValida": 834,
+        "semCoordenadaPublicavel": 834
+      },
+      {
+        "bairro": "Pedra de Guaratiba",
+        "total": 2032,
+        "comCoordenadaValida": 921,
+        "comCoordenadaPublicavel": 921,
+        "semCoordenadaValida": 1111,
+        "semCoordenadaPublicavel": 1111
+      },
+      {
+        "bairro": "Vargem Grande",
+        "total": 2023,
+        "comCoordenadaValida": 1118,
+        "comCoordenadaPublicavel": 1118,
+        "semCoordenadaValida": 905,
+        "semCoordenadaPublicavel": 905
+      },
+      {
+        "bairro": "Praça da Bandeira",
+        "total": 1979,
+        "comCoordenadaValida": 1232,
+        "comCoordenadaPublicavel": 1232,
+        "semCoordenadaValida": 747,
+        "semCoordenadaPublicavel": 747
+      },
+      {
+        "bairro": "Del Castilho",
+        "total": 1965,
+        "comCoordenadaValida": 1464,
+        "comCoordenadaPublicavel": 1464,
+        "semCoordenadaValida": 501,
+        "semCoordenadaPublicavel": 501
+      },
+      {
+        "bairro": "Honório Gurgel",
+        "total": 1942,
+        "comCoordenadaValida": 1044,
+        "comCoordenadaPublicavel": 1044,
+        "semCoordenadaValida": 898,
+        "semCoordenadaPublicavel": 898
+      },
+      {
+        "bairro": "Cordovil",
+        "total": 1926,
+        "comCoordenadaValida": 1136,
+        "comCoordenadaPublicavel": 1136,
+        "semCoordenadaValida": 790,
+        "semCoordenadaPublicavel": 790
+      },
+      {
+        "bairro": "Camorim",
+        "total": 1903,
+        "comCoordenadaValida": 1356,
+        "comCoordenadaPublicavel": 1356,
+        "semCoordenadaValida": 547,
+        "semCoordenadaPublicavel": 547
+      },
+      {
+        "bairro": "Vargem Pequena",
+        "total": 1879,
+        "comCoordenadaValida": 1236,
+        "comCoordenadaPublicavel": 1236,
+        "semCoordenadaValida": 643,
+        "semCoordenadaPublicavel": 643
+      },
+      {
+        "bairro": "Abolição",
+        "total": 1876,
+        "comCoordenadaValida": 1227,
+        "comCoordenadaPublicavel": 1227,
+        "semCoordenadaValida": 649,
+        "semCoordenadaPublicavel": 649
+      },
+      {
+        "bairro": "Lapa",
+        "total": 1861,
+        "comCoordenadaValida": 1347,
+        "comCoordenadaPublicavel": 1347,
+        "semCoordenadaValida": 514,
+        "semCoordenadaPublicavel": 514
+      },
+      {
+        "bairro": "Bancários",
+        "total": 1843,
+        "comCoordenadaValida": 992,
+        "comCoordenadaPublicavel": 992,
+        "semCoordenadaValida": 851,
+        "semCoordenadaPublicavel": 851
+      },
+      {
+        "bairro": "Rocha",
+        "total": 1804,
+        "comCoordenadaValida": 1237,
+        "comCoordenadaPublicavel": 1237,
+        "semCoordenadaValida": 567,
+        "semCoordenadaPublicavel": 567
+      },
+      {
+        "bairro": "Barra Olímpica",
+        "total": 1757,
+        "comCoordenadaValida": 1013,
+        "comCoordenadaPublicavel": 1013,
+        "semCoordenadaValida": 744,
+        "semCoordenadaPublicavel": 744
+      },
+      {
+        "bairro": "Campinho",
+        "total": 1690,
+        "comCoordenadaValida": 1102,
+        "comCoordenadaPublicavel": 1102,
+        "semCoordenadaValida": 588,
+        "semCoordenadaPublicavel": 588
+      },
+      {
+        "bairro": "Portuguesa",
+        "total": 1673,
+        "comCoordenadaValida": 799,
+        "comCoordenadaPublicavel": 799,
+        "semCoordenadaValida": 874,
+        "semCoordenadaPublicavel": 874
+      },
+      {
+        "bairro": "Itanhangá",
+        "total": 1633,
+        "comCoordenadaValida": 975,
+        "comCoordenadaPublicavel": 975,
+        "semCoordenadaValida": 658,
+        "semCoordenadaPublicavel": 658
+      },
+      {
+        "bairro": "Cidade Nova",
+        "total": 1612,
+        "comCoordenadaValida": 985,
+        "comCoordenadaPublicavel": 985,
+        "semCoordenadaValida": 627,
+        "semCoordenadaPublicavel": 627
+      },
+      {
+        "bairro": "Sampaio",
+        "total": 1571,
+        "comCoordenadaValida": 1020,
+        "comCoordenadaPublicavel": 1020,
+        "semCoordenadaValida": 551,
+        "semCoordenadaPublicavel": 551
+      },
+      {
+        "bairro": "Cacuia",
+        "total": 1448,
+        "comCoordenadaValida": 897,
+        "comCoordenadaPublicavel": 897,
+        "semCoordenadaValida": 551,
+        "semCoordenadaPublicavel": 551
+      },
+      {
+        "bairro": "Vista Alegre",
+        "total": 1408,
+        "comCoordenadaValida": 868,
+        "comCoordenadaPublicavel": 868,
+        "semCoordenadaValida": 540,
+        "semCoordenadaPublicavel": 540
+      },
+      {
+        "bairro": "São Conrado",
+        "total": 1301,
+        "comCoordenadaValida": 897,
+        "comCoordenadaPublicavel": 897,
+        "semCoordenadaValida": 404,
+        "semCoordenadaPublicavel": 404
+      },
+      {
+        "bairro": "Engenho da Rainha",
+        "total": 1271,
+        "comCoordenadaValida": 803,
+        "comCoordenadaPublicavel": 803,
+        "semCoordenadaValida": 468,
+        "semCoordenadaPublicavel": 468
+      },
+      {
+        "bairro": "Leme",
+        "total": 1263,
+        "comCoordenadaValida": 1061,
+        "comCoordenadaPublicavel": 1061,
+        "semCoordenadaValida": 202,
+        "semCoordenadaPublicavel": 202
+      },
+      {
+        "bairro": "Jacaré",
+        "total": 1239,
+        "comCoordenadaValida": 722,
+        "comCoordenadaPublicavel": 722,
+        "semCoordenadaValida": 517,
+        "semCoordenadaPublicavel": 517
+      },
+      {
+        "bairro": "Parada de Lucas",
+        "total": 1202,
+        "comCoordenadaValida": 700,
+        "comCoordenadaPublicavel": 700,
+        "semCoordenadaValida": 502,
+        "semCoordenadaPublicavel": 502
+      },
+      {
+        "bairro": "Galeão",
+        "total": 1187,
+        "comCoordenadaValida": 498,
+        "comCoordenadaPublicavel": 498,
+        "semCoordenadaValida": 689,
+        "semCoordenadaPublicavel": 689
+      },
+      {
+        "bairro": "Vaz Lobo",
+        "total": 1177,
+        "comCoordenadaValida": 655,
+        "comCoordenadaPublicavel": 655,
+        "semCoordenadaValida": 522,
+        "semCoordenadaPublicavel": 522
+      },
+      {
+        "bairro": "Caju",
+        "total": 1135,
+        "comCoordenadaValida": 457,
+        "comCoordenadaPublicavel": 457,
+        "semCoordenadaValida": 678,
+        "semCoordenadaPublicavel": 678
+      },
+      {
+        "bairro": "Cocotá",
+        "total": 1115,
+        "comCoordenadaValida": 747,
+        "comCoordenadaPublicavel": 747,
+        "semCoordenadaValida": 368,
+        "semCoordenadaPublicavel": 368
+      },
+      {
+        "bairro": "Tomás Coelho",
+        "total": 1107,
+        "comCoordenadaValida": 657,
+        "comCoordenadaPublicavel": 657,
+        "semCoordenadaValida": 450,
+        "semCoordenadaPublicavel": 450
+      },
+      {
+        "bairro": "Vila Kosmos",
+        "total": 1101,
+        "comCoordenadaValida": 646,
+        "comCoordenadaPublicavel": 646,
+        "semCoordenadaValida": 455,
+        "semCoordenadaPublicavel": 455
+      },
+      {
+        "bairro": "São Francisco Xavier",
+        "total": 1097,
+        "comCoordenadaValida": 789,
+        "comCoordenadaPublicavel": 789,
+        "semCoordenadaValida": 308,
+        "semCoordenadaPublicavel": 308
+      },
+      {
+        "bairro": "Maré",
+        "total": 1096,
+        "comCoordenadaValida": 338,
+        "comCoordenadaPublicavel": 338,
+        "semCoordenadaValida": 758,
+        "semCoordenadaPublicavel": 758
+      },
+      {
+        "bairro": "Deodoro",
+        "total": 1093,
+        "comCoordenadaValida": 381,
+        "comCoordenadaPublicavel": 381,
+        "semCoordenadaValida": 712,
+        "semCoordenadaPublicavel": 712
+      },
+      {
+        "bairro": "Alto da Boa Vista",
+        "total": 1011,
+        "comCoordenadaValida": 603,
+        "comCoordenadaPublicavel": 603,
+        "semCoordenadaValida": 408,
+        "semCoordenadaPublicavel": 408
+      },
+      {
+        "bairro": "Estácio",
+        "total": 989,
+        "comCoordenadaValida": 668,
+        "comCoordenadaPublicavel": 668,
+        "semCoordenadaValida": 321,
+        "semCoordenadaPublicavel": 321
+      },
+      {
+        "bairro": "Cavalcanti",
+        "total": 950,
+        "comCoordenadaValida": 525,
+        "comCoordenadaPublicavel": 525,
+        "semCoordenadaValida": 425,
+        "semCoordenadaPublicavel": 425
+      },
+      {
+        "bairro": "Moneró",
+        "total": 934,
+        "comCoordenadaValida": 583,
+        "comCoordenadaPublicavel": 583,
+        "semCoordenadaValida": 351,
+        "semCoordenadaPublicavel": 351
+      },
+      {
+        "bairro": "Vila Kennedy",
+        "total": 926,
+        "comCoordenadaValida": 264,
+        "comCoordenadaPublicavel": 264,
+        "semCoordenadaValida": 662,
+        "semCoordenadaPublicavel": 662
+      },
+      {
+        "bairro": "Gamboa",
+        "total": 913,
+        "comCoordenadaValida": 482,
+        "comCoordenadaPublicavel": 482,
+        "semCoordenadaValida": 431,
+        "semCoordenadaPublicavel": 431
+      },
+      {
+        "bairro": "Vila Militar",
+        "total": 874,
+        "comCoordenadaValida": 369,
+        "comCoordenadaPublicavel": 369,
+        "semCoordenadaValida": 505,
+        "semCoordenadaPublicavel": 505
+      },
+      {
+        "bairro": "Cosme Velho",
+        "total": 868,
+        "comCoordenadaValida": 600,
+        "comCoordenadaPublicavel": 600,
+        "semCoordenadaValida": 268,
+        "semCoordenadaPublicavel": 268
+      },
+      {
+        "bairro": "Vasco da Gama",
+        "total": 849,
+        "comCoordenadaValida": 532,
+        "comCoordenadaPublicavel": 532,
+        "semCoordenadaValida": 317,
+        "semCoordenadaPublicavel": 317
+      },
+      {
+        "bairro": "Costa Barros",
+        "total": 848,
+        "comCoordenadaValida": 386,
+        "comCoordenadaPublicavel": 386,
+        "semCoordenadaValida": 462,
+        "semCoordenadaPublicavel": 462
+      },
+      {
+        "bairro": "Ribeira",
+        "total": 848,
+        "comCoordenadaValida": 476,
+        "comCoordenadaPublicavel": 476,
+        "semCoordenadaValida": 372,
+        "semCoordenadaPublicavel": 372
+      },
+      {
+        "bairro": "Pitangueiras",
+        "total": 817,
+        "comCoordenadaValida": 486,
+        "comCoordenadaPublicavel": 486,
+        "semCoordenadaValida": 331,
+        "semCoordenadaPublicavel": 331
+      },
+      {
+        "bairro": "Gardênia Azul",
+        "total": 809,
+        "comCoordenadaValida": 433,
+        "comCoordenadaPublicavel": 433,
+        "semCoordenadaValida": 376,
+        "semCoordenadaPublicavel": 376
+      },
+      {
+        "bairro": "Cidade de Deus",
+        "total": 791,
+        "comCoordenadaValida": 363,
+        "comCoordenadaPublicavel": 363,
+        "semCoordenadaValida": 428,
+        "semCoordenadaPublicavel": 428
+      },
+      {
+        "bairro": "Catumbi",
+        "total": 723,
+        "comCoordenadaValida": 433,
+        "comCoordenadaPublicavel": 433,
+        "semCoordenadaValida": 290,
+        "semCoordenadaPublicavel": 290
+      },
+      {
+        "bairro": "Parque Colúmbia",
+        "total": 699,
+        "comCoordenadaValida": 290,
+        "comCoordenadaPublicavel": 290,
+        "semCoordenadaValida": 409,
+        "semCoordenadaPublicavel": 409
+      },
+      {
+        "bairro": "Engenheiro Leal",
+        "total": 668,
+        "comCoordenadaValida": 356,
+        "comCoordenadaPublicavel": 356,
+        "semCoordenadaValida": 312,
+        "semCoordenadaPublicavel": 312
+      },
+      {
+        "bairro": "Praia da Bandeira",
+        "total": 622,
+        "comCoordenadaValida": 393,
+        "comCoordenadaPublicavel": 393,
+        "semCoordenadaValida": 229,
+        "semCoordenadaPublicavel": 229
+      },
+      {
+        "bairro": "Ilha de Guaratiba",
+        "total": 577,
+        "comCoordenadaValida": 294,
+        "comCoordenadaPublicavel": 294,
+        "semCoordenadaValida": 283,
+        "semCoordenadaPublicavel": 283
+      },
+      {
+        "bairro": "Água Santa",
+        "total": 566,
+        "comCoordenadaValida": 368,
+        "comCoordenadaPublicavel": 368,
+        "semCoordenadaValida": 198,
+        "semCoordenadaPublicavel": 198
+      },
+      {
+        "bairro": "Manguinhos",
+        "total": 546,
+        "comCoordenadaValida": 274,
+        "comCoordenadaPublicavel": 274,
+        "semCoordenadaValida": 272,
+        "semCoordenadaPublicavel": 272
+      },
+      {
+        "bairro": "Barra de Guaratiba",
+        "total": 539,
+        "comCoordenadaValida": 245,
+        "comCoordenadaPublicavel": 245,
+        "semCoordenadaValida": 294,
+        "semCoordenadaPublicavel": 294
+      },
+      {
+        "bairro": "Zumbi",
+        "total": 520,
+        "comCoordenadaValida": 325,
+        "comCoordenadaPublicavel": 325,
+        "semCoordenadaValida": 195,
+        "semCoordenadaPublicavel": 195
+      },
+      {
+        "bairro": "Barros Filho",
+        "total": 492,
+        "comCoordenadaValida": 235,
+        "comCoordenadaPublicavel": 235,
+        "semCoordenadaValida": 257,
+        "semCoordenadaPublicavel": 257
+      },
+      {
+        "bairro": "Complexo do Alemão",
+        "total": 452,
+        "comCoordenadaValida": 190,
+        "comCoordenadaPublicavel": 190,
+        "semCoordenadaValida": 262,
+        "semCoordenadaPublicavel": 262
+      },
+      {
+        "bairro": "Saúde",
+        "total": 430,
+        "comCoordenadaValida": 245,
+        "comCoordenadaPublicavel": 245,
+        "semCoordenadaValida": 185,
+        "semCoordenadaPublicavel": 185
+      },
+      {
+        "bairro": "Mangueira",
+        "total": 383,
+        "comCoordenadaValida": 225,
+        "comCoordenadaPublicavel": 225,
+        "semCoordenadaValida": 158,
+        "semCoordenadaPublicavel": 158
+      },
+      {
+        "bairro": "Acari",
+        "total": 381,
+        "comCoordenadaValida": 124,
+        "comCoordenadaPublicavel": 124,
+        "semCoordenadaValida": 257,
+        "semCoordenadaPublicavel": 257
+      },
+      {
+        "bairro": "Vidigal",
+        "total": 352,
+        "comCoordenadaValida": 189,
+        "comCoordenadaPublicavel": 189,
+        "semCoordenadaValida": 163,
+        "semCoordenadaPublicavel": 163
+      },
+      {
+        "bairro": "Joá",
+        "total": 341,
+        "comCoordenadaValida": 231,
+        "comCoordenadaPublicavel": 231,
+        "semCoordenadaValida": 110,
+        "semCoordenadaPublicavel": 110
+      },
+      {
+        "bairro": "Jacarezinho",
+        "total": 329,
+        "comCoordenadaValida": 126,
+        "comCoordenadaPublicavel": 126,
+        "semCoordenadaValida": 203,
+        "semCoordenadaPublicavel": 203
+      },
+      {
+        "bairro": "Paquetá",
+        "total": 307,
+        "comCoordenadaValida": 121,
+        "comCoordenadaPublicavel": 121,
+        "semCoordenadaValida": 186,
+        "semCoordenadaPublicavel": 186
+      },
+      {
+        "bairro": "Jabour",
+        "total": 205,
+        "comCoordenadaValida": 106,
+        "comCoordenadaPublicavel": 106,
+        "semCoordenadaValida": 99,
+        "semCoordenadaPublicavel": 99
+      },
+      {
+        "bairro": "Cidade Universitária",
+        "total": 198,
+        "comCoordenadaValida": 54,
+        "comCoordenadaPublicavel": 54,
+        "semCoordenadaValida": 144,
+        "semCoordenadaPublicavel": 144
+      },
+      {
+        "bairro": "Campo dos Afonsos",
+        "total": 183,
+        "comCoordenadaValida": 143,
+        "comCoordenadaPublicavel": 143,
+        "semCoordenadaValida": 40,
+        "semCoordenadaPublicavel": 40
+      },
+      {
+        "bairro": "Rocinha",
+        "total": 122,
+        "comCoordenadaValida": 73,
+        "comCoordenadaPublicavel": 73,
+        "semCoordenadaValida": 49,
+        "semCoordenadaPublicavel": 49
+      },
+      {
+        "bairro": "Argentino",
+        "total": 52,
+        "comCoordenadaValida": 18,
+        "comCoordenadaPublicavel": 18,
+        "semCoordenadaValida": 34,
+        "semCoordenadaPublicavel": 34
+      },
+      {
+        "bairro": "Gericinó",
+        "total": 45,
+        "comCoordenadaValida": 36,
+        "comCoordenadaPublicavel": 36,
+        "semCoordenadaValida": 9,
+        "semCoordenadaPublicavel": 9
+      },
+      {
+        "bairro": "Grumari",
+        "total": 37,
+        "comCoordenadaValida": 16,
+        "comCoordenadaPublicavel": 16,
+        "semCoordenadaValida": 21,
+        "semCoordenadaPublicavel": 21
+      }
+    ]
+  },
+  "revisada": {
+    "total": 738255,
+    "idsDistintos": 738255,
+    "tipos": 48,
+    "subtipos": 183,
+    "pares": 184,
+    "idsTipo": 48,
+    "idsSubtipo": 184,
+    "comCoordenadaValida": 457203,
+    "comCoordenadaPublicavel": 437428,
+    "porTipo": [
+      {
+        "tipo": "Estacionamento irregular",
+        "total": 202370
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "total": 116432
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "total": 112509
+      },
+      {
+        "tipo": "Pavimentação",
+        "total": 55371
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "total": 48617
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "total": 45749
+      },
+      {
+        "tipo": "Semáforo",
+        "total": 30681
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "total": 23250
+      },
+      {
+        "tipo": "Danos ao meio ambiente",
+        "total": 13477
+      },
+      {
+        "tipo": "Vias públicas",
+        "total": 10704
+      },
+      {
+        "tipo": "Veículo",
+        "total": 10483
+      },
+      {
+        "tipo": "Proteção de animais",
+        "total": 9115
+      },
+      {
+        "tipo": "Alimentos e estabelecimentos de ensino",
+        "total": 6599
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "total": 6358
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "total": 5860
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "total": 5682
+      },
+      {
+        "tipo": "Arboviroses",
+        "total": 5150
+      },
+      {
+        "tipo": "Alvará",
+        "total": 5032
+      },
+      {
+        "tipo": "Arborização",
+        "total": 4867
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "total": 3935
+      },
+      {
+        "tipo": "Diversos - Comlurb",
+        "total": 3880
+      },
+      {
+        "tipo": "Remoção Gratuita",
+        "total": 2523
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "total": 1703
+      },
+      {
+        "tipo": "Conservação de vias",
+        "total": 1421
+      },
+      {
+        "tipo": "Geotecnia",
+        "total": 1382
+      },
+      {
+        "tipo": "Limpeza de margens de rios",
+        "total": 992
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "total": 935
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "total": 482
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "total": 461
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "total": 361
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "total": 331
+      },
+      {
+        "tipo": "Limpeza de praias",
+        "total": 301
+      },
+      {
+        "tipo": "Papeleira",
+        "total": 301
+      },
+      {
+        "tipo": "Calçadas",
+        "total": 267
+      },
+      {
+        "tipo": "Parques e jardins",
+        "total": 140
+      },
+      {
+        "tipo": "Parques",
+        "total": 137
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "total": 107
+      },
+      {
+        "tipo": "Recapeamento asfáltico",
+        "total": 94
+      },
+      {
+        "tipo": "Enchentes e saneamento",
+        "total": 55
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "total": 42
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "total": 26
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "total": 21
+      },
+      {
+        "tipo": "Ciclovias",
+        "total": 20
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "total": 13
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "total": 12
+      },
+      {
+        "tipo": "Equipamentos de praças",
+        "total": 5
+      },
+      {
+        "tipo": "Encostas",
+        "total": 1
+      },
+      {
+        "tipo": "Jardins - FPJ",
+        "total": 1
+      }
+    ],
+    "porServico": [
+      {
+        "tipo": "Estacionamento irregular",
+        "subtipo": "Fiscalização de estacionamento irregular de veículo",
+        "idTipo": "782",
+        "idSubtipo": "2966",
+        "total": 202370,
+        "comCoordenadaValida": 145649,
+        "comCoordenadaPublicavel": 145649
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária",
+        "idTipo": "1",
+        "idSubtipo": "5799",
+        "total": 101445,
+        "comCoordenadaValida": 55958,
+        "comCoordenadaPublicavel": 55958
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de resíduos em vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1298",
+        "total": 46604,
+        "comCoordenadaValida": 28334,
+        "comCoordenadaPublicavel": 28334
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco, deformação ou afundamento na pista",
+        "idTipo": "8",
+        "idSubtipo": "78",
+        "total": 42618,
+        "comCoordenadaValida": 19924,
+        "comCoordenadaPublicavel": 19924
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Manutenção/Desobstrução de ramais de águas pluviais e ralos",
+        "idTipo": "9",
+        "idSubtipo": "100",
+        "total": 31863,
+        "comCoordenadaValida": 18181,
+        "comCoordenadaPublicavel": 18181
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Varrição de vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1287",
+        "total": 28157,
+        "comCoordenadaValida": 18552,
+        "comCoordenadaPublicavel": 18552
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Poda de árvore em vias públicas",
+        "idTipo": "280",
+        "idSubtipo": "1319",
+        "total": 27558,
+        "comCoordenadaValida": 16445,
+        "comCoordenadaPublicavel": 16445
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Capina em vias públicas",
+        "idTipo": "1043",
+        "idSubtipo": "1279",
+        "total": 22210,
+        "comCoordenadaValida": 13023,
+        "comCoordenadaPublicavel": 13023
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Verificação de frequência irregular da coleta domiciliar",
+        "idTipo": "1041",
+        "idSubtipo": "1274",
+        "total": 22125,
+        "comCoordenadaValida": 13540,
+        "comCoordenadaPublicavel": 13540
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito apagado",
+        "idTipo": "11",
+        "idSubtipo": "3139",
+        "total": 20597,
+        "comCoordenadaValida": 11353,
+        "comCoordenadaPublicavel": 11353
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Reposição de Grelha ou Tampão",
+        "idTipo": "9",
+        "idSubtipo": "2178",
+        "total": 14091,
+        "comCoordenadaValida": 7680,
+        "comCoordenadaPublicavel": 7680
+      },
+      {
+        "tipo": "Danos ao meio ambiente",
+        "subtipo": "Resgate de animais silvestres",
+        "idTipo": "251",
+        "idSubtipo": "1131",
+        "total": 12110,
+        "comCoordenadaValida": 7727,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Veículo",
+        "subtipo": "Remoção de veículo abandonado em via pública",
+        "idTipo": "850",
+        "idSubtipo": "2806",
+        "total": 10483,
+        "comCoordenadaValida": 6248,
+        "comCoordenadaPublicavel": 6248
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de resíduos de poda",
+        "idTipo": "1043",
+        "idSubtipo": "1295",
+        "total": 8215,
+        "comCoordenadaValida": 5073,
+        "comCoordenadaPublicavel": 5073
+      },
+      {
+        "tipo": "Proteção de animais",
+        "subtipo": "Vistoria técnica em local onde há maus-tratos de animais domésticos",
+        "idTipo": "502",
+        "idSubtipo": "2100",
+        "total": 7278,
+        "comCoordenadaValida": 4076,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Alimentos e estabelecimentos de ensino",
+        "subtipo": "Fiscalização sanitária em serviços de alimentos e ensino",
+        "idTipo": "1591",
+        "idSubtipo": "5807",
+        "total": 6599,
+        "comCoordenadaValida": 4971,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Avaliação de risco de queda da árvore",
+        "idTipo": "280",
+        "idSubtipo": "1320",
+        "total": 5684,
+        "comCoordenadaValida": 3744,
+        "comCoordenadaPublicavel": 3744
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco na calçada",
+        "idTipo": "8",
+        "idSubtipo": "82",
+        "total": 5640,
+        "comCoordenadaValida": 3712,
+        "comCoordenadaPublicavel": 3712
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de obstáculo fixo na calçada",
+        "idTipo": "22",
+        "idSubtipo": "114",
+        "total": 5468,
+        "comCoordenadaValida": 3487,
+        "comCoordenadaPublicavel": 3487
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Remoção de árvore em vias públicas",
+        "idTipo": "280",
+        "idSubtipo": "1321",
+        "total": 5290,
+        "comCoordenadaValida": 3384,
+        "comCoordenadaPublicavel": 3384
+      },
+      {
+        "tipo": "Arboviroses",
+        "subtipo": "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)",
+        "idTipo": "1616",
+        "idSubtipo": "999",
+        "total": 5150,
+        "comCoordenadaValida": 3001,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "subtipo": "Limpeza de praças e parques",
+        "idTipo": "1661",
+        "idSubtipo": "2630",
+        "total": 5079,
+        "comCoordenadaValida": 2438,
+        "comCoordenadaPublicavel": 2438
+      },
+      {
+        "tipo": "Alvará",
+        "subtipo": "Fiscalização da ocupação irregular de área pública por estabelecimentos comerciais, industriais ou serviços",
+        "idTipo": "240",
+        "idSubtipo": "5841",
+        "total": 5032,
+        "comCoordenadaValida": 3244,
+        "comCoordenadaPublicavel": 3244
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de cabo de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "5803",
+        "total": 4855,
+        "comCoordenadaValida": 2901,
+        "comCoordenadaPublicavel": 2901
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Limpeza de ralos",
+        "idTipo": "1043",
+        "idSubtipo": "1286",
+        "total": 4809,
+        "comCoordenadaValida": 3116,
+        "comCoordenadaPublicavel": 3116
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Solicitação de plantio de árvore (Planta+Rio)",
+        "idTipo": "682",
+        "idSubtipo": "2522",
+        "total": 4610,
+        "comCoordenadaValida": 3036,
+        "comCoordenadaPublicavel": 3036
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Limpeza de papeleira, contêiner e caçamba da COMLURB",
+        "idTipo": "1666",
+        "idSubtipo": "2989",
+        "total": 4142,
+        "comCoordenadaValida": 2759,
+        "comCoordenadaPublicavel": 2759
+      },
+      {
+        "tipo": "Diversos - Comlurb",
+        "subtipo": "Limpeza urbana",
+        "idTipo": "1042",
+        "idSubtipo": "1360",
+        "total": 3880,
+        "comCoordenadaValida": 2331,
+        "comCoordenadaPublicavel": 2331
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito em amarelo piscante",
+        "idTipo": "11",
+        "idSubtipo": "166",
+        "total": 3551,
+        "comCoordenadaValida": 2042,
+        "comCoordenadaPublicavel": 2042
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Manutenção de sinalização gráfica vertical viária",
+        "idTipo": "16",
+        "idSubtipo": "220",
+        "total": 3370,
+        "comCoordenadaValida": 1881,
+        "comCoordenadaPublicavel": 1881
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Retirada de árvore caída",
+        "idTipo": "280",
+        "idSubtipo": "5190",
+        "total": 3365,
+        "comCoordenadaValida": 1979,
+        "comCoordenadaPublicavel": 1979
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "subtipo": "Notificação ao proprietário para limpeza de resíduos em terreno baldio",
+        "idTipo": "288",
+        "idSubtipo": "1292",
+        "total": 3349,
+        "comCoordenadaValida": 1822,
+        "comCoordenadaPublicavel": 1822
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco em calçada de Pedra Portuguesa",
+        "idTipo": "8",
+        "idSubtipo": "5654",
+        "total": 2853,
+        "comCoordenadaValida": 2174,
+        "comCoordenadaPublicavel": 2174
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de Manilha/Galeria de Águas Pluviais - Interno",
+        "idTipo": "8",
+        "idSubtipo": "5953",
+        "total": 2660,
+        "comCoordenadaValida": 1653,
+        "comCoordenadaPublicavel": 1653
+      },
+      {
+        "tipo": "Remoção Gratuita",
+        "subtipo": "Remoção de carcaça de veículo não identificável",
+        "idTipo": "281",
+        "idSubtipo": "2990",
+        "total": 2523,
+        "comCoordenadaValida": 1400,
+        "comCoordenadaPublicavel": 1400
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reinstalação de ponto de luz",
+        "idTipo": "1",
+        "idSubtipo": "40",
+        "total": 2285,
+        "comCoordenadaValida": 1293,
+        "comCoordenadaPublicavel": 1293
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito amassado, ausente ou virado",
+        "idTipo": "11",
+        "idSubtipo": "3140",
+        "total": 2203,
+        "comCoordenadaValida": 1267,
+        "comCoordenadaPublicavel": 1267
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste caído ou em risco de queda",
+        "idTipo": "1",
+        "idSubtipo": "24",
+        "total": 2144,
+        "comCoordenadaValida": 1201,
+        "comCoordenadaPublicavel": 1201
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de obras de concessionárias de serviços públicos",
+        "idTipo": "22",
+        "idSubtipo": "116",
+        "total": 2053,
+        "comCoordenadaValida": 1298,
+        "comCoordenadaPublicavel": 1298
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito travado",
+        "idTipo": "11",
+        "idSubtipo": "186",
+        "total": 2011,
+        "comCoordenadaValida": 1137,
+        "comCoordenadaPublicavel": 1137
+      },
+      {
+        "tipo": "Proteção de animais",
+        "subtipo": "Remoção de cavalos, bois, porcos e cabras soltos ou gravemente feridos em via pública",
+        "idTipo": "502",
+        "idSubtipo": "5812",
+        "total": 1837,
+        "comCoordenadaValida": 883,
+        "comCoordenadaPublicavel": 883
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Fiscalização de fechamento de via pública",
+        "idTipo": "22",
+        "idSubtipo": "5874",
+        "total": 1575,
+        "comCoordenadaValida": 774,
+        "comCoordenadaPublicavel": 774
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Manutenção de sinalização gráfica horizontal viária",
+        "idTipo": "16",
+        "idSubtipo": "216",
+        "total": 1572,
+        "comCoordenadaValida": 917,
+        "comCoordenadaPublicavel": 917
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Limpeza de vala de drenagem",
+        "idTipo": "9",
+        "idSubtipo": "106",
+        "total": 1540,
+        "comCoordenadaValida": 952,
+        "comCoordenadaPublicavel": 952
+      },
+      {
+        "tipo": "Instalação e manutenção de contêineres, caçambas e papeleiras",
+        "subtipo": "Avaliação para instalação e/ou retirada de papeleira",
+        "idTipo": "1666",
+        "idSubtipo": "2103",
+        "total": 1540,
+        "comCoordenadaValida": 1034,
+        "comCoordenadaPublicavel": 1034
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de asfalto com afundamento",
+        "idTipo": "8",
+        "idSubtipo": "5885",
+        "total": 1453,
+        "comCoordenadaValida": 906,
+        "comCoordenadaPublicavel": 906
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo em equipamentos de poste de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "5800",
+        "total": 1450,
+        "comCoordenadaValida": 866,
+        "comCoordenadaPublicavel": 866
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de tampão ou poste danificado ou fora de prumo",
+        "idTipo": "1",
+        "idSubtipo": "5802",
+        "total": 1414,
+        "comCoordenadaValida": 823,
+        "comCoordenadaPublicavel": 823
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Remoção de animais mortos em via pública",
+        "idTipo": "1043",
+        "idSubtipo": "2988",
+        "total": 1391,
+        "comCoordenadaValida": 812,
+        "comCoordenadaPublicavel": 812
+      },
+      {
+        "tipo": "Conservação de vias",
+        "subtipo": "Conservação de vias",
+        "idTipo": "1454",
+        "idSubtipo": "4973",
+        "total": 1373,
+        "comCoordenadaValida": 775,
+        "comCoordenadaPublicavel": 775
+      },
+      {
+        "tipo": "Danos ao meio ambiente",
+        "subtipo": "Fiscalização de corte ou sacrifício de árvore",
+        "idTipo": "251",
+        "idSubtipo": "1124",
+        "total": 1367,
+        "comCoordenadaValida": 835,
+        "comCoordenadaPublicavel": 835
+      },
+      {
+        "tipo": "Limpeza e manutenção de praças e parques",
+        "subtipo": "Manutenção de mobiliário, brinquedos e equipamentos esportivos em praças e parques públicos",
+        "idTipo": "1661",
+        "idSubtipo": "1363",
+        "total": 1279,
+        "comCoordenadaValida": 516,
+        "comCoordenadaPublicavel": 516
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Remoção de toco e raiz (destoca)",
+        "idTipo": "280",
+        "idSubtipo": "1322",
+        "total": 1277,
+        "comCoordenadaValida": 840,
+        "comCoordenadaPublicavel": 840
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Poda e remoção de árvore",
+        "idTipo": "280",
+        "idSubtipo": "4918",
+        "total": 1270,
+        "comCoordenadaValida": 819,
+        "comCoordenadaPublicavel": 819
+      },
+      {
+        "tipo": "Coleta domiciliar",
+        "subtipo": "Coleta domiciliar",
+        "idTipo": "1041",
+        "idSubtipo": "6107",
+        "total": 1125,
+        "comCoordenadaValida": 654,
+        "comCoordenadaPublicavel": 654
+      },
+      {
+        "tipo": "Limpeza de logradouros",
+        "subtipo": "Limpeza de ruas e avenidas",
+        "idTipo": "1043",
+        "idSubtipo": "3413",
+        "total": 1123,
+        "comCoordenadaValida": 727,
+        "comCoordenadaPublicavel": 727
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Reparo de calçada danificada por raiz",
+        "idTipo": "280",
+        "idSubtipo": "1324",
+        "total": 1079,
+        "comCoordenadaValida": 772,
+        "comCoordenadaPublicavel": 772
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação Pública - Implantação",
+        "idTipo": "1",
+        "idSubtipo": "5823",
+        "total": 1060,
+        "comCoordenadaValida": 585,
+        "comCoordenadaPublicavel": 585
+      },
+      {
+        "tipo": "Limpeza de margens de rios",
+        "subtipo": "Limpeza de margens de rios",
+        "idTipo": "1667",
+        "idSubtipo": "1289",
+        "total": 992,
+        "comCoordenadaValida": 464,
+        "comCoordenadaPublicavel": 464
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de sinal de trânsito acendendo mais de uma cor ou com conflito de cores",
+        "idTipo": "11",
+        "idSubtipo": "160",
+        "total": 904,
+        "comCoordenadaValida": 534,
+        "comCoordenadaPublicavel": 534
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Programação de sinal de trânsito  - revisão",
+        "idTipo": "11",
+        "idSubtipo": "5824",
+        "total": 868,
+        "comCoordenadaValida": 547,
+        "comCoordenadaPublicavel": 547
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "subtipo": "Frequência irregular de coleta seletiva",
+        "idTipo": "946",
+        "idSubtipo": "3009",
+        "total": 712,
+        "comCoordenadaValida": 502,
+        "comCoordenadaPublicavel": 502
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em deslizamento de barreira, encosta e talude",
+        "idTipo": "851",
+        "idSubtipo": "481",
+        "total": 685,
+        "comCoordenadaValida": 327,
+        "comCoordenadaPublicavel": 327
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação, remoção e manutenção de placa com nome de rua",
+        "idTipo": "10",
+        "idSubtipo": "144",
+        "total": 658,
+        "comCoordenadaValida": 339,
+        "comCoordenadaPublicavel": 339
+      },
+      {
+        "tipo": "Fiscalização de caçamba de empresa particular",
+        "subtipo": "Retirada de caçamba particular cheia",
+        "idTipo": "288",
+        "idSubtipo": "2992",
+        "total": 586,
+        "comCoordenadaValida": 417,
+        "comCoordenadaPublicavel": 417
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em ameaça de deslizamento de barreira, encosta e talude",
+        "idTipo": "851",
+        "idSubtipo": "2809",
+        "total": 557,
+        "comCoordenadaValida": 300,
+        "comCoordenadaPublicavel": 300
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária fora de posição",
+        "idTipo": "1",
+        "idSubtipo": "332",
+        "total": 553,
+        "comCoordenadaValida": 325,
+        "comCoordenadaPublicavel": 325
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de tampão de sinal de trânsito quebrado ou ausente e de cabos expostos de sinal de transito",
+        "idTipo": "11",
+        "idSubtipo": "192",
+        "total": 484,
+        "comCoordenadaValida": 322,
+        "comCoordenadaPublicavel": 322
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação e manutenção de placas de identificação de rua",
+        "idTipo": "22",
+        "idSubtipo": "112",
+        "total": 474,
+        "comCoordenadaValida": 296,
+        "comCoordenadaPublicavel": 296
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste ou tampão da Rioluz dando choque",
+        "idTipo": "1",
+        "idSubtipo": "5801",
+        "total": 473,
+        "comCoordenadaValida": 288,
+        "comCoordenadaPublicavel": 288
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo em gradis e guarda-corpo de viadutos e pontes",
+        "idTipo": "22",
+        "idSubtipo": "120",
+        "total": 471,
+        "comCoordenadaValida": 193,
+        "comCoordenadaPublicavel": 193
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação Pública - Reformulação",
+        "idTipo": "1",
+        "idSubtipo": "5822",
+        "total": 455,
+        "comCoordenadaValida": 285,
+        "comCoordenadaPublicavel": 285
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação, manutenção ou remoção de abrigo de ônibus",
+        "idTipo": "10",
+        "idSubtipo": "132",
+        "total": 422,
+        "comCoordenadaValida": 270,
+        "comCoordenadaPublicavel": 270
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização dos serviços em rede de esgoto realizados pela Zona Oeste Mais Saneamento",
+        "idTipo": "9",
+        "idSubtipo": "2899",
+        "total": 313,
+        "comCoordenadaValida": 151,
+        "comCoordenadaPublicavel": 151
+      },
+      {
+        "tipo": "Limpeza de praias",
+        "subtipo": "Limpeza de praias",
+        "idTipo": "1051",
+        "idSubtipo": "1280",
+        "total": 301,
+        "comCoordenadaValida": 165,
+        "comCoordenadaPublicavel": 165
+      },
+      {
+        "tipo": "Papeleira",
+        "subtipo": "Instalação e/ou retirada de papeleira",
+        "idTipo": "276",
+        "idSubtipo": "6424",
+        "total": 301,
+        "comCoordenadaValida": 220,
+        "comCoordenadaPublicavel": 220
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Abrigo de ônibus - Instalação",
+        "idTipo": "10",
+        "idSubtipo": "5870",
+        "total": 297,
+        "comCoordenadaValida": 140,
+        "comCoordenadaPublicavel": 140
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo de rampa de acesso em vias públicas",
+        "idTipo": "22",
+        "idSubtipo": "122",
+        "total": 280,
+        "comCoordenadaValida": 161,
+        "comCoordenadaPublicavel": 161
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical - implantação",
+        "idTipo": "16",
+        "idSubtipo": "5153",
+        "total": 271,
+        "comCoordenadaValida": 157,
+        "comCoordenadaPublicavel": 157
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de relógio digital",
+        "idTipo": "10",
+        "idSubtipo": "142",
+        "total": 262,
+        "comCoordenadaValida": 165,
+        "comCoordenadaPublicavel": 165
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Operação Caça Fios e furto de equipamentos",
+        "idTipo": "1176",
+        "idSubtipo": "5771",
+        "total": 259,
+        "comCoordenadaValida": 159,
+        "comCoordenadaPublicavel": 159
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização de drenagem irregular",
+        "idTipo": "9",
+        "idSubtipo": "2632",
+        "total": 245,
+        "comCoordenadaValida": 164,
+        "comCoordenadaPublicavel": 164
+      },
+      {
+        "tipo": "Manejo Arbóreo",
+        "subtipo": "Reparação pós-destoca",
+        "idTipo": "280",
+        "idSubtipo": "1323",
+        "total": 226,
+        "comCoordenadaValida": 172,
+        "comCoordenadaPublicavel": 172
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre obras de reparo, canalização ou limpeza de rio, canal ou valão",
+        "idTipo": "9",
+        "idSubtipo": "5884",
+        "total": 223,
+        "comCoordenadaValida": 127,
+        "comCoordenadaPublicavel": 127
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Pinturas de sinalização no pavimento das ruas",
+        "idTipo": "16",
+        "idSubtipo": "5830",
+        "total": 192,
+        "comCoordenadaValida": 115,
+        "comCoordenadaPublicavel": 115
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento",
+        "idTipo": "9",
+        "idSubtipo": "2900",
+        "total": 191,
+        "comCoordenadaValida": 98,
+        "comCoordenadaPublicavel": 98
+      },
+      {
+        "tipo": "Calçadas",
+        "subtipo": "Conservação de calçadas",
+        "idTipo": "1402",
+        "idSubtipo": "4844",
+        "total": 189,
+        "comCoordenadaValida": 95,
+        "comCoordenadaPublicavel": 95
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de bloco de lâmpadas apagadas ",
+        "idTipo": "1",
+        "idSubtipo": "10",
+        "total": 186,
+        "comCoordenadaValida": 43,
+        "comCoordenadaPublicavel": 43
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "subtipo": "Coleta seletiva",
+        "idTipo": "946",
+        "idSubtipo": "3410",
+        "total": 182,
+        "comCoordenadaValida": 106,
+        "comCoordenadaPublicavel": 106
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Programação",
+        "idTipo": "1013",
+        "idSubtipo": "3332",
+        "total": 176,
+        "comCoordenadaValida": 105,
+        "comCoordenadaPublicavel": 105
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Solicitação de reforma de jardins de praças ou de canteiros centrais",
+        "idTipo": "686",
+        "idSubtipo": "2531",
+        "total": 171,
+        "comCoordenadaValida": 84,
+        "comCoordenadaPublicavel": 84
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Solicitação para implantação de canteiros e dispositivos especiais",
+        "idTipo": "22",
+        "idSubtipo": "3030",
+        "total": 168,
+        "comCoordenadaValida": 14,
+        "comCoordenadaPublicavel": 14
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Implantação",
+        "idTipo": "1013",
+        "idSubtipo": "3329",
+        "total": 158,
+        "comCoordenadaValida": 82,
+        "comCoordenadaPublicavel": 82
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Horizontal - implantação",
+        "idTipo": "16",
+        "idSubtipo": "5152",
+        "total": 150,
+        "comCoordenadaValida": 90,
+        "comCoordenadaPublicavel": 90
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Manutenção",
+        "idTipo": "1013",
+        "idSubtipo": "3331",
+        "total": 146,
+        "comCoordenadaValida": 77,
+        "comCoordenadaPublicavel": 77
+      },
+      {
+        "tipo": "Parques e jardins",
+        "subtipo": "Parques e jardins",
+        "idTipo": "1447",
+        "idSubtipo": "4963",
+        "total": 140,
+        "comCoordenadaValida": 69,
+        "comCoordenadaPublicavel": 69
+      },
+      {
+        "tipo": "Parques",
+        "subtipo": "Conservação de praças e parques municipais",
+        "idTipo": "282",
+        "idSubtipo": "6144",
+        "total": 137,
+        "comCoordenadaValida": 66,
+        "comCoordenadaPublicavel": 66
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Renivelamento de tampão e grelha",
+        "idTipo": "8",
+        "idSubtipo": "5886",
+        "total": 136,
+        "comCoordenadaValida": 87,
+        "comCoordenadaPublicavel": 87
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Implantação - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3312",
+        "total": 124,
+        "comCoordenadaValida": 66,
+        "comCoordenadaPublicavel": 66
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Implantação de equipamentos de lazer em parques, praças e áreas verdes da cidade",
+        "idTipo": "686",
+        "idSubtipo": "2532",
+        "total": 114,
+        "comCoordenadaValida": 55,
+        "comCoordenadaPublicavel": 55
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Informações sobre limpeza e manutenção de rios, canais e galerias pluviais",
+        "idTipo": "9",
+        "idSubtipo": "6442",
+        "total": 110,
+        "comCoordenadaValida": 56,
+        "comCoordenadaPublicavel": 56
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de danos à arborização urbana",
+        "idTipo": "682",
+        "idSubtipo": "6437",
+        "total": 102,
+        "comCoordenadaValida": 74,
+        "comCoordenadaPublicavel": 74
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação de rampa de acesso em vias públicas",
+        "idTipo": "22",
+        "idSubtipo": "6123",
+        "total": 97,
+        "comCoordenadaValida": 70,
+        "comCoordenadaPublicavel": 70
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "subtipo": "Conservação e manutenção de monumentos e chafarizes",
+        "idTipo": "497",
+        "idSubtipo": "2082",
+        "total": 96,
+        "comCoordenadaValida": 43,
+        "comCoordenadaPublicavel": 43
+      },
+      {
+        "tipo": "Recapeamento asfáltico",
+        "subtipo": "Recapeamentos e capeamentos asfálticos",
+        "idTipo": "1409",
+        "idSubtipo": "4859",
+        "total": 94,
+        "comCoordenadaValida": 54,
+        "comCoordenadaPublicavel": 54
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Placas de trânsito",
+        "idTipo": "16",
+        "idSubtipo": "5828",
+        "total": 94,
+        "comCoordenadaValida": 45,
+        "comCoordenadaPublicavel": 45
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Instalação de rampa - Seconserva",
+        "idTipo": "22",
+        "idSubtipo": "6124",
+        "total": 85,
+        "comCoordenadaValida": 42,
+        "comCoordenadaPublicavel": 42
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de plantio recente de árvore em vias públicas",
+        "idTipo": "682",
+        "idSubtipo": "2523",
+        "total": 83,
+        "comCoordenadaValida": 60,
+        "comCoordenadaPublicavel": 60
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Adequação - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3315",
+        "total": 83,
+        "comCoordenadaValida": 35,
+        "comCoordenadaPublicavel": 35
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical e Horizontal",
+        "idTipo": "16",
+        "idSubtipo": "3328",
+        "total": 83,
+        "comCoordenadaValida": 48,
+        "comCoordenadaPublicavel": 48
+      },
+      {
+        "tipo": "Calçadas",
+        "subtipo": "Posturas Municipais - obstáculos na calçada",
+        "idTipo": "1402",
+        "idSubtipo": "4843",
+        "total": 78,
+        "comCoordenadaValida": 33,
+        "comCoordenadaPublicavel": 33
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Reinstalação de ponto de luz",
+        "idTipo": "1176",
+        "idSubtipo": "4908",
+        "total": 76,
+        "comCoordenadaValida": 44,
+        "comCoordenadaPublicavel": 44
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em ameaça de rolamento de pedra",
+        "idTipo": "851",
+        "idSubtipo": "488",
+        "total": 71,
+        "comCoordenadaValida": 49,
+        "comCoordenadaPublicavel": 49
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Lâmpada apagada",
+        "idTipo": "1176",
+        "idSubtipo": "3958",
+        "total": 68,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Sinalização - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3316",
+        "total": 67,
+        "comCoordenadaValida": 40,
+        "comCoordenadaPublicavel": 40
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Requerimento para instalação de sinal de trânsito",
+        "idTipo": "11",
+        "idSubtipo": "194",
+        "total": 61,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Vertical - manutenção",
+        "idTipo": "16",
+        "idSubtipo": "3324",
+        "total": 60,
+        "comCoordenadaValida": 31,
+        "comCoordenadaPublicavel": 31
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Implantação de praças",
+        "idTipo": "686",
+        "idSubtipo": "2530",
+        "total": 57,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Quebra-molas (OT)",
+        "subtipo": "Retirada - quebra-mola",
+        "idTipo": "1012",
+        "idSubtipo": "3313",
+        "total": 57,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Enchentes e saneamento",
+        "subtipo": "Enchentes e saneamento",
+        "idTipo": "1453",
+        "idSubtipo": "4970",
+        "total": 55,
+        "comCoordenadaValida": 28,
+        "comCoordenadaPublicavel": 28
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Sinalização Horizontal - manutenção",
+        "idTipo": "16",
+        "idSubtipo": "3326",
+        "total": 51,
+        "comCoordenadaValida": 33,
+        "comCoordenadaPublicavel": 33
+      },
+      {
+        "tipo": "Conservação de vias",
+        "subtipo": "Conservação de ciclovias",
+        "idTipo": "1454",
+        "idSubtipo": "80",
+        "total": 48,
+        "comCoordenadaValida": 22,
+        "comCoordenadaPublicavel": 22
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Fiscalização de árvore plantada em local irregular",
+        "idTipo": "682",
+        "idSubtipo": "2525",
+        "total": 45,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Coleta Seletiva",
+        "subtipo": "Informações sobre Implantação de coleta seletiva",
+        "idTipo": "946",
+        "idSubtipo": "5900",
+        "total": 41,
+        "comCoordenadaValida": 6,
+        "comCoordenadaPublicavel": 6
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em escavação ou aterro irregular",
+        "idTipo": "851",
+        "idSubtipo": "492",
+        "total": 38,
+        "comCoordenadaValida": 22,
+        "comCoordenadaPublicavel": 22
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "4971",
+        "total": 38,
+        "comCoordenadaValida": 25,
+        "comCoordenadaPublicavel": 25
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Mesas e cadeiras nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3398",
+        "total": 36,
+        "comCoordenadaValida": 27,
+        "comCoordenadaPublicavel": 27
+      },
+      {
+        "tipo": "Vias públicas",
+        "subtipo": "Reparo de píer de madeira",
+        "idTipo": "22",
+        "idSubtipo": "118",
+        "total": 33,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Geotecnia",
+        "subtipo": "Vistoria em rolamento de pedra",
+        "idTipo": "851",
+        "idSubtipo": "487",
+        "total": 31,
+        "comCoordenadaValida": 12,
+        "comCoordenadaPublicavel": 12
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Lâmpada acesa de dia",
+        "idTipo": "1176",
+        "idSubtipo": "3957",
+        "total": 28,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Arborização",
+        "subtipo": "Solicitação de plantio de árvore em área pública - Finalização",
+        "idTipo": "682",
+        "idSubtipo": "6397",
+        "total": 27,
+        "comCoordenadaValida": 17,
+        "comCoordenadaPublicavel": 17
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Instalação de banheiros públicos",
+        "idTipo": "10",
+        "idSubtipo": "146",
+        "total": 25,
+        "comCoordenadaValida": 17,
+        "comCoordenadaPublicavel": 17
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de banheiros públicos",
+        "idTipo": "10",
+        "idSubtipo": "148",
+        "total": 23,
+        "comCoordenadaValida": 8,
+        "comCoordenadaPublicavel": 8
+      },
+      {
+        "tipo": "Parques urbanos, jardins e praças da Fundação Parques e Jardins",
+        "subtipo": "Fiscalização de bens adotados",
+        "idTipo": "686",
+        "idSubtipo": "2536",
+        "total": 19,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Reforma e recuperação de obras de drenagem",
+        "idTipo": "9",
+        "idSubtipo": "6443",
+        "total": 19,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Sinalização Gráfica",
+        "subtipo": "Avaliação para remoção ou adequação de quebra-molas existente",
+        "idTipo": "16",
+        "idSubtipo": "5829",
+        "total": 17,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Mobiliário Urbano",
+        "subtipo": "Manutenção de bicicletas do sistema Bike Rio",
+        "idTipo": "10",
+        "idSubtipo": "5070",
+        "total": 16,
+        "comCoordenadaValida": 13,
+        "comCoordenadaPublicavel": 13
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste danificado",
+        "idTipo": "1",
+        "idSubtipo": "22",
+        "total": 15,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Implantação de Iluminação Pública",
+        "idTipo": "1",
+        "idSubtipo": "44",
+        "total": 15,
+        "comCoordenadaValida": 12,
+        "comCoordenadaPublicavel": 12
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Recurso de notificação e intimação emitidas pela Rio-Águas",
+        "idTipo": "9",
+        "idSubtipo": "2621",
+        "total": 13,
+        "comCoordenadaValida": 6,
+        "comCoordenadaPublicavel": 6
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Luminária fora de posição",
+        "idTipo": "1176",
+        "idSubtipo": "3979",
+        "total": 13,
+        "comCoordenadaValida": 10,
+        "comCoordenadaPublicavel": 10
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "subtipo": "Tapa-Buraco",
+        "idTipo": "1410",
+        "idSubtipo": "4860",
+        "total": 13,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Tapa-buraco",
+        "subtipo": "Deformação no pavimento",
+        "idTipo": "1410",
+        "idSubtipo": "4861",
+        "total": 13,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Monumentos e Chafarizes",
+        "subtipo": "Conservação de monumentos e chafarizes",
+        "idTipo": "497",
+        "idSubtipo": "6145",
+        "total": 11,
+        "comCoordenadaValida": 5,
+        "comCoordenadaPublicavel": 5
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de rede partida",
+        "idTipo": "1",
+        "idSubtipo": "38",
+        "total": 10,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Ciclovias",
+        "idTipo": "705",
+        "idSubtipo": "4806",
+        "total": 10,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Reparos de sistema de drenagem",
+        "idTipo": "1407",
+        "idSubtipo": "4856",
+        "total": 10,
+        "comCoordenadaValida": 5,
+        "comCoordenadaPublicavel": 5
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de tampão ou caixa de luz dando choque",
+        "idTipo": "1",
+        "idSubtipo": "30",
+        "total": 9,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Drenagem e Saneamento",
+        "subtipo": "Desobstrução de bueiros (após vistoria da SMS)",
+        "idTipo": "9",
+        "idSubtipo": "3214",
+        "total": 9,
+        "comCoordenadaValida": 6,
+        "comCoordenadaPublicavel": 6
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "subtipo": "Árvores - Plantio",
+        "idTipo": "1078",
+        "idSubtipo": "3486",
+        "total": 9,
+        "comCoordenadaValida": 3,
+        "comCoordenadaPublicavel": 3
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "subtipo": "Dragagem de rios e canais",
+        "idTipo": "1163",
+        "idSubtipo": "3926",
+        "total": 9,
+        "comCoordenadaValida": 8,
+        "comCoordenadaPublicavel": 8
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Poste danificado",
+        "idTipo": "1176",
+        "idSubtipo": "3980",
+        "total": 9,
+        "comCoordenadaValida": 7,
+        "comCoordenadaPublicavel": 7
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Limpeza de GAP - caixas de ralos e praças de visita",
+        "idTipo": "1407",
+        "idSubtipo": "4855",
+        "total": 8,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Instalação de bicicletário",
+        "idTipo": "705",
+        "idSubtipo": "2561",
+        "total": 7,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de bloco de lâmpadas acesas durante o dia",
+        "idTipo": "1",
+        "idSubtipo": "14",
+        "total": 5,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de lâmpada piscando",
+        "idTipo": "1",
+        "idSubtipo": "20",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Verificação de água parada em logradouro público (após vistoria da SMS)",
+        "idTipo": "8",
+        "idSubtipo": "3213",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Mercadorias nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3397",
+        "total": 5,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Equipamentos de praças",
+        "subtipo": "Equipamentos de praças - FPJ",
+        "idTipo": "1082",
+        "idSubtipo": "3494",
+        "total": 5,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de Bloco de lâmpadas Piscando",
+        "idTipo": "1",
+        "idSubtipo": "5662",
+        "total": 5,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco em calçadas de túneis e viadutos",
+        "idTipo": "8",
+        "idSubtipo": "92",
+        "total": 5,
+        "comCoordenadaValida": 4,
+        "comCoordenadaPublicavel": 4
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária danificada",
+        "idTipo": "1",
+        "idSubtipo": "34",
+        "total": 4,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de rios e canais",
+        "subtipo": "Vistoria para manutenção - rios e canais",
+        "idTipo": "1163",
+        "idSubtipo": "3929",
+        "total": 4,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Revisão de lâmpadas apagadas",
+        "idTipo": "1176",
+        "idSubtipo": "3973",
+        "total": 4,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Árvores - Plantio",
+        "subtipo": "Árvores - assuntos gerais da FPJ",
+        "idTipo": "1078",
+        "idSubtipo": "3488",
+        "total": 3,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Semáforo",
+        "subtipo": "Reparo de grupos de sinal de trânsito conflitantes",
+        "idTipo": "11",
+        "idSubtipo": "180",
+        "total": 2,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Solicitação de planejamento e construção de ciclovias",
+        "idTipo": "705",
+        "idSubtipo": "2559",
+        "total": 2,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Rede partida",
+        "idTipo": "1176",
+        "idSubtipo": "3970",
+        "total": 2,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Reposição de grelhas e tampões GAP",
+        "idTipo": "1407",
+        "idSubtipo": "4853",
+        "total": 2,
+        "comCoordenadaValida": 2,
+        "comCoordenadaPublicavel": 2
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de comando ou caixa aérea em poste",
+        "idTipo": "1",
+        "idSubtipo": "52",
+        "total": 2,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ciclovias",
+        "subtipo": "Vistoria de ciclovia",
+        "idTipo": "705",
+        "idSubtipo": "2560",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de luminária pendurada",
+        "idTipo": "1",
+        "idSubtipo": "32",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de poste fora de prumo",
+        "idTipo": "1",
+        "idSubtipo": "323",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Localização",
+        "idTipo": "1013",
+        "idSubtipo": "3330",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sinalização Semafórica",
+        "subtipo": "Semáforos - Modernização",
+        "idTipo": "1013",
+        "idSubtipo": "3333",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Ocupação irregular nas calçadas",
+        "subtipo": "Conserto de veículos nas calçadas",
+        "idTipo": "1032",
+        "idSubtipo": "3396",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Encostas",
+        "subtipo": "Muros de contenção / arrimo",
+        "idTipo": "1066",
+        "idSubtipo": "3447",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Jardins - FPJ",
+        "subtipo": "Jardins - FPJ",
+        "idTipo": "1080",
+        "idSubtipo": "3491",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Rede desnivelada",
+        "idTipo": "1176",
+        "idSubtipo": "3967",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Manutenção de iluminação pública",
+        "subtipo": "Timer desregulado - RIOLUZ",
+        "idTipo": "1176",
+        "idSubtipo": "3968",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Instalação de temporizador de iluminação pública",
+        "idTipo": "1",
+        "idSubtipo": "48",
+        "total": 1,
+        "comCoordenadaValida": 1,
+        "comCoordenadaPublicavel": 1
+      },
+      {
+        "tipo": "Sistema de drenagem",
+        "subtipo": "Renivelamento de tampões",
+        "idTipo": "1407",
+        "idSubtipo": "4854",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Iluminação Pública",
+        "subtipo": "Reparo de Transformador",
+        "idTipo": "1",
+        "idSubtipo": "50",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      },
+      {
+        "tipo": "Pavimentação",
+        "subtipo": "Reparo de buraco, deformação ou afundamento na pista da Transcarioca (calha dedicada e faixa compartilhada do BRT)",
+        "idTipo": "8",
+        "idSubtipo": "5704",
+        "total": 1,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0
+      }
+    ],
+    "porBairro": [
+      {
+        "bairro": "Campo Grande",
+        "total": 51005,
+        "comCoordenadaValida": 26067,
+        "comCoordenadaPublicavel": 24831,
+        "semCoordenadaValida": 24938,
+        "semCoordenadaPublicavel": 26174
+      },
+      {
+        "bairro": "Tijuca",
+        "total": 24076,
+        "comCoordenadaValida": 18540,
+        "comCoordenadaPublicavel": 17768,
+        "semCoordenadaValida": 5536,
+        "semCoordenadaPublicavel": 6308
+      },
+      {
+        "bairro": "Centro",
+        "total": 21354,
+        "comCoordenadaValida": 15231,
+        "comCoordenadaPublicavel": 14736,
+        "semCoordenadaValida": 6123,
+        "semCoordenadaPublicavel": 6618
+      },
+      {
+        "bairro": "Barra da Tijuca",
+        "total": 21244,
+        "comCoordenadaValida": 14456,
+        "comCoordenadaPublicavel": 13454,
+        "semCoordenadaValida": 6788,
+        "semCoordenadaPublicavel": 7790
+      },
+      {
+        "bairro": "Bangu",
+        "total": 19884,
+        "comCoordenadaValida": 10360,
+        "comCoordenadaPublicavel": 9964,
+        "semCoordenadaValida": 9524,
+        "semCoordenadaPublicavel": 9920
+      },
+      {
+        "bairro": "Copacabana",
+        "total": 19610,
+        "comCoordenadaValida": 16967,
+        "comCoordenadaPublicavel": 16289,
+        "semCoordenadaValida": 2643,
+        "semCoordenadaPublicavel": 3321
+      },
+      {
+        "bairro": "Santa Cruz",
+        "total": 19593,
+        "comCoordenadaValida": 8188,
+        "comCoordenadaPublicavel": 7861,
+        "semCoordenadaValida": 11405,
+        "semCoordenadaPublicavel": 11732
+      },
+      {
+        "bairro": "Recreio dos Bandeirantes",
+        "total": 19041,
+        "comCoordenadaValida": 12389,
+        "comCoordenadaPublicavel": 11819,
+        "semCoordenadaValida": 6652,
+        "semCoordenadaPublicavel": 7222
+      },
+      {
+        "bairro": "Realengo",
+        "total": 16935,
+        "comCoordenadaValida": 9680,
+        "comCoordenadaPublicavel": 9321,
+        "semCoordenadaValida": 7255,
+        "semCoordenadaPublicavel": 7614
+      },
+      {
+        "bairro": "Taquara",
+        "total": 15502,
+        "comCoordenadaValida": 10188,
+        "comCoordenadaPublicavel": 9650,
+        "semCoordenadaValida": 5314,
+        "semCoordenadaPublicavel": 5852
+      },
+      {
+        "bairro": "Botafogo",
+        "total": 14923,
+        "comCoordenadaValida": 12252,
+        "comCoordenadaPublicavel": 11742,
+        "semCoordenadaValida": 2671,
+        "semCoordenadaPublicavel": 3181
+      },
+      {
+        "bairro": "Guaratiba",
+        "total": 12798,
+        "comCoordenadaValida": 5784,
+        "comCoordenadaPublicavel": 5461,
+        "semCoordenadaValida": 7014,
+        "semCoordenadaPublicavel": 7337
+      },
+      {
+        "bairro": "Vila Isabel",
+        "total": 11677,
+        "comCoordenadaValida": 8033,
+        "comCoordenadaPublicavel": 7708,
+        "semCoordenadaValida": 3644,
+        "semCoordenadaPublicavel": 3969
+      },
+      {
+        "bairro": "Sepetiba",
+        "total": 10764,
+        "comCoordenadaValida": 4564,
+        "comCoordenadaPublicavel": 4416,
+        "semCoordenadaValida": 6200,
+        "semCoordenadaPublicavel": 6348
+      },
+      {
+        "bairro": "Irajá",
+        "total": 10093,
+        "comCoordenadaValida": 5723,
+        "comCoordenadaPublicavel": 5426,
+        "semCoordenadaValida": 4370,
+        "semCoordenadaPublicavel": 4667
+      },
+      {
+        "bairro": "Jacarepaguá",
+        "total": 10058,
+        "comCoordenadaValida": 5771,
+        "comCoordenadaPublicavel": 5528,
+        "semCoordenadaValida": 4287,
+        "semCoordenadaPublicavel": 4530
+      },
+      {
+        "bairro": "Méier",
+        "total": 9620,
+        "comCoordenadaValida": 7036,
+        "comCoordenadaPublicavel": 6707,
+        "semCoordenadaValida": 2584,
+        "semCoordenadaPublicavel": 2913
+      },
+      {
+        "bairro": "Ipanema",
+        "total": 9597,
+        "comCoordenadaValida": 7943,
+        "comCoordenadaPublicavel": 7751,
+        "semCoordenadaValida": 1654,
+        "semCoordenadaPublicavel": 1846
+      },
+      {
+        "bairro": "Freguesia (Jacarepaguá)",
+        "total": 9427,
+        "comCoordenadaValida": 6528,
+        "comCoordenadaPublicavel": 6138,
+        "semCoordenadaValida": 2899,
+        "semCoordenadaPublicavel": 3289
+      },
+      {
+        "bairro": "Paciência",
+        "total": 8318,
+        "comCoordenadaValida": 3179,
+        "comCoordenadaPublicavel": 3042,
+        "semCoordenadaValida": 5139,
+        "semCoordenadaPublicavel": 5276
+      },
+      {
+        "bairro": "Piedade",
+        "total": 8106,
+        "comCoordenadaValida": 5692,
+        "comCoordenadaPublicavel": 5539,
+        "semCoordenadaValida": 2414,
+        "semCoordenadaPublicavel": 2567
+      },
+      {
+        "bairro": "Vila Valqueire",
+        "total": 7660,
+        "comCoordenadaValida": 5188,
+        "comCoordenadaPublicavel": 4951,
+        "semCoordenadaValida": 2472,
+        "semCoordenadaPublicavel": 2709
+      },
+      {
+        "bairro": "Bento Ribeiro",
+        "total": 7564,
+        "comCoordenadaValida": 4685,
+        "comCoordenadaPublicavel": 4537,
+        "semCoordenadaValida": 2879,
+        "semCoordenadaPublicavel": 3027
+      },
+      {
+        "bairro": "Cachambi",
+        "total": 7561,
+        "comCoordenadaValida": 5214,
+        "comCoordenadaPublicavel": 5021,
+        "semCoordenadaValida": 2347,
+        "semCoordenadaPublicavel": 2540
+      },
+      {
+        "bairro": "Engenho Novo",
+        "total": 7384,
+        "comCoordenadaValida": 5203,
+        "comCoordenadaPublicavel": 5046,
+        "semCoordenadaValida": 2181,
+        "semCoordenadaPublicavel": 2338
+      },
+      {
+        "bairro": "Engenho de Dentro",
+        "total": 7169,
+        "comCoordenadaValida": 5205,
+        "comCoordenadaPublicavel": 4971,
+        "semCoordenadaValida": 1964,
+        "semCoordenadaPublicavel": 2198
+      },
+      {
+        "bairro": "Cosmos",
+        "total": 6982,
+        "comCoordenadaValida": 2822,
+        "comCoordenadaPublicavel": 2703,
+        "semCoordenadaValida": 4160,
+        "semCoordenadaPublicavel": 4279
+      },
+      {
+        "bairro": "Ramos",
+        "total": 6871,
+        "comCoordenadaValida": 4694,
+        "comCoordenadaPublicavel": 4578,
+        "semCoordenadaValida": 2177,
+        "semCoordenadaPublicavel": 2293
+      },
+      {
+        "bairro": "Madureira",
+        "total": 6649,
+        "comCoordenadaValida": 4408,
+        "comCoordenadaPublicavel": 4235,
+        "semCoordenadaValida": 2241,
+        "semCoordenadaPublicavel": 2414
+      },
+      {
+        "bairro": "Marechal Hermes",
+        "total": 6383,
+        "comCoordenadaValida": 4119,
+        "comCoordenadaPublicavel": 3964,
+        "semCoordenadaValida": 2264,
+        "semCoordenadaPublicavel": 2419
+      },
+      {
+        "bairro": "Grajaú",
+        "total": 6339,
+        "comCoordenadaValida": 4564,
+        "comCoordenadaPublicavel": 4357,
+        "semCoordenadaValida": 1775,
+        "semCoordenadaPublicavel": 1982
+      },
+      {
+        "bairro": "Pavuna",
+        "total": 6324,
+        "comCoordenadaValida": 2896,
+        "comCoordenadaPublicavel": 2783,
+        "semCoordenadaValida": 3428,
+        "semCoordenadaPublicavel": 3541
+      },
+      {
+        "bairro": "Leblon",
+        "total": 6195,
+        "comCoordenadaValida": 4788,
+        "comCoordenadaPublicavel": 4600,
+        "semCoordenadaValida": 1407,
+        "semCoordenadaPublicavel": 1595
+      },
+      {
+        "bairro": "Jardim Guanabara",
+        "total": 6192,
+        "comCoordenadaValida": 3761,
+        "comCoordenadaPublicavel": 3621,
+        "semCoordenadaValida": 2431,
+        "semCoordenadaPublicavel": 2571
+      },
+      {
+        "bairro": "Flamengo",
+        "total": 6185,
+        "comCoordenadaValida": 5286,
+        "comCoordenadaPublicavel": 5070,
+        "semCoordenadaValida": 899,
+        "semCoordenadaPublicavel": 1115
+      },
+      {
+        "bairro": "Padre Miguel",
+        "total": 6164,
+        "comCoordenadaValida": 3210,
+        "comCoordenadaPublicavel": 3113,
+        "semCoordenadaValida": 2954,
+        "semCoordenadaPublicavel": 3051
+      },
+      {
+        "bairro": "Penha",
+        "total": 5835,
+        "comCoordenadaValida": 3742,
+        "comCoordenadaPublicavel": 3603,
+        "semCoordenadaValida": 2093,
+        "semCoordenadaPublicavel": 2232
+      },
+      {
+        "bairro": "Praça Seca",
+        "total": 5793,
+        "comCoordenadaValida": 3942,
+        "comCoordenadaPublicavel": 3773,
+        "semCoordenadaValida": 1851,
+        "semCoordenadaPublicavel": 2020
+      },
+      {
+        "bairro": "Andaraí",
+        "total": 5765,
+        "comCoordenadaValida": 4381,
+        "comCoordenadaPublicavel": 4249,
+        "semCoordenadaValida": 1384,
+        "semCoordenadaPublicavel": 1516
+      },
+      {
+        "bairro": "Pechincha",
+        "total": 5632,
+        "comCoordenadaValida": 4143,
+        "comCoordenadaPublicavel": 3928,
+        "semCoordenadaValida": 1489,
+        "semCoordenadaPublicavel": 1704
+      },
+      {
+        "bairro": "Laranjeiras",
+        "total": 5598,
+        "comCoordenadaValida": 4460,
+        "comCoordenadaPublicavel": 4217,
+        "semCoordenadaValida": 1138,
+        "semCoordenadaPublicavel": 1381
+      },
+      {
+        "bairro": "Olaria",
+        "total": 5461,
+        "comCoordenadaValida": 3276,
+        "comCoordenadaPublicavel": 3088,
+        "semCoordenadaValida": 2185,
+        "semCoordenadaPublicavel": 2373
+      },
+      {
+        "bairro": "Imperial de São Cristóvão",
+        "total": 5428,
+        "comCoordenadaValida": 3069,
+        "comCoordenadaPublicavel": 2896,
+        "semCoordenadaValida": 2359,
+        "semCoordenadaPublicavel": 2532
+      },
+      {
+        "bairro": "Inhoaíba",
+        "total": 5360,
+        "comCoordenadaValida": 2173,
+        "comCoordenadaPublicavel": 2098,
+        "semCoordenadaValida": 3187,
+        "semCoordenadaPublicavel": 3262
+      },
+      {
+        "bairro": "Maracanã",
+        "total": 5299,
+        "comCoordenadaValida": 3961,
+        "comCoordenadaPublicavel": 3778,
+        "semCoordenadaValida": 1338,
+        "semCoordenadaPublicavel": 1521
+      },
+      {
+        "bairro": "Bonsucesso",
+        "total": 5135,
+        "comCoordenadaValida": 3157,
+        "comCoordenadaPublicavel": 3035,
+        "semCoordenadaValida": 1978,
+        "semCoordenadaPublicavel": 2100
+      },
+      {
+        "bairro": "Quintino Bocaiúva",
+        "total": 4951,
+        "comCoordenadaValida": 3135,
+        "comCoordenadaPublicavel": 3054,
+        "semCoordenadaValida": 1816,
+        "semCoordenadaPublicavel": 1897
+      },
+      {
+        "bairro": "Senador Camará",
+        "total": 4771,
+        "comCoordenadaValida": 2099,
+        "comCoordenadaPublicavel": 2038,
+        "semCoordenadaValida": 2672,
+        "semCoordenadaPublicavel": 2733
+      },
+      {
+        "bairro": "Curicica",
+        "total": 4758,
+        "comCoordenadaValida": 2609,
+        "comCoordenadaPublicavel": 2498,
+        "semCoordenadaValida": 2149,
+        "semCoordenadaPublicavel": 2260
+      },
+      {
+        "bairro": "Osvaldo Cruz",
+        "total": 4664,
+        "comCoordenadaValida": 2960,
+        "comCoordenadaPublicavel": 2879,
+        "semCoordenadaValida": 1704,
+        "semCoordenadaPublicavel": 1785
+      },
+      {
+        "bairro": "Penha Circular",
+        "total": 4569,
+        "comCoordenadaValida": 2685,
+        "comCoordenadaPublicavel": 2592,
+        "semCoordenadaValida": 1884,
+        "semCoordenadaPublicavel": 1977
+      },
+      {
+        "bairro": "Santíssimo",
+        "total": 4513,
+        "comCoordenadaValida": 2294,
+        "comCoordenadaPublicavel": 2206,
+        "semCoordenadaValida": 2219,
+        "semCoordenadaPublicavel": 2307
+      },
+      {
+        "bairro": "Brás de Pina",
+        "total": 4509,
+        "comCoordenadaValida": 2500,
+        "comCoordenadaPublicavel": 2389,
+        "semCoordenadaValida": 2009,
+        "semCoordenadaPublicavel": 2120
+      },
+      {
+        "bairro": "Vila da Penha",
+        "total": 4477,
+        "comCoordenadaValida": 2886,
+        "comCoordenadaPublicavel": 2760,
+        "semCoordenadaValida": 1591,
+        "semCoordenadaPublicavel": 1717
+      },
+      {
+        "bairro": "Rocha Miranda",
+        "total": 4470,
+        "comCoordenadaValida": 2424,
+        "comCoordenadaPublicavel": 2346,
+        "semCoordenadaValida": 2046,
+        "semCoordenadaPublicavel": 2124
+      },
+      {
+        "bairro": "Cascadura",
+        "total": 4234,
+        "comCoordenadaValida": 2759,
+        "comCoordenadaPublicavel": 2651,
+        "semCoordenadaValida": 1475,
+        "semCoordenadaPublicavel": 1583
+      },
+      {
+        "bairro": "Anil",
+        "total": 4091,
+        "comCoordenadaValida": 2780,
+        "comCoordenadaPublicavel": 2593,
+        "semCoordenadaValida": 1311,
+        "semCoordenadaPublicavel": 1498
+      },
+      {
+        "bairro": "Jardim Sulacap",
+        "total": 3982,
+        "comCoordenadaValida": 2586,
+        "comCoordenadaPublicavel": 2481,
+        "semCoordenadaValida": 1396,
+        "semCoordenadaPublicavel": 1501
+      },
+      {
+        "bairro": "Tanque",
+        "total": 3976,
+        "comCoordenadaValida": 2567,
+        "comCoordenadaPublicavel": 2428,
+        "semCoordenadaValida": 1409,
+        "semCoordenadaPublicavel": 1548
+      },
+      {
+        "bairro": "Santa Teresa",
+        "total": 3959,
+        "comCoordenadaValida": 2570,
+        "comCoordenadaPublicavel": 2345,
+        "semCoordenadaValida": 1389,
+        "semCoordenadaPublicavel": 1614
+      },
+      {
+        "bairro": "Todos os Santos",
+        "total": 3786,
+        "comCoordenadaValida": 2804,
+        "comCoordenadaPublicavel": 2723,
+        "semCoordenadaValida": 982,
+        "semCoordenadaPublicavel": 1063
+      },
+      {
+        "bairro": "Guadalupe",
+        "total": 3785,
+        "comCoordenadaValida": 1850,
+        "comCoordenadaPublicavel": 1759,
+        "semCoordenadaValida": 1935,
+        "semCoordenadaPublicavel": 2026
+      },
+      {
+        "bairro": "Anchieta",
+        "total": 3685,
+        "comCoordenadaValida": 1922,
+        "comCoordenadaPublicavel": 1848,
+        "semCoordenadaValida": 1763,
+        "semCoordenadaPublicavel": 1837
+      },
+      {
+        "bairro": "Jardim Carioca",
+        "total": 3604,
+        "comCoordenadaValida": 2057,
+        "comCoordenadaPublicavel": 2023,
+        "semCoordenadaValida": 1547,
+        "semCoordenadaPublicavel": 1581
+      },
+      {
+        "bairro": "Senador Vasconcelos",
+        "total": 3603,
+        "comCoordenadaValida": 1662,
+        "comCoordenadaPublicavel": 1595,
+        "semCoordenadaValida": 1941,
+        "semCoordenadaPublicavel": 2008
+      },
+      {
+        "bairro": "Jardim Botânico",
+        "total": 3599,
+        "comCoordenadaValida": 2557,
+        "comCoordenadaPublicavel": 2398,
+        "semCoordenadaValida": 1042,
+        "semCoordenadaPublicavel": 1201
+      },
+      {
+        "bairro": "Gávea",
+        "total": 3492,
+        "comCoordenadaValida": 2415,
+        "comCoordenadaPublicavel": 2311,
+        "semCoordenadaValida": 1077,
+        "semCoordenadaPublicavel": 1181
+      },
+      {
+        "bairro": "Inhaúma",
+        "total": 3337,
+        "comCoordenadaValida": 1873,
+        "comCoordenadaPublicavel": 1809,
+        "semCoordenadaValida": 1464,
+        "semCoordenadaPublicavel": 1528
+      },
+      {
+        "bairro": "Rio Comprido",
+        "total": 3257,
+        "comCoordenadaValida": 2296,
+        "comCoordenadaPublicavel": 2204,
+        "semCoordenadaValida": 961,
+        "semCoordenadaPublicavel": 1053
+      },
+      {
+        "bairro": "Catete",
+        "total": 3236,
+        "comCoordenadaValida": 2820,
+        "comCoordenadaPublicavel": 2656,
+        "semCoordenadaValida": 416,
+        "semCoordenadaPublicavel": 580
+      },
+      {
+        "bairro": "Urca",
+        "total": 3050,
+        "comCoordenadaValida": 2232,
+        "comCoordenadaPublicavel": 2180,
+        "semCoordenadaValida": 818,
+        "semCoordenadaPublicavel": 870
+      },
+      {
+        "bairro": "Riachuelo",
+        "total": 2918,
+        "comCoordenadaValida": 2014,
+        "comCoordenadaPublicavel": 1943,
+        "semCoordenadaValida": 904,
+        "semCoordenadaPublicavel": 975
+      },
+      {
+        "bairro": "Glória",
+        "total": 2910,
+        "comCoordenadaValida": 2028,
+        "comCoordenadaPublicavel": 1929,
+        "semCoordenadaValida": 882,
+        "semCoordenadaPublicavel": 981
+      },
+      {
+        "bairro": "Humaitá",
+        "total": 2867,
+        "comCoordenadaValida": 2181,
+        "comCoordenadaPublicavel": 2091,
+        "semCoordenadaValida": 686,
+        "semCoordenadaPublicavel": 776
+      },
+      {
+        "bairro": "Turiaçú",
+        "total": 2848,
+        "comCoordenadaValida": 1396,
+        "comCoordenadaPublicavel": 1360,
+        "semCoordenadaValida": 1452,
+        "semCoordenadaPublicavel": 1488
+      },
+      {
+        "bairro": null,
+        "total": 2843,
+        "comCoordenadaValida": 0,
+        "comCoordenadaPublicavel": 0,
+        "semCoordenadaValida": 2843,
+        "semCoordenadaPublicavel": 2843
+      },
+      {
+        "bairro": "Pilares",
+        "total": 2824,
+        "comCoordenadaValida": 1805,
+        "comCoordenadaPublicavel": 1715,
+        "semCoordenadaValida": 1019,
+        "semCoordenadaPublicavel": 1109
+      },
+      {
+        "bairro": "Maria da Graça",
+        "total": 2762,
+        "comCoordenadaValida": 1829,
+        "comCoordenadaPublicavel": 1797,
+        "semCoordenadaValida": 933,
+        "semCoordenadaPublicavel": 965
+      },
+      {
+        "bairro": "Lagoa",
+        "total": 2672,
+        "comCoordenadaValida": 1919,
+        "comCoordenadaPublicavel": 1782,
+        "semCoordenadaValida": 753,
+        "semCoordenadaPublicavel": 890
+      },
+      {
+        "bairro": "Parque Anchieta",
+        "total": 2599,
+        "comCoordenadaValida": 1384,
+        "comCoordenadaPublicavel": 1305,
+        "semCoordenadaValida": 1215,
+        "semCoordenadaPublicavel": 1294
+      },
+      {
+        "bairro": "Ricardo de Albuquerque",
+        "total": 2594,
+        "comCoordenadaValida": 1398,
+        "comCoordenadaPublicavel": 1339,
+        "semCoordenadaValida": 1196,
+        "semCoordenadaPublicavel": 1255
+      },
+      {
+        "bairro": "Higienópolis",
+        "total": 2552,
+        "comCoordenadaValida": 1589,
+        "comCoordenadaPublicavel": 1546,
+        "semCoordenadaValida": 963,
+        "semCoordenadaPublicavel": 1006
+      },
+      {
+        "bairro": "Magalhães Bastos",
+        "total": 2439,
+        "comCoordenadaValida": 1227,
+        "comCoordenadaPublicavel": 1181,
+        "semCoordenadaValida": 1212,
+        "semCoordenadaPublicavel": 1258
+      },
+      {
+        "bairro": "Tauá",
+        "total": 2411,
+        "comCoordenadaValida": 1383,
+        "comCoordenadaPublicavel": 1318,
+        "semCoordenadaValida": 1028,
+        "semCoordenadaPublicavel": 1093
+      },
+      {
+        "bairro": "Coelho Neto",
+        "total": 2391,
+        "comCoordenadaValida": 1250,
+        "comCoordenadaPublicavel": 1209,
+        "semCoordenadaValida": 1141,
+        "semCoordenadaPublicavel": 1182
+      },
+      {
+        "bairro": "Benfica",
+        "total": 2358,
+        "comCoordenadaValida": 1254,
+        "comCoordenadaPublicavel": 1183,
+        "semCoordenadaValida": 1104,
+        "semCoordenadaPublicavel": 1175
+      },
+      {
+        "bairro": "Jardim América",
+        "total": 2353,
+        "comCoordenadaValida": 1152,
+        "comCoordenadaPublicavel": 1122,
+        "semCoordenadaValida": 1201,
+        "semCoordenadaPublicavel": 1231
+      },
+      {
+        "bairro": "Lins de Vasconcelos",
+        "total": 2276,
+        "comCoordenadaValida": 1494,
+        "comCoordenadaPublicavel": 1379,
+        "semCoordenadaValida": 782,
+        "semCoordenadaPublicavel": 897
+      },
+      {
+        "bairro": "Vargem Grande",
+        "total": 2244,
+        "comCoordenadaValida": 1264,
+        "comCoordenadaPublicavel": 1155,
+        "semCoordenadaValida": 980,
+        "semCoordenadaPublicavel": 1089
+      },
+      {
+        "bairro": "Pedra de Guaratiba",
+        "total": 2232,
+        "comCoordenadaValida": 1013,
+        "comCoordenadaPublicavel": 936,
+        "semCoordenadaValida": 1219,
+        "semCoordenadaPublicavel": 1296
+      },
+      {
+        "bairro": "Freguesia (Ilha)",
+        "total": 2214,
+        "comCoordenadaValida": 1411,
+        "comCoordenadaPublicavel": 1364,
+        "semCoordenadaValida": 803,
+        "semCoordenadaPublicavel": 850
+      },
+      {
+        "bairro": "Santo Cristo",
+        "total": 2213,
+        "comCoordenadaValida": 810,
+        "comCoordenadaPublicavel": 756,
+        "semCoordenadaValida": 1403,
+        "semCoordenadaPublicavel": 1457
+      },
+      {
+        "bairro": "Vigário Geral",
+        "total": 2205,
+        "comCoordenadaValida": 1247,
+        "comCoordenadaPublicavel": 1200,
+        "semCoordenadaValida": 958,
+        "semCoordenadaPublicavel": 1005
+      },
+      {
+        "bairro": "Vicente de Carvalho",
+        "total": 2176,
+        "comCoordenadaValida": 1134,
+        "comCoordenadaPublicavel": 1074,
+        "semCoordenadaValida": 1042,
+        "semCoordenadaPublicavel": 1102
+      },
+      {
+        "bairro": "Encantado",
+        "total": 2167,
+        "comCoordenadaValida": 1561,
+        "comCoordenadaPublicavel": 1499,
+        "semCoordenadaValida": 606,
+        "semCoordenadaPublicavel": 668
+      },
+      {
+        "bairro": "Colégio",
+        "total": 2118,
+        "comCoordenadaValida": 1249,
+        "comCoordenadaPublicavel": 1211,
+        "semCoordenadaValida": 869,
+        "semCoordenadaPublicavel": 907
+      },
+      {
+        "bairro": "Praça da Bandeira",
+        "total": 2114,
+        "comCoordenadaValida": 1326,
+        "comCoordenadaPublicavel": 1258,
+        "semCoordenadaValida": 788,
+        "semCoordenadaPublicavel": 856
+      },
+      {
+        "bairro": "Del Castilho",
+        "total": 2096,
+        "comCoordenadaValida": 1557,
+        "comCoordenadaPublicavel": 1476,
+        "semCoordenadaValida": 539,
+        "semCoordenadaPublicavel": 620
+      },
+      {
+        "bairro": "Vargem Pequena",
+        "total": 2053,
+        "comCoordenadaValida": 1347,
+        "comCoordenadaPublicavel": 1261,
+        "semCoordenadaValida": 706,
+        "semCoordenadaPublicavel": 792
+      },
+      {
+        "bairro": "Honório Gurgel",
+        "total": 2043,
+        "comCoordenadaValida": 1094,
+        "comCoordenadaPublicavel": 1058,
+        "semCoordenadaValida": 949,
+        "semCoordenadaPublicavel": 985
+      },
+      {
+        "bairro": "Cordovil",
+        "total": 2038,
+        "comCoordenadaValida": 1197,
+        "comCoordenadaPublicavel": 1150,
+        "semCoordenadaValida": 841,
+        "semCoordenadaPublicavel": 888
+      },
+      {
+        "bairro": "Camorim",
+        "total": 2015,
+        "comCoordenadaValida": 1454,
+        "comCoordenadaPublicavel": 1385,
+        "semCoordenadaValida": 561,
+        "semCoordenadaPublicavel": 630
+      },
+      {
+        "bairro": "Lapa",
+        "total": 1991,
+        "comCoordenadaValida": 1447,
+        "comCoordenadaPublicavel": 1384,
+        "semCoordenadaValida": 544,
+        "semCoordenadaPublicavel": 607
+      },
+      {
+        "bairro": "Abolição",
+        "total": 1969,
+        "comCoordenadaValida": 1283,
+        "comCoordenadaPublicavel": 1247,
+        "semCoordenadaValida": 686,
+        "semCoordenadaPublicavel": 722
+      },
+      {
+        "bairro": "Bancários",
+        "total": 1918,
+        "comCoordenadaValida": 1028,
+        "comCoordenadaPublicavel": 1008,
+        "semCoordenadaValida": 890,
+        "semCoordenadaPublicavel": 910
+      },
+      {
+        "bairro": "Barra Olímpica",
+        "total": 1892,
+        "comCoordenadaValida": 1109,
+        "comCoordenadaPublicavel": 1023,
+        "semCoordenadaValida": 783,
+        "semCoordenadaPublicavel": 869
+      },
+      {
+        "bairro": "Rocha",
+        "total": 1865,
+        "comCoordenadaValida": 1280,
+        "comCoordenadaPublicavel": 1246,
+        "semCoordenadaValida": 585,
+        "semCoordenadaPublicavel": 619
+      },
+      {
+        "bairro": "Itanhangá",
+        "total": 1786,
+        "comCoordenadaValida": 1068,
+        "comCoordenadaPublicavel": 987,
+        "semCoordenadaValida": 718,
+        "semCoordenadaPublicavel": 799
+      },
+      {
+        "bairro": "Campinho",
+        "total": 1777,
+        "comCoordenadaValida": 1164,
+        "comCoordenadaPublicavel": 1118,
+        "semCoordenadaValida": 613,
+        "semCoordenadaPublicavel": 659
+      },
+      {
+        "bairro": "Portuguesa",
+        "total": 1762,
+        "comCoordenadaValida": 855,
+        "comCoordenadaPublicavel": 818,
+        "semCoordenadaValida": 907,
+        "semCoordenadaPublicavel": 944
+      },
+      {
+        "bairro": "Cidade Nova",
+        "total": 1695,
+        "comCoordenadaValida": 1040,
+        "comCoordenadaPublicavel": 1000,
+        "semCoordenadaValida": 655,
+        "semCoordenadaPublicavel": 695
+      },
+      {
+        "bairro": "Sampaio",
+        "total": 1658,
+        "comCoordenadaValida": 1075,
+        "comCoordenadaPublicavel": 1035,
+        "semCoordenadaValida": 583,
+        "semCoordenadaPublicavel": 623
+      },
+      {
+        "bairro": "Cacuia",
+        "total": 1558,
+        "comCoordenadaValida": 955,
+        "comCoordenadaPublicavel": 924,
+        "semCoordenadaValida": 603,
+        "semCoordenadaPublicavel": 634
+      },
+      {
+        "bairro": "Vista Alegre",
+        "total": 1558,
+        "comCoordenadaValida": 955,
+        "comCoordenadaPublicavel": 910,
+        "semCoordenadaValida": 603,
+        "semCoordenadaPublicavel": 648
+      },
+      {
+        "bairro": "São Conrado",
+        "total": 1400,
+        "comCoordenadaValida": 964,
+        "comCoordenadaPublicavel": 913,
+        "semCoordenadaValida": 436,
+        "semCoordenadaPublicavel": 487
+      },
+      {
+        "bairro": "Engenho da Rainha",
+        "total": 1365,
+        "comCoordenadaValida": 866,
+        "comCoordenadaPublicavel": 823,
+        "semCoordenadaValida": 499,
+        "semCoordenadaPublicavel": 542
+      },
+      {
+        "bairro": "Leme",
+        "total": 1342,
+        "comCoordenadaValida": 1125,
+        "comCoordenadaPublicavel": 1084,
+        "semCoordenadaValida": 217,
+        "semCoordenadaPublicavel": 258
+      },
+      {
+        "bairro": "Jacaré",
+        "total": 1317,
+        "comCoordenadaValida": 763,
+        "comCoordenadaPublicavel": 736,
+        "semCoordenadaValida": 554,
+        "semCoordenadaPublicavel": 581
+      },
+      {
+        "bairro": "Galeão",
+        "total": 1310,
+        "comCoordenadaValida": 548,
+        "comCoordenadaPublicavel": 508,
+        "semCoordenadaValida": 762,
+        "semCoordenadaPublicavel": 802
+      },
+      {
+        "bairro": "Vaz Lobo",
+        "total": 1265,
+        "comCoordenadaValida": 698,
+        "comCoordenadaPublicavel": 665,
+        "semCoordenadaValida": 567,
+        "semCoordenadaPublicavel": 600
+      },
+      {
+        "bairro": "Parada de Lucas",
+        "total": 1259,
+        "comCoordenadaValida": 727,
+        "comCoordenadaPublicavel": 712,
+        "semCoordenadaValida": 532,
+        "semCoordenadaPublicavel": 547
+      },
+      {
+        "bairro": "Caju",
+        "total": 1228,
+        "comCoordenadaValida": 503,
+        "comCoordenadaPublicavel": 463,
+        "semCoordenadaValida": 725,
+        "semCoordenadaPublicavel": 765
+      },
+      {
+        "bairro": "Cocotá",
+        "total": 1210,
+        "comCoordenadaValida": 810,
+        "comCoordenadaPublicavel": 777,
+        "semCoordenadaValida": 400,
+        "semCoordenadaPublicavel": 433
+      },
+      {
+        "bairro": "Tomás Coelho",
+        "total": 1183,
+        "comCoordenadaValida": 707,
+        "comCoordenadaPublicavel": 667,
+        "semCoordenadaValida": 476,
+        "semCoordenadaPublicavel": 516
+      },
+      {
+        "bairro": "Vila Kosmos",
+        "total": 1171,
+        "comCoordenadaValida": 684,
+        "comCoordenadaPublicavel": 661,
+        "semCoordenadaValida": 487,
+        "semCoordenadaPublicavel": 510
+      },
+      {
+        "bairro": "Maré",
+        "total": 1152,
+        "comCoordenadaValida": 352,
+        "comCoordenadaPublicavel": 341,
+        "semCoordenadaValida": 800,
+        "semCoordenadaPublicavel": 811
+      },
+      {
+        "bairro": "Deodoro",
+        "total": 1151,
+        "comCoordenadaValida": 406,
+        "comCoordenadaPublicavel": 385,
+        "semCoordenadaValida": 745,
+        "semCoordenadaPublicavel": 766
+      },
+      {
+        "bairro": "São Francisco Xavier",
+        "total": 1140,
+        "comCoordenadaValida": 817,
+        "comCoordenadaPublicavel": 796,
+        "semCoordenadaValida": 323,
+        "semCoordenadaPublicavel": 344
+      },
+      {
+        "bairro": "Estácio",
+        "total": 1106,
+        "comCoordenadaValida": 746,
+        "comCoordenadaPublicavel": 708,
+        "semCoordenadaValida": 360,
+        "semCoordenadaPublicavel": 398
+      },
+      {
+        "bairro": "Alto da Boa Vista",
+        "total": 1087,
+        "comCoordenadaValida": 639,
+        "comCoordenadaPublicavel": 612,
+        "semCoordenadaValida": 448,
+        "semCoordenadaPublicavel": 475
+      },
+      {
+        "bairro": "Cavalcanti",
+        "total": 1015,
+        "comCoordenadaValida": 560,
+        "comCoordenadaPublicavel": 532,
+        "semCoordenadaValida": 455,
+        "semCoordenadaPublicavel": 483
+      },
+      {
+        "bairro": "Gamboa",
+        "total": 986,
+        "comCoordenadaValida": 514,
+        "comCoordenadaPublicavel": 486,
+        "semCoordenadaValida": 472,
+        "semCoordenadaPublicavel": 500
+      },
+      {
+        "bairro": "Vila Kennedy",
+        "total": 979,
+        "comCoordenadaValida": 282,
+        "comCoordenadaPublicavel": 267,
+        "semCoordenadaValida": 697,
+        "semCoordenadaPublicavel": 712
+      },
+      {
+        "bairro": "Moneró",
+        "total": 971,
+        "comCoordenadaValida": 605,
+        "comCoordenadaPublicavel": 590,
+        "semCoordenadaValida": 366,
+        "semCoordenadaPublicavel": 381
+      },
+      {
+        "bairro": "Vila Militar",
+        "total": 939,
+        "comCoordenadaValida": 403,
+        "comCoordenadaPublicavel": 372,
+        "semCoordenadaValida": 536,
+        "semCoordenadaPublicavel": 567
+      },
+      {
+        "bairro": "Cosme Velho",
+        "total": 932,
+        "comCoordenadaValida": 641,
+        "comCoordenadaPublicavel": 610,
+        "semCoordenadaValida": 291,
+        "semCoordenadaPublicavel": 322
+      },
+      {
+        "bairro": "Cidade de Deus",
+        "total": 911,
+        "comCoordenadaValida": 420,
+        "comCoordenadaPublicavel": 384,
+        "semCoordenadaValida": 491,
+        "semCoordenadaPublicavel": 527
+      },
+      {
+        "bairro": "Gardênia Azul",
+        "total": 898,
+        "comCoordenadaValida": 473,
+        "comCoordenadaPublicavel": 450,
+        "semCoordenadaValida": 425,
+        "semCoordenadaPublicavel": 448
+      },
+      {
+        "bairro": "Ribeira",
+        "total": 894,
+        "comCoordenadaValida": 504,
+        "comCoordenadaPublicavel": 482,
+        "semCoordenadaValida": 390,
+        "semCoordenadaPublicavel": 412
+      },
+      {
+        "bairro": "Vasco da Gama",
+        "total": 889,
+        "comCoordenadaValida": 555,
+        "comCoordenadaPublicavel": 534,
+        "semCoordenadaValida": 334,
+        "semCoordenadaPublicavel": 355
+      },
+      {
+        "bairro": "Pitangueiras",
+        "total": 882,
+        "comCoordenadaValida": 529,
+        "comCoordenadaPublicavel": 489,
+        "semCoordenadaValida": 353,
+        "semCoordenadaPublicavel": 393
+      },
+      {
+        "bairro": "Costa Barros",
+        "total": 870,
+        "comCoordenadaValida": 394,
+        "comCoordenadaPublicavel": 387,
+        "semCoordenadaValida": 476,
+        "semCoordenadaPublicavel": 483
+      },
+      {
+        "bairro": "Catumbi",
+        "total": 795,
+        "comCoordenadaValida": 480,
+        "comCoordenadaPublicavel": 446,
+        "semCoordenadaValida": 315,
+        "semCoordenadaPublicavel": 349
+      },
+      {
+        "bairro": "Parque Colúmbia",
+        "total": 731,
+        "comCoordenadaValida": 308,
+        "comCoordenadaPublicavel": 293,
+        "semCoordenadaValida": 423,
+        "semCoordenadaPublicavel": 438
+      },
+      {
+        "bairro": "Engenheiro Leal",
+        "total": 695,
+        "comCoordenadaValida": 368,
+        "comCoordenadaPublicavel": 359,
+        "semCoordenadaValida": 327,
+        "semCoordenadaPublicavel": 336
+      },
+      {
+        "bairro": "Praia da Bandeira",
+        "total": 663,
+        "comCoordenadaValida": 422,
+        "comCoordenadaPublicavel": 401,
+        "semCoordenadaValida": 241,
+        "semCoordenadaPublicavel": 262
+      },
+      {
+        "bairro": "Ilha de Guaratiba",
+        "total": 615,
+        "comCoordenadaValida": 313,
+        "comCoordenadaPublicavel": 295,
+        "semCoordenadaValida": 302,
+        "semCoordenadaPublicavel": 320
+      },
+      {
+        "bairro": "Água Santa",
+        "total": 605,
+        "comCoordenadaValida": 395,
+        "comCoordenadaPublicavel": 376,
+        "semCoordenadaValida": 210,
+        "semCoordenadaPublicavel": 229
+      },
+      {
+        "bairro": "Barra de Guaratiba",
+        "total": 605,
+        "comCoordenadaValida": 267,
+        "comCoordenadaPublicavel": 248,
+        "semCoordenadaValida": 338,
+        "semCoordenadaPublicavel": 357
+      },
+      {
+        "bairro": "Manguinhos",
+        "total": 585,
+        "comCoordenadaValida": 295,
+        "comCoordenadaPublicavel": 277,
+        "semCoordenadaValida": 290,
+        "semCoordenadaPublicavel": 308
+      },
+      {
+        "bairro": "Zumbi",
+        "total": 546,
+        "comCoordenadaValida": 343,
+        "comCoordenadaPublicavel": 329,
+        "semCoordenadaValida": 203,
+        "semCoordenadaPublicavel": 217
+      },
+      {
+        "bairro": "Barros Filho",
+        "total": 522,
+        "comCoordenadaValida": 246,
+        "comCoordenadaPublicavel": 237,
+        "semCoordenadaValida": 276,
+        "semCoordenadaPublicavel": 285
+      },
+      {
+        "bairro": "Complexo do Alemão",
+        "total": 479,
+        "comCoordenadaValida": 206,
+        "comCoordenadaPublicavel": 193,
+        "semCoordenadaValida": 273,
+        "semCoordenadaPublicavel": 286
+      },
+      {
+        "bairro": "Saúde",
+        "total": 468,
+        "comCoordenadaValida": 265,
+        "comCoordenadaPublicavel": 248,
+        "semCoordenadaValida": 203,
+        "semCoordenadaPublicavel": 220
+      },
+      {
+        "bairro": "Mangueira",
+        "total": 411,
+        "comCoordenadaValida": 245,
+        "comCoordenadaPublicavel": 228,
+        "semCoordenadaValida": 166,
+        "semCoordenadaPublicavel": 183
+      },
+      {
+        "bairro": "Acari",
+        "total": 392,
+        "comCoordenadaValida": 127,
+        "comCoordenadaPublicavel": 125,
+        "semCoordenadaValida": 265,
+        "semCoordenadaPublicavel": 267
+      },
+      {
+        "bairro": "Vidigal",
+        "total": 388,
+        "comCoordenadaValida": 207,
+        "comCoordenadaPublicavel": 190,
+        "semCoordenadaValida": 181,
+        "semCoordenadaPublicavel": 198
+      },
+      {
+        "bairro": "Jacarezinho",
+        "total": 356,
+        "comCoordenadaValida": 136,
+        "comCoordenadaPublicavel": 127,
+        "semCoordenadaValida": 220,
+        "semCoordenadaPublicavel": 229
+      },
+      {
+        "bairro": "Joá",
+        "total": 355,
+        "comCoordenadaValida": 239,
+        "comCoordenadaPublicavel": 232,
+        "semCoordenadaValida": 116,
+        "semCoordenadaPublicavel": 123
+      },
+      {
+        "bairro": "Paquetá",
+        "total": 341,
+        "comCoordenadaValida": 136,
+        "comCoordenadaPublicavel": 124,
+        "semCoordenadaValida": 205,
+        "semCoordenadaPublicavel": 217
+      },
+      {
+        "bairro": "Cidade Universitária",
+        "total": 265,
+        "comCoordenadaValida": 65,
+        "comCoordenadaPublicavel": 55,
+        "semCoordenadaValida": 200,
+        "semCoordenadaPublicavel": 210
+      },
+      {
+        "bairro": "Jabour",
+        "total": 214,
+        "comCoordenadaValida": 111,
+        "comCoordenadaPublicavel": 109,
+        "semCoordenadaValida": 103,
+        "semCoordenadaPublicavel": 105
+      },
+      {
+        "bairro": "Campo dos Afonsos",
+        "total": 195,
+        "comCoordenadaValida": 151,
+        "comCoordenadaPublicavel": 143,
+        "semCoordenadaValida": 44,
+        "semCoordenadaPublicavel": 52
+      },
+      {
+        "bairro": "Rocinha",
+        "total": 143,
+        "comCoordenadaValida": 83,
+        "comCoordenadaPublicavel": 73,
+        "semCoordenadaValida": 60,
+        "semCoordenadaPublicavel": 70
+      },
+      {
+        "bairro": "Argentino",
+        "total": 55,
+        "comCoordenadaValida": 18,
+        "comCoordenadaPublicavel": 18,
+        "semCoordenadaValida": 37,
+        "semCoordenadaPublicavel": 37
+      },
+      {
+        "bairro": "Gericinó",
+        "total": 49,
+        "comCoordenadaValida": 38,
+        "comCoordenadaPublicavel": 37,
+        "semCoordenadaValida": 11,
+        "semCoordenadaPublicavel": 12
+      },
+      {
+        "bairro": "Grumari",
+        "total": 45,
+        "comCoordenadaValida": 18,
+        "comCoordenadaPublicavel": 17,
+        "semCoordenadaValida": 27,
+        "semCoordenadaPublicavel": 28
+      }
+    ]
+  },
+  "acrescimo": 42461,
+  "adicoes": [
+    {
+      "tipo": "Danos ao meio ambiente",
+      "subtipo": "Resgate de animais silvestres",
+      "idTipo": "251",
+      "idSubtipo": "1131",
+      "total": 12110
+    },
+    {
+      "tipo": "Proteção de animais",
+      "subtipo": "Vistoria técnica em local onde há maus-tratos de animais domésticos",
+      "idTipo": "502",
+      "idSubtipo": "2100",
+      "total": 7278
+    },
+    {
+      "tipo": "Alimentos e estabelecimentos de ensino",
+      "subtipo": "Fiscalização sanitária em serviços de alimentos e ensino",
+      "idTipo": "1591",
+      "idSubtipo": "5807",
+      "total": 6599
+    },
+    {
+      "tipo": "Arboviroses",
+      "subtipo": "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)",
+      "idTipo": "1616",
+      "idSubtipo": "999",
+      "total": 5150
+    },
+    {
+      "tipo": "Alvará",
+      "subtipo": "Fiscalização da ocupação irregular de área pública por estabelecimentos comerciais, industriais ou serviços",
+      "idTipo": "240",
+      "idSubtipo": "5841",
+      "total": 5032
+    },
+    {
+      "tipo": "Remoção Gratuita",
+      "subtipo": "Remoção de carcaça de veículo não identificável",
+      "idTipo": "281",
+      "idSubtipo": "2990",
+      "total": 2523
+    },
+    {
+      "tipo": "Proteção de animais",
+      "subtipo": "Remoção de cavalos, bois, porcos e cabras soltos ou gravemente feridos em via pública",
+      "idTipo": "502",
+      "idSubtipo": "5812",
+      "total": 1837
+    },
+    {
+      "tipo": "Danos ao meio ambiente",
+      "subtipo": "Fiscalização de corte ou sacrifício de árvore",
+      "idTipo": "251",
+      "idSubtipo": "1124",
+      "total": 1367
+    },
+    {
+      "tipo": "Drenagem e Saneamento",
+      "subtipo": "Informações sobre obras de reparo, canalização ou limpeza de rio, canal ou valão",
+      "idTipo": "9",
+      "idSubtipo": "5884",
+      "total": 223
+    },
+    {
+      "tipo": "Drenagem e Saneamento",
+      "subtipo": "Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento",
+      "idTipo": "9",
+      "idSubtipo": "2900",
+      "total": 191
+    },
+    {
+      "tipo": "Drenagem e Saneamento",
+      "subtipo": "Informações sobre limpeza e manutenção de rios, canais e galerias pluviais",
+      "idTipo": "9",
+      "idSubtipo": "6442",
+      "total": 110
+    },
+    {
+      "tipo": "Coleta Seletiva",
+      "subtipo": "Informações sobre Implantação de coleta seletiva",
+      "idTipo": "946",
+      "idSubtipo": "5900",
+      "total": 41
+    }
+  ],
+  "divergenciasIds": []
+}

@@ -1,0 +1,72 @@
+{
+  "jobId": "81c841b7-ea29-4a07-a5b5-319cf44a5df3",
+  "location": "US",
+  "extractedAt": "2026-12-08T04:06:23.899Z",
+  "estimatedBytes": 273998455,
+  "processedBytes": 273998455,
+  "billedBytes": 274726912,
+  "cacheHit": false,
+  "received": 1449491,
+  "imported": 1449491,
+  "selected": 738255,
+  "selectedWithoutOpenedAt": 0,
+  "missingIdentity": 0,
+  "protected": {
+    "Resgate de animais silvestres": {
+      "total": 12110,
+      "plausible": 7727,
+      "restricted": 12110,
+      "plausibleRestricted": 7727,
+      "unpublishableWithNeighborhood": 12099,
+      "importable": 12110,
+      "missing": 4377,
+      "unpublishableWithoutNeighborhood": 11,
+      "invalid": 6
+    },
+    "Vistoria técnica em local onde há maus-tratos de animais domésticos": {
+      "total": 7278,
+      "plausible": 4076,
+      "restricted": 7278,
+      "plausibleRestricted": 4076,
+      "unpublishableWithNeighborhood": 7261,
+      "importable": 7278,
+      "missing": 3201,
+      "invalid": 1,
+      "unpublishableWithoutNeighborhood": 17
+    },
+    "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)": {
+      "total": 5150,
+      "missing": 2148,
+      "restricted": 5150,
+      "unpublishableWithNeighborhood": 5136,
+      "importable": 5150,
+      "plausible": 3001,
+      "plausibleRestricted": 3001,
+      "unpublishableWithoutNeighborhood": 14,
+      "invalid": 1
+    },
+    "Fiscalização sanitária em serviços de alimentos e ensino": {
+      "total": 6599,
+      "plausible": 4971,
+      "restricted": 6599,
+      "plausibleRestricted": 4971,
+      "unpublishableWithNeighborhood": 6596,
+      "importable": 6599,
+      "missing": 1628,
+      "unpublishableWithoutNeighborhood": 3
+    }
+  },
+  "coordinates": {
+    "total": 738255,
+    "missing": 280941,
+    "unrestricted": 707118,
+    "unpublishableWithoutNeighborhood": 2843,
+    "importable": 738255,
+    "plausible": 457203,
+    "publishable": 437428,
+    "unpublishableWithNeighborhood": 297984,
+    "restricted": 31137,
+    "plausibleRestricted": 19775,
+    "invalid": 111
+  }
+}

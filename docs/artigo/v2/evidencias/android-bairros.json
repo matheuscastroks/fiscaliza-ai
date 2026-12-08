@@ -1,0 +1,26 @@
+[
+  {
+    "listaAberta": true,
+    "mapa": "Mapa de chamados. 19.593 chamados",
+    "bairro": "Santa Cruz",
+    "botaoLista": "Ver lista. 19.593 chamados"
+  },
+  {
+    "listaAberta": true,
+    "mapa": "Mapa de chamados. 51.005 chamados",
+    "bairro": "Campo Grande",
+    "botaoLista": "Ver lista. 51.005 chamados"
+  },
+  {
+    "listaAberta": true,
+    "mapa": "Mapa de chamados. 24.076 chamados",
+    "bairro": "Tijuca",
+    "botaoLista": "Ver lista. 24.076 chamados"
+  },
+  {
+    "listaAberta": true,
+    "mapa": "Mapa de chamados. 19.610 chamados",
+    "bairro": "Copacabana",
+    "botaoLista": "Ver lista. 19.610 chamados"
+  }
+]

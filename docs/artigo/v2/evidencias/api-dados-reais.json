@@ -1,0 +1,178 @@
+{
+  "city": {
+    "filterOptions": {
+      "failure": "GET rio1746/filters HTTP 500"
+    },
+    "list": {
+      "total": 738255
+    },
+    "map": {
+      "failure": "GET rio1746/map HTTP 500"
+    }
+  },
+  "neighborhoods": {
+    "Santa Cruz": {
+      "listTotal": 19593,
+      "mapTotal": 19593,
+      "mapped": 7861,
+      "visible": 7861,
+      "spatialList": 7861,
+      "sumCells": 7861,
+      "cells": 38,
+      "aggregatedCells": 28,
+      "pages": 20,
+      "pageSize": 1000,
+      "scanned": 19593,
+      "duplicated": 0,
+      "exhaust": true,
+      "territoryConfirmed": true,
+      "exactNameTotal": 19593,
+      "openedDateTotal": 19593,
+      "openedDateMapped": 7861
+    },
+    "Campo Grande": {
+      "listTotal": 51005,
+      "mapTotal": 51005,
+      "mapped": 24831,
+      "visible": 24831,
+      "spatialList": 24831,
+      "sumCells": 24831,
+      "cells": 48,
+      "aggregatedCells": 35,
+      "pages": 52,
+      "pageSize": 1000,
+      "scanned": 51005,
+      "duplicated": 0,
+      "exhaust": true,
+      "territoryConfirmed": true,
+      "exactNameTotal": 51005,
+      "openedDateTotal": 51005,
+      "openedDateMapped": 24831
+    },
+    "Tijuca": {
+      "listTotal": 24076,
+      "mapTotal": 24076,
+      "mapped": 17768,
+      "visible": 17768,
+      "spatialList": 17768,
+      "sumCells": 17768,
+      "cells": 19,
+      "aggregatedCells": 11,
+      "pages": 25,
+      "pageSize": 1000,
+      "scanned": 24076,
+      "duplicated": 0,
+      "exhaust": true,
+      "territoryConfirmed": true,
+      "exactNameTotal": 24076,
+      "openedDateTotal": 24076,
+      "openedDateMapped": 17768
+    },
+    "Copacabana": {
+      "listTotal": 19610,
+      "mapTotal": 19610,
+      "mapped": 16289,
+      "visible": 16289,
+      "spatialList": 16289,
+      "sumCells": 16289,
+      "cells": 5,
+      "aggregatedCells": 4,
+      "pages": 20,
+      "pageSize": 1000,
+      "scanned": 19610,
+      "duplicated": 0,
+      "exhaust": true,
+      "territoryConfirmed": true,
+      "exactNameTotal": 19610,
+      "openedDateTotal": 19610,
+      "openedDateMapped": 16289
+    }
+  },
+  "protected": {
+    "Resgate de animais silvestres": {
+      "thematicTotal": 12110,
+      "expectedTotal": 12110,
+      "filterAvailable": null,
+      "listMasked": true,
+      "withCoordinates": 0,
+      "boxMatches": 0,
+      "radiusMatches": 0,
+      "protocolMasked": true,
+      "detailMasked": true,
+      "savedMasked": true,
+      "neighborhoodPreserved": true
+    },
+    "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)": {
+      "thematicTotal": 5150,
+      "expectedTotal": 5150,
+      "filterAvailable": null,
+      "listMasked": true,
+      "withCoordinates": 0,
+      "boxMatches": 0,
+      "radiusMatches": 0,
+      "protocolMasked": true,
+      "detailMasked": true,
+      "savedMasked": true,
+      "neighborhoodPreserved": true
+    },
+    "Vistoria técnica em local onde há maus-tratos de animais domésticos": {
+      "thematicTotal": 7278,
+      "expectedTotal": 7278,
+      "filterAvailable": null,
+      "listMasked": true,
+      "withCoordinates": 0,
+      "boxMatches": 0,
+      "radiusMatches": 0,
+      "protocolMasked": true,
+      "detailMasked": true,
+      "savedMasked": true,
+      "neighborhoodPreserved": true
+    },
+    "Fiscalização sanitária em serviços de alimentos e ensino": {
+      "thematicTotal": 6599,
+      "expectedTotal": 6599,
+      "filterAvailable": null,
+      "listMasked": true,
+      "withCoordinates": 0,
+      "boxMatches": 0,
+      "radiusMatches": 0,
+      "protocolMasked": true,
+      "detailMasked": true,
+      "savedMasked": true,
+      "neighborhoodPreserved": true
+    }
+  },
+  "examples": {
+    "Fiscalização da ocupação irregular de área pública por estabelecimentos comerciais, industriais ou serviços": {
+      "type": "Alvará",
+      "thematic": 5032,
+      "source": 5032,
+      "exactProtocol": true
+    },
+    "Alvará a Jato": {
+      "type": "Alvará",
+      "thematic": 0,
+      "source": 228,
+      "exactProtocol": true
+    },
+    "Certidão de inexistência de atividade econômica": {
+      "type": "Alvará",
+      "thematic": 0,
+      "source": 32,
+      "exactProtocol": true
+    },
+    "Resgate de animais silvestres": {
+      "type": "Danos ao meio ambiente",
+      "thematic": 12110,
+      "source": 12110,
+      "exactProtocol": true
+    },
+    "Autorização de poda ou remoção de árvore em área particular": {
+      "type": "Arborização",
+      "thematic": 0,
+      "source": 625,
+      "exactProtocol": true
+    }
+  },
+  "hiddenTextMatches": 0
+}

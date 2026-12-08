@@ -1,0 +1,17 @@
+{
+  "prazoSqlSegundos": 90,
+  "listaTotal": 738255,
+  "mapaTotal": 738255,
+  "comPosicao": 437428,
+  "visiveis": 437428,
+  "somaCelulas": 437428.0,
+  "celulas": 180,
+  "tipos": 48,
+  "subtipos": 183,
+  "subtiposProtegidos": [
+    "Fiscalização sanitária em serviços de alimentos e ensino",
+    "Resgate de animais silvestres",
+    "Vistoria em foco de Aedes Aegypti (Dengue, Chikungunya e Zika)",
+    "Vistoria técnica em local onde há maus-tratos de animais domésticos"
+  ]
+}
