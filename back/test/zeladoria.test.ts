@@ -7,7 +7,7 @@ import {
   isZeladoriaCall,
   isZeladoriaServiceType,
 } from '../../shared/zeladoria.js';
-import { ZELADORIA_SERVICE_TYPES } from '../../shared/zeladoria.js';
+import { isBaselineZeladoriaCall, ZELADORIA_APPROVED_PAIRS, ZELADORIA_SERVICE_TYPES } from '../../shared/zeladoria.js';
 import { isMacroThemeId, resolveServiceThemeId } from '../../shared/service-themes.js';
 
 test('a lista de zeladoria diz o que entra e tolera espaços e caixa da fonte', () => {
@@ -63,7 +63,7 @@ test(
   async (t) => {
     const { pool } = database();
     const app = await buildApp();
-    const ids = ['zel-street', 'zel-individual', 'zel-home', 'zel-info', 'zel-nopoint', 'zel-spell'];
+    const ids = ['zel-street', 'zel-individual', 'zel-home', 'zel-info', 'zel-nopoint', 'zel-spell', 'zel-sensitive', 'zel-animal-other', 'zel-approved-info', 'zel-variant'];
     t.after(async () => {
       await pool.query('DELETE FROM official_calls WHERE id = ANY($1::text[])', [ids]);
       await app.close();
@@ -77,6 +77,20 @@ test(
               ('zel-info','zel-info','Pavimentação','Informações sobre zel-fixture','2026-11-04',-22.9,-43.2,'ZelBairro','Não Encerrado'),
               ('zel-nopoint','zel-nopoint','Iluminação Pública','zel-fixture','2026-10-31',NULL,NULL,'ZelBairro','Não Encerrado'),
               ('zel-spell','zel-spell','pavimentação ','zel-spelling','2026-10-30',-22.9,-43.2,'ZelBairro2','Não Encerrado')`,
+    );
+    await pool.query(
+      `INSERT INTO official_calls(id,external_id,service_type,service_subtype,opened_at,latitude,longitude,
+         neighborhood_name,street_name,status_justification)
+       VALUES ('zel-sensitive','zel-sensitive','Proteção de animais',
+               'Vistoria técnica em local onde há maus-tratos de animais domésticos',
+               '2026-11-05',-22.9,-43.2,'ZelPrivado','Rua reservada','detalhe-oculto-zelsegredo'),
+              ('zel-animal-other','zel-animal-other','Proteção de animais','Adoção de animais',
+               '2026-11-06',-22.9,-43.2,'ZelPrivado',NULL,NULL),
+              ('zel-approved-info','zel-approved-info','Coleta Seletiva','Informações sobre Implantação de coleta seletiva',
+               '2026-11-07',NULL,NULL,'ZelColeta',NULL,NULL),
+              ('zel-variant','zel-variant','Arboviroses',
+               'Vistoria em foco de Aēdes Aegypti (Dengue, Chikungunya e Zika)',
+               '2026-11-07',-22.9,-43.2,'ZelPrivado','Rua reservada','detalhe-oculto-zelsegredo')`,
     );
     const list = await app.inject('/api/rio1746/calls?search=zel-fixture');
     assert.equal(list.statusCode, 200, list.body);
@@ -135,6 +149,42 @@ test(
     const spelled = await app.inject('/api/rio1746/calls?tipo=' + encodeURIComponent('Pavimentação') + '&bairro=ZelBairro2');
     assert.deepEqual(spelled.json().data.calls.map((c: { id: string }) => c.id), ['zel-spell']);
 
+    const sensitiveList = await app.inject('/api/rio1746/calls?bairro=ZelPrivado&tema=animals');
+    assert.equal(sensitiveList.statusCode, 200, sensitiveList.body);
+    assert.deepEqual(sensitiveList.json().data.calls.map((call: { id: string }) => call.id), ['zel-sensitive']);
+    for (const url of ['/api/rio1746/calls/zel-sensitive', '/api/rio1746/calls?search=zel-sensitive']) {
+      const response = await app.inject(url);
+      assert.equal(response.statusCode, 200, response.body);
+      const data = response.json().data;
+      const call = data.calls ? data.calls[0] : data;
+      assert.equal(call.id, 'zel-sensitive');
+      for (const field of ['latitude', 'longitude', 'streetName', 'statusJustification']) {
+        assert.equal(call[field], null, field);
+      }
+    }
+    for (const url of [
+      '/api/rio1746/calls?search=detalhe-oculto-zelsegredo',
+      '/api/rio1746/calls?bairro=ZelPrivado&hasCoordinates=true',
+      '/api/rio1746/calls?bairro=ZelPrivado&north=-22&south=-23&east=-43&west=-44',
+    ]) assert.equal((await app.inject(url)).json().data.total, 0, url);
+
+    const variantMap = await app.inject('/api/rio1746/map?search=zel-variant' + viewport);
+    assert.equal(variantMap.statusCode, 200, variantMap.body);
+    assert.equal(variantMap.json().data.total, 1);
+    assert.equal(variantMap.json().data.locatedTotal, 0);
+    assert.deepEqual(variantMap.json().data.cells, []);
+
+    const protectedMap = (await app.inject('/api/rio1746/map?bairro=ZelPrivado' + viewport)).json().data;
+    assert.equal(protectedMap.total, 1);
+    assert.equal(protectedMap.locatedTotal, 0);
+    assert.equal(protectedMap.unlocatedTotal, 1);
+    assert.equal(protectedMap.bounds, null);
+    assert.deepEqual(protectedMap.cells, []);
+    assert.equal((await app.inject('/api/rio1746/overview?bairro=ZelPrivado')).json().data.callsWithCoordinates, 0);
+    assert.ok(filters.tipos.includes('Proteção de animais'));
+    assert.ok(filters.subtipos.includes('Informações sobre Implantação de coleta seletiva'));
+    assert.equal(filters.subtipos.includes('Adoção de animais'), false);
+
     const overview = (await app.inject('/api/rio1746/overview?bairro=ZelBairro')).json().data;
     assert.equal(overview.totalCalls, 2);
     assert.deepEqual(
@@ -143,3 +193,18 @@ test(
     );
   },
 );
+
+
+test('a revisão acrescenta apenas os doze pares e mantém as exclusões provisórias', () => {
+  assert.equal(ZELADORIA_APPROVED_PAIRS.length, 12);
+  for (const [, , type, subtype] of ZELADORIA_APPROVED_PAIRS) {
+    assert.equal(isBaselineZeladoriaCall(type, subtype), false, subtype);
+    assert.equal(isZeladoriaCall(type, subtype), true, subtype);
+    assert.equal(isZeladoriaCall('Cadastro Único', subtype), false, subtype);
+    assert.equal(resolveServiceThemeId(type, subtype), resolveServiceThemeId(type, null), subtype);
+    assert.ok(isMacroThemeId(resolveServiceThemeId(type, null)), type);
+  }
+  assert.equal(isZeladoriaCall('Arborização', 'Arborização para liberação de habite-se'), false);
+  assert.equal(isZeladoriaCall('Arborização', 'Autorização de poda ou remoção de árvore em área particular'), false);
+  assert.equal(isZeladoriaCall('Arborização', 'Solicitação de plantio de árvore (Planta+Rio)'), true);
+});

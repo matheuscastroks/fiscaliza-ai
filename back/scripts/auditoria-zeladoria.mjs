@@ -108,8 +108,8 @@ const pct = (part, whole) => (whole ? Math.round((part / whole) * 10000) / 100 :
 const sum = (list, key) => list.reduce((acc, r) => acc + r[key], 0);
 
 const inTypes = rows.filter((r) => isZeladoriaServiceType(r.tipo));
-const zeladoria = inTypes.filter((r) => isZeladoriaCall(r.tipo, r.subtipo));
-const excludedBySubtype = inTypes.filter((r) => isExcludedZeladoriaSubtype(r.subtipo));
+const zeladoria = rows.filter((r) => isZeladoriaCall(r.tipo, r.subtipo));
+const excludedBySubtype = inTypes.filter((r) => !isZeladoriaCall(r.tipo, r.subtipo) && isExcludedZeladoriaSubtype(r.subtipo));
 
 const total = sum(rows, 'total');
 const totalComPonto = sum(rows, 'comPonto');
@@ -182,7 +182,7 @@ const result = {
     },
     foraDoRecorte: {
       total: total - zTotal,
-      porTipoForaDaLista: total - sum(inTypes, 'total'),
+      porTipoForaDaLista: total - zTotal - sum(excludedBySubtype, 'total'),
       porSubtipoAdministrativo: sum(excludedBySubtype, 'total'),
     },
     subtiposExcluidosEncontrados: excludedBySubtype
@@ -190,7 +190,7 @@ const result = {
       .sort((a, b) => b.total - a.total),
     tiposForaDaListaMaisFrequentes: Object.entries(
       rows
-        .filter((r) => !isZeladoriaServiceType(r.tipo))
+        .filter((r) => !isZeladoriaServiceType(r.tipo) && !isZeladoriaCall(r.tipo, r.subtipo))
         .reduce((acc, r) => ({ ...acc, [r.tipo ?? '(sem tipo)']: (acc[r.tipo ?? '(sem tipo)'] ?? 0) + r.total }), {}),
     )
       .map(([tipo, n]) => ({ tipo, total: n }))

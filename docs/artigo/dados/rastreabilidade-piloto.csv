@@ -1,0 +1,29 @@
+id_piloto,id_anual,id_tipo_datario,id_subtipo_datario,tipo,subtipo,resposta_original,vinculo_anual,estado_reavaliacao,nova_decisao
+Z001,A1256,682,2527,Arborização,Arborização para liberação de habite-se,incluir,Literal,Sem nova decisão,
+Z002,A0194,682,2526,Arborização,Autorização de poda ou remoção de árvore em área particular,incluir,Literal,Sem nova decisão,
+Z003,A0613,682,5250,Arborização,Autorização de poda ou remoção de árvore em área pública,incluir,Literal,Resposta registrada,Excluir
+Z004,A1328,682,2528,Arborização,Credenciamento de profissionais e empresas na Fundação Parques e Jardins,excluir,Literal,Sem encaminhamento,
+Z005,A1554,682,2557,Arborização,Informações sobre a cobertura vegetal e uso do solo da cidade,excluir,Literal,Sem encaminhamento,
+Z006,A1329,682,5254,Arborização,Informações sobre o Plano Diretor de Arborização Urbana ,inconclusivo,Literal,Sem encaminhamento,
+Z007,A0358,682,2555,Arborização,Informações sobre poda de árvores em áreas privadas,incluir,Literal,Resposta registrada,Excluir
+Z008,A1956,682,2571,Arborização,Informações sobre reflorestamento,excluir,Literal,Sem encaminhamento,
+Z009,A1704,682,5252,Arborização,Projeto de arborização de loteamento,incluir,Literal,Resposta registrada,Excluir
+Z010,A1628,682,5253,Arborização,Projeto de arborização para urbanização de endereço,incluir,Literal,Resposta registrada,Excluir
+Z011,A0852,1041,5846,Coleta domiciliar,Informação sobre Implantação de coleta domiciliar,incluir,Literal,Resposta registrada,Excluir
+Z012,A0706,1041,5845,Coleta domiciliar,Informação sobre notificação para remoção de resíduos de obra de órgãos públicos e de particulares,incluir,Literal,Resposta registrada,Excluir
+Z013,A0838,946,5900,Coleta Seletiva,Informações sobre Implantação de coleta seletiva,incluir,Literal,Resposta registrada,Incluir
+Z014,,,,Comércio ambulante,Fiscalização de comércio ambulante,incluir,Sem vínculo confirmado,,
+Z015,,,,Controle de roedores e caramujos,Controle de caramujo africano,incluir,Sem vínculo confirmado,,
+Z016,,,,Controle de roedores e caramujos,Controle de roedores,incluir,Sem vínculo confirmado,,
+Z017,,,,Danos ao meio ambiente,Fiscalização de poluição da água,incluir,Sem vínculo confirmado,,
+Z018,A1415,9,2609,Drenagem e Saneamento,Autorização de início de obra de drenagem urbana - AIO,inconclusivo,Literal,Sem encaminhamento,
+Z019,A1377,9,2604,Drenagem e Saneamento,Cadastramento de profissional na Rio-Águas,excluir,Literal,Sem encaminhamento,
+Z020,A1845,9,2608,Drenagem e Saneamento,Declaração de cota de greide,excluir,Literal,Sem encaminhamento,
+Z021,A1298,9,2606,Drenagem e Saneamento,Declaração de possibilidade de esgotamento pluvial (DPEP),excluir,Literal,Sem encaminhamento,
+Z022,A0418,9,2900,Drenagem e Saneamento,Fiscalização do atendimento prestado pela Zona Oeste Mais Saneamento,incluir,Literal,Resposta registrada,Incluir
+Z023,A1267,9,2600,Drenagem e Saneamento,Informações sobre cópia de plantas de cursos d'água e redes de drenagem,excluir,Literal,Sem encaminhamento,
+Z024,A2026,9,2610,Drenagem e Saneamento,Informações sobre edital de embargo de obras - RioÁguas,excluir,Literal,Sem encaminhamento,
+Z025,A0678,9,2859,Drenagem e Saneamento,Informações sobre Esgotamento Sanitário,inconclusivo,Literal,Sem encaminhamento,
+Z026,A0564,9,6442,Drenagem e Saneamento,"Informações sobre limpeza e manutenção de rios, canais e galerias pluviais",incluir,Literal,Resposta registrada,Incluir
+Z027,A0385,9,5884,Drenagem e Saneamento,"Informações sobre obras de reparo, canalização ou limpeza de rio, canal ou valão",incluir,Literal,Resposta registrada,Incluir
+Z028,A0304,9,6202,Drenagem e Saneamento,Informações sobre os endereços da Rio-Águas e Zona Oeste Mais Saneamento,excluir,Literal,Sem encaminhamento,

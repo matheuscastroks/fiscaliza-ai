@@ -51,6 +51,8 @@ test('macro-themes: shared classifier matches the server filter', () => {
     'nature',
     'drainage',
     'traffic',
+    'health',
+    'animals',
   ]);
   assert.equal(isMacroThemeId('lighting'), true);
   assert.equal(isMacroThemeId('all'), false);

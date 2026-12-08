@@ -1,0 +1,27 @@
+{
+  "commitCodigo": "6d15df4c2b62adc33441e9c2c617ab6ff61b6184",
+  "apiPostgreSQL17": {
+    "tests": 111,
+    "pass": 111,
+    "fail": 0
+  },
+  "aplicativo": {
+    "nodeTypescript": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0
+    },
+    "nodeCommonJS": {
+      "tests": 164,
+      "pass": 164,
+      "fail": 0
+    },
+    "jest": {
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "suites": 13
+    },
+    "totalAprovados": 229
+  }
+}

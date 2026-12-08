@@ -1,0 +1,24 @@
+{
+  "fonte": "faf94c878642ae23945390c9ed387e80399d16fa",
+  "classificador": "6d15df4c2b62adc33441e9c2c617ab6ff61b6184",
+  "versaoReal": [
+    "versionCode=2 minSdk=24 targetSdk=36",
+    "versionName=1.0.1"
+  ],
+  "modelo": "SM-S901E",
+  "android": "16",
+  "pacote": "com.anonymous.fiscalizaai.audit1746",
+  "sha256": "0EEA96095F2359DDABC6725260ABD201A0DE5BB9A57A74959794F50AAC84A36A",
+  "sha256Instalado": "0eea96095f2359ddabc6725260abd201a0de5bb9a57a74959794f50aac84a36a",
+  "salvosConferidosNoBanco": [
+    "rio1746-990174606",
+    "rio1746-990174607"
+  ],
+  "telasSemConteudoProtegido": [
+    "28-detalhe-fiscalizacao-sanitaria",
+    "31-detalhe-maus-tratos",
+    "32-detalhe-aedes",
+    "33-detalhe-resgate",
+    "34-salvos-com-sensivel"
+  ]
+}

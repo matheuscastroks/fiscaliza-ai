@@ -1,4 +1,5 @@
 import { sql, type SQL } from 'drizzle-orm';
+import { publicCallCoordinates } from './official-call-exposure.js';
 import type { Database } from './db.js';
 import { officialCalls } from './schema.js';
 import { httpError } from './http-errors.js';
@@ -36,8 +37,7 @@ export async function queryOfficialMap(db: Database, where: SQL, viewport: MapVi
       SELECT ${officialCalls.id} AS id, ${officialCalls.latitude} AS latitude,
         ${officialCalls.longitude} AS longitude, ${officialCalls.serviceType} AS service_type,
         ${officialCalls.serviceSubtype} AS service_subtype,
-        ${officialCalls.latitude} BETWEEN -90 AND 90 AND
-          ${officialCalls.longitude} BETWEEN -180 AND 180 AS located
+        ${publicCallCoordinates} AS located
       FROM ${officialCalls} WHERE ${where}
     ), summary AS (
       SELECT count(*)::int AS total, count(*) FILTER (WHERE located)::int AS located_total,
